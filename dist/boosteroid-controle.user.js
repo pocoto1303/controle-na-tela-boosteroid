@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.3.0
+// @version      2.4.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.3.0';
+const VER = '2.4.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 const AUTO = !W.__BPAD_FORCE && !MANUAL;   // carregado pela extensão/userscript (não pelo favorito)
 const cmpVer = (a, b) => { const p = v => String(v).split('.').map(n => +n || 0), x = p(a), y = p(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
@@ -144,7 +144,7 @@ const TPL = {
     TB('trocar', 3, 'TROCAR', .66, .86, .14, { icon: 'trocar' }),
   ],
 };
-const CDEF = { opacity: 1, delay: 0, mode: 'normal', turbo: 10, pass: false, hover: '', cam: false, bg: -1, bgc: '', shape: 'circle', gyro: false };
+const CDEF = { opacity: 1, delay: 0, mode: 'normal', turbo: 10, pass: false, hover: '', cam: false, bg: -1, bgc: '', shape: 'circle', gyro: false, onRel: false, relMs: 80 };
 // cores de fundo dos botões
 const BGC = { preto: ['Preto', [0, 0, 0]], cinza: ['Cinza', [70, 72, 80]], branco: ['Branco', [255, 255, 255]], azul: ['Azul', [22, 44, 96]], vermelho: ['Vermelho', [120, 24, 28]], verde: ['Verde', [20, 84, 48]] };
 const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)) : [0, 0, 0]);
@@ -172,7 +172,7 @@ function norm(c0) {
   if (c.base === 'home' && !c.mig1) { if (c.btn === 16) c.btn = HIDE_BTN; c.mig1 = true; }
   c.x = clamp(isFinite(+c.x) ? +c.x : .5, 0, 1); c.y = clamp(isFinite(+c.y) ? +c.y : .5, 0, 1);
   c.size = clamp(+c.size || .116, .03, .9); c.opacity = clamp(c.opacity, 0, 1);
-  c.delay = clamp(c.delay, 0, 2000); c.turbo = clamp(c.turbo, 1, 30);
+  c.delay = clamp(c.delay, 0, 2000); c.turbo = clamp(c.turbo, 1, 30); c.onRel = !!c.onRel; c.relMs = clamp(c.relMs, 20, 1000);
   if (!['normal', 'toggle', 'turbo'].includes(c.mode)) c.mode = 'normal';
   if (!['', 'over', 'hold'].includes(c.hover) || !['button', 'dpad'].includes(c.type)) c.hover = '';
   if (c.type === 'stick' && !['fixed', 'float', 'drag'].includes(c.smode)) c.smode = 'fixed';
@@ -182,7 +182,7 @@ function norm(c0) {
   if (typeof c.img !== 'string' || !/^data:image\/(png|webp|jpeg);base64,/.test(c.img) || c.img.length > 400000) delete c.img;
   c.imgFill = !!c.imgFill;
   if (typeof c.kb !== 'string' || !OUT_RE.test(c.kb) || c.kb[0] === 'p') delete c.kb;
-  c.combo = Array.isArray(c.combo) ? c.combo.filter(x => x && typeof x.o === 'string' && OUT_RE.test(x.o)).slice(0, 8).map(x => ({ o: x.o, d: clamp(+x.d || 0, 0, 2000) })) : [];
+  c.combo = Array.isArray(c.combo) ? c.combo.filter(x => x && typeof x.o === 'string' && OUT_RE.test(x.o)).slice(0, 8).map(x => x.rel ? { o: x.o, d: clamp(+x.d || 0, 0, 2000), rel: true } : { o: x.o, d: clamp(+x.d || 0, 0, 2000) }) : [];
   if (!c.combo.length) delete c.combo;
   if (!['circle', 'square', 'pill', 'rect'].includes(c.shape) || c.type !== 'button') c.shape = 'circle';
   c.bg = clamp(c.bg, -1, 1); if (c.bgc && !BGC[c.bgc] && !/^#[0-9a-f]{6}$/i.test(c.bgc)) c.bgc = '';
@@ -316,7 +316,7 @@ function setStick(i, tok, x, y) {
   const p = m.get(tok);
   if (!p || p.x !== x || p.y !== y) { m.set(tok, { x, y, t: p ? p.t : performance.now() }); changed(); }
 }
-let latch = {};
+let latch = {}, relSeq = 0;
 // saída de um botão: 'p:N' (botão N do controle), 'k:N' (tecla), 'm:l|r|m|up|down' (mouse)
 const outOf = c => c.kb || 'p:' + c.btn;
 function outName(o) {
@@ -988,21 +988,25 @@ function engage(g, pid, x, y) {
       return { move() {}, up() { pressVis(id, -1); } };
     }
     // a função principal (com o atraso do botão) + "apertar junto" (cada uma com o seu atraso)
-    const outs = [[outOf(c), d]].concat((c.combo || []).map(x => [x.o, x.d]));
+    const all = [[outOf(c), d, !!c.onRel]].concat((c.combo || []).map(x => [x.o, x.d, !!x.rel]));
+    // itens "Só ao soltar": nada ao apertar; ao soltar dão um toque rápido (relMs)
+    const outs = [], rels = [];
+    all.forEach(([o, dd, r], i) => (r ? rels : outs).push([o, dd, i]));
     const gy = !!c.gyro; if (gy) gyroHoldN++;
-    const done = () => { pressVis(id, -1); if (gy) gyroHoldN = Math.max(0, gyroHoldN - 1); };
+    const relTap = () => rels.forEach(([o, dd, i]) => later(dd, () => { const t = 'R:' + id + '#' + i + ':' + (++relSeq); outSet(o, t, true); setTimeout(() => outSet(o, t, false), c.relMs || 80); }));
+    const done = () => { pressVis(id, -1); if (gy) gyroHoldN = Math.max(0, gyroHoldN - 1); relTap(); };
     if (c.mode === 'toggle') {
       const st = latch[id] = !latch[id]; vis(id);
-      outs.forEach(([o, dd], i) => later(dd, () => outSet(o, 'L:' + id + '#' + i, st)));
+      outs.forEach(([o, dd, i]) => later(dd, () => outSet(o, 'L:' + id + '#' + i, st)));
       return { move() {}, up: done };
     }
     if (c.mode === 'turbo') {
       const ivs = [], per = Math.max(16, 500 / (c.turbo || 10));
-      outs.forEach(([o, dd], i) => later(dd, () => { let st = true; outSet(o, tok + '#' + i, true); ivs[i] = setInterval(() => { st = !st; outSet(o, tok + '#' + i, st); }, per); }));
-      return { move() {}, up() { done(); outs.forEach(([o, dd], i) => later(dd, () => { clearInterval(ivs[i]); outSet(o, tok + '#' + i, false); })); } };
+      outs.forEach(([o, dd, i]) => later(dd, () => { let st = true; outSet(o, tok + '#' + i, true); ivs[i] = setInterval(() => { st = !st; outSet(o, tok + '#' + i, st); }, per); }));
+      return { move() {}, up() { done(); outs.forEach(([o, dd, i]) => later(dd, () => { clearInterval(ivs[i]); outSet(o, tok + '#' + i, false); })); } };
     }
-    outs.forEach(([o, dd], i) => later(dd, () => outSet(o, tok + '#' + i, true)));
-    return { move() {}, up() { done(); buzz(true); outs.forEach(([o, dd], i) => later(dd, () => outSet(o, tok + '#' + i, false))); } };
+    outs.forEach(([o, dd, i]) => later(dd, () => outSet(o, tok + '#' + i, true)));
+    return { move() {}, up() { done(); buzz(true); outs.forEach(([o, dd, i]) => later(dd, () => outSet(o, tok + '#' + i, false))); } };
   }
   if (c.type === 'dpad') {
     let cur = 0;
@@ -1223,7 +1227,7 @@ const KINDS = [['p', 'Controle'], ['k', 'Teclado'], ['m', 'Mouse']];
 function comboList(c) {
   const l = c.combo || [];
   if (!l.length) return '<div class="empty">Nenhum</div>';
-  return l.map((x, i) => `<div class="cmb"><div class="cmbh"><span>${esc(outName(x.o))}</span><div class="x" data-a="cdel" data-v="${i}">${XSVG}</div></div>${sl('c', 'cd:' + i, 'Atraso', 0, 1000, 10, x.d, 'ms')}</div>`).join('');
+  return l.map((x, i) => `<div class="cmb"><div class="cmbh"><span>${esc(outName(x.o))}</span><div class="x" data-a="cdel" data-v="${i}">${XSVG}</div></div>${sl('c', 'cd:' + i, 'Atraso', 0, 1000, 10, x.d, 'ms')}${tog('c', 'cr:' + i, 'Só ao soltar', x.rel)}</div>`).join('');
 }
 function panelControl(c) {
   const tabs = c.type === 'button' ? [['fn', 'Função'], ['vis', 'Visual'], ['touch', 'Toque']]
@@ -1238,6 +1242,8 @@ function panelControl(c) {
     h += row('Apertar junto', comboList(c) + `<div class="bts" style="margin-top:8px">${btn('+ Adicionar', 'cadd')}</div>`,
       'Este botão aperta também os itens desta lista, cada um depois do atraso dele. Ex.: LB e RB juntos, ou X e, 100 ms depois, A.');
     h += sl('c', 'delay', 'Atraso', 0, 1000, 10, c.delay, 'ms', 'Tempo de espera antes de mandar a função principal para o jogo.');
+    h += tog('c', 'onRel', 'Só ao soltar', c.onRel, 'A função principal não faz nada enquanto o dedo está no botão: quando você solta, ela dá um toque rápido. Cada item de "Apertar junto" tem a sua própria chave, para você escolher quais agem ao soltar. O Atraso passa a contar a partir de quando você solta.');
+    if (c.onRel || (c.combo || []).some(x => x.rel)) h += sl('c', 'relMs', 'Duração do toque ao soltar', 20, 1000, 10, c.relMs, 'ms', 'Quanto tempo o botão fica apertado depois que você solta. Aumente se o jogo não perceber o toque.');
     h += row('Modo', seg('c', 'mode', [['normal', 'Normal'], ['toggle', 'Travar'], ['turbo', 'Turbo']], c.mode),
       'Travar: um toque segura o botão, outro solta. Turbo: aperta e solta sozinho enquanto o dedo estiver em cima.');
     if (c.mode === 'turbo') h += sl('c', 'turbo', 'Velocidade do turbo', 1, 30, 1, c.turbo, 'hz');
@@ -1426,6 +1432,7 @@ function setVal(s, k, v, quiet) {
   if (s === 'c') {
     const c = selC(); if (!c) return;
     if (k.startsWith('cd:')) { const it = c.combo && c.combo[+k.slice(3)]; if (it) it.d = v; }
+    else if (k.startsWith('cr:')) { const it = c.combo && c.combo[+k.slice(3)]; if (it) { if (v) it.rel = true; else delete it.rel; } }
     else { c[k] = v; if (k === 'icon') delete c.img; }
   }
   else {
@@ -1489,7 +1496,7 @@ function doAction(a, el) {
     case 'set': if (el.dataset.s === 'c') pushHist(); return setVal(el.dataset.s, el.dataset.k, num(v));
     case 'tog': {
       if (el.dataset.s === 'c') pushHist();
-      const cur = el.dataset.s === 'c' ? (c && c[el.dataset.k]) : S[el.dataset.k];
+      const k = el.dataset.k, cur = el.dataset.s === 'c' ? (c && (k.startsWith('cr:') ? c.combo && c.combo[+k.slice(3)] && c.combo[+k.slice(3)].rel : c[k])) : S[k];
       return setVal(el.dataset.s, el.dataset.k, !cur);
     }
     case 'edit': edit = true; releaseAll(); hist = []; sel = null; closePanel(); render(); toast('Arraste para mover. Toque num controle para ajustar.'); return;
