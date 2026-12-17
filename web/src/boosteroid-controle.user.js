@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.0.0
+// @version      2.1.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.0.0';
+const VER = '2.1.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 const AUTO = !W.__BPAD_FORCE && !MANUAL;   // carregado pela extensão/userscript (não pelo favorito)
 const cmpVer = (a, b) => { const p = v => String(v).split('.').map(n => +n || 0), x = p(a), y = p(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
@@ -155,7 +155,7 @@ const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroAngle: 35, gyroDz: 2, gyroCenter: 0,
-  keepOn: true, hud: false, hudPos: 'tl', autoProf: {} };
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -812,18 +812,33 @@ const pcs = new Set();
 function hookPC() {
   const O = W.RTCPeerConnection;
   if (!O || O.__bpad) return;
-  const P = function (...a) { const pc = new O(...a); pcs.add(pc); return pc; };
+  const P = function (...a) {
+    const pc = new O(...a); pcs.add(pc);
+    try { pc.addEventListener('track', e => lowLat(e.receiver)); } catch (e) {}
+    return pc;
+  };
   P.prototype = O.prototype; try { Object.setPrototypeOf(P, O); } catch (e) {}
   P.__bpad = true;
   try { W.RTCPeerConnection = P; if (W.webkitRTCPeerConnection) W.webkitRTCPeerConnection = P; } catch (e) {}
 }
-let hudFrames = null;
+// O cliente web do Boosteroid deixa o buffer de recepção do vídeo (jitter buffer) no automático,
+// que segura alguns quadros para evitar engasgos. Com "Reduzir atraso do vídeo", pedimos o mínimo.
+function lowLat(r) {
+  try {
+    if (!r || !r.track || r.track.kind !== 'video') return;
+    const v = S && S.lowLat ? 0 : null;
+    if ('jitterBufferTarget' in r) { if (r.jitterBufferTarget !== v) r.jitterBufferTarget = v; }
+    else if ('playoutDelayHint' in r) { if (r.playoutDelayHint !== v) r.playoutDelayHint = v; }
+  } catch (e) {}
+}
+function lowLatAll() { for (const pc of pcs) { try { pc.getReceivers().forEach(lowLat); } catch (e) {} } }
+let hudFrames = null, hudBuf = null;
 async function updHud() {
   if (!hudEl) return;
   hudEl.hidden = !S.hud || !started; if (hudEl.hidden) return;
   const pos = { tl: 'left:8px;top:6px', tr: 'right:8px;top:6px', bl: 'left:8px;bottom:6px', br: 'right:8px;bottom:6px' }[S.hudPos] || 'left:8px;top:6px';
   hudEl.style.cssText = pos;
-  let rtt = null, fps = null;
+  let rtt = null, fps = null, buf = null;
   for (const pc of [...pcs]) {
     if (pc.connectionState === 'closed') { pcs.delete(pc); continue; }
     try {
@@ -831,6 +846,10 @@ async function updHud() {
       st.forEach(r => {
         if (r.type === 'candidate-pair' && r.currentRoundTripTime != null && (r.nominated || r.selected || r.state === 'succeeded')) rtt = Math.round(r.currentRoundTripTime * 1000);
         if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
+          if (r.jitterBufferDelay != null && r.jitterBufferEmittedCount) {
+            if (hudBuf && r.jitterBufferEmittedCount > hudBuf.n) buf = Math.round((r.jitterBufferDelay - hudBuf.d) / (r.jitterBufferEmittedCount - hudBuf.n) * 1000);
+            hudBuf = { d: r.jitterBufferDelay, n: r.jitterBufferEmittedCount };
+          }
           if (r.framesPerSecond != null) fps = Math.round(r.framesPerSecond);
           else if (r.framesDecoded != null) { const n = performance.now(); if (hudFrames) fps = Math.round((r.framesDecoded - hudFrames.f) * 1000 / (n - hudFrames.t)); hudFrames = { f: r.framesDecoded, t: n }; }
         }
@@ -838,7 +857,7 @@ async function updHud() {
     } catch (e) {}
   }
   const col = rtt == null ? '#888' : rtt < 60 ? '#4ade80' : rtt < 120 ? '#facc15' : '#f87171';
-  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}</span>`;
+  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}</span>`;
 }
 
 // ---------- perfil automático por jogo ----------
@@ -1236,6 +1255,7 @@ function panelGlobal() {
     h += row('Tela do jogo', seg('s', 'screen', [['contain', 'Original'], ['cover', 'Preencher'], ['fill', 'Esticar']], S.screen),
       'Tira as faixas pretas dos lados (no navegador, use também a Tela cheia). Preencher dá zoom e corta um pouco em cima e embaixo. Esticar estica a imagem.');
     h += row('', btn('Tela cheia', 'fs'));
+    h += tog('s', 'lowLat', 'Reduzir atraso do vídeo', S.lowLat, 'O cliente do Boosteroid no navegador guarda alguns quadros num buffer para evitar engasgos, o que atrasa a imagem. Ligado, o buffer fica no mínimo: menos atraso, mas pode engasgar mais em Wi-Fi ruim. Com "Mostrar ping e FPS" dá para ver quanto o buffer está atrasando.');
     h += tog('s', 'keepOn', 'Manter a tela ligada', S.keepOn, 'Enquanto os botões estiverem na tela, o celular não apaga sozinho.');
     h += tog('s', 'hud', 'Mostrar ping e FPS', S.hud);
     if (S.hud) h += row('Posição', seg('s', 'hudPos', [['tl', '↖'], ['tr', '↗'], ['bl', '↙'], ['br', '↘']], S.hudPos));
@@ -1316,6 +1336,7 @@ function setVal(s, k, v, quiet) {
     if (k === 'gyro') { gyroListen(); if (v === 'off') { gyroStopAim(); setStick(0, 'GYW', null); } }
     if (k === 'hud') updHud();
     if (k === 'keepOn') updWake();
+    if (k === 'lowLat') lowLatAll();
     if (k === 'vibms' && v > 0 && navigator.vibrate) { try { navigator.vibrate(v); } catch (e) {} }
   }
   render(); save();
@@ -1612,7 +1633,7 @@ function start() {
   timers.push(setInterval(() => {
     pps = polls; polls = 0; if (host && !host.isConnected) placeHost(); patchFrames(); applyFit();
     // ligado pelo vídeo do jogo: se o jogo fechar (sem recarregar a página), desliga e volta a esperar
-    checkGame(); updHud(); updWake(); gyroListen();
+    checkGame(); lowLatAll(); updHud(); updWake(); gyroListen();
     if (byWait) { if (streamURL() || liveVideo()) miss = 0; else if (++miss >= 5) { miss = 0; byWait = false; stop(); waitStream(); } }
   }, 1000));
   timers.push(setInterval(() => { if (S.tester) updTester(); }, 150));
