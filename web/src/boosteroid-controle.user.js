@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      1.13.0
+// @version      2.0.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '1.13.0';
+const VER = '2.0.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 const AUTO = !W.__BPAD_FORCE && !MANUAL;   // carregado pela extensão/userscript (não pelo favorito)
 const cmpVer = (a, b) => { const p = v => String(v).split('.').map(n => +n || 0), x = p(a), y = p(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
@@ -36,7 +36,15 @@ const WAIT = onBoost && AUTO && !streamURL();
 // índice = botão do controle padrão (layout Xbox)
 const FN = [['A'], ['B'], ['X'], ['Y'], ['LB'], ['RB'], ['LT'], ['RT'], ['View', 'view'], ['Menu', 'menu'],
   ['LTS'], ['RTS'], ['↑', 'up'], ['↓', 'down'], ['←', 'left'], ['→', 'right'], ['Guia', 'home'], ['Ocultar botões', 'home']];
-const HIDE_BTN = 17;   // não é botão do controle: mostra/oculta os botões na tela (como no app)
+const HIDE_BTN = 17;
+// teclas (código de tecla do Windows, como o cliente do Boosteroid envia) e botões do mouse
+const KEYS = [['Esc', 27], ['Tab', 9], ['Enter', 13], ['Espaço', 32], ['Shift', 0xA0], ['Ctrl', 0xA2], ['Alt', 0xA4], ['Apagar', 8], ['Caps', 20],
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890'.split('').map(l => [l, l.charCodeAt(0)]),
+  ['↑', 38], ['↓', 40], ['←', 37], ['→', 39], ...Array.from({ length: 12 }, (_, i) => ['F' + (i + 1), 112 + i]),
+  ['Del', 46], ['Ins', 45], ['Home', 36], ['End', 35], ['PgUp', 33], ['PgDn', 34], ['`', 192], ['-', 189], ['=', 187], ['[', 219], [']', 221], [';', 186], ["'", 222], [',', 188], ['.', 190], ['/', 191], ['\\', 220]];
+const KEYNAME = {}; KEYS.forEach(([n, c]) => { KEYNAME[c] = n; });
+const MOUSE = [['l', 'Clique esquerdo', 'mleft'], ['r', 'Clique direito', 'mright'], ['m', 'Clique do meio', 'mmid'], ['up', 'Roda para cima', 'wup'], ['down', 'Roda para baixo', 'wdown']];
+const OUT_RE = /^(p:\d{1,2}|k:\d{1,3}|m:(l|r|m|up|down))$/;   // não é botão do controle: mostra/oculta os botões na tela (como no app)
 const SV = b => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
 const TRI = r => `<svg viewBox="0 0 24 24"><path fill="#fff" transform="rotate(${r} 12 12)" d="M12 6.5l6.5 10h-13z"/></svg>`;
 const ICON = {
@@ -45,6 +53,12 @@ const ICON = {
   home: '<svg viewBox="0 0 24 24"><path fill="#fff" d="M6.5 6.5h11c2.2 0 3.7 1.4 4.1 3.6l1 5.6c.3 1.9-1.1 3.6-2.9 3.6-1 0-1.9-.5-2.5-1.3L16 16.3H8l-1.2 1.7c-.6.8-1.5 1.3-2.5 1.3-1.8 0-3.2-1.7-2.9-3.6l1-5.6C2.8 7.9 4.3 6.5 6.5 6.5z"/><path fill="#16171c" d="M6.6 9.6h1.6v1.6h1.6v1.6H8.2v1.6H6.6v-1.6H5v-1.6h1.6z"/><circle cx="16.2" cy="10.6" r="1.1" fill="#16171c"/><circle cx="18.2" cy="12.8" r="1.1" fill="#16171c"/></svg>',
   gear: SV('<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#fff"/><circle cx="15" cy="12" r="2.2" fill="#fff"/><circle cx="8" cy="17" r="2.2" fill="#fff"/>'),
   up: TRI(0), right: TRI(90), down: TRI(180), left: TRI(270),
+  homeoff: '<svg viewBox="0 0 24 24"><path fill="#fff" opacity=".55" d="M6.5 6.5h11c2.2 0 3.7 1.4 4.1 3.6l1 5.6c.3 1.9-1.1 3.6-2.9 3.6-1 0-1.9-.5-2.5-1.3L16 16.3H8l-1.2 1.7c-.6.8-1.5 1.3-2.5 1.3-1.8 0-3.2-1.7-2.9-3.6l1-5.6C2.8 7.9 4.3 6.5 6.5 6.5z"/><path d="M3.5 3.5l17 17" stroke="#16171c" stroke-width="4.5" stroke-linecap="round"/><path d="M3.5 3.5l17 17" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+  mleft: SV('<rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 2.5v7.5M6.5 10h11"/><path d="M12 3a5 5 0 0 0-5 5v1.5h5z" fill="#fff" stroke="none"/>'),
+  mright: SV('<rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M12 2.5v7.5M6.5 10h11"/><path d="M12 3a5 5 0 0 1 5 5v1.5h-5z" fill="#fff" stroke="none"/>'),
+  mmid: SV('<rect x="6.5" y="2.5" width="11" height="19" rx="5.5"/><path d="M6.5 10h11"/><rect x="10.6" y="4.5" width="2.8" height="4.5" rx="1.4" fill="#fff" stroke="none"/>'),
+  wup: SV('<rect x="7" y="8" width="10" height="14" rx="5"/><path d="M12 11v3M8.5 5.5L12 2l3.5 3.5"/>'),
+  wdown: SV('<rect x="7" y="2" width="10" height="14" rx="5"/><path d="M12 5v3M8.5 18.5L12 22l3.5-3.5"/>'),
 };
 // ícones de jogo de tiro (desenhos próprios, estilo linha branca)
 const FS = b => `<svg viewBox="0 0 24 24" fill="#fff">${b}</svg>`;
@@ -130,7 +144,7 @@ const TPL = {
     TB('trocar', 3, 'TROCAR', .66, .86, .14, { icon: 'trocar' }),
   ],
 };
-const CDEF = { opacity: 1, delay: 0, mode: 'normal', turbo: 10, pass: false, hover: '', cam: false, bg: -1, bgc: '' };
+const CDEF = { opacity: 1, delay: 0, mode: 'normal', turbo: 10, pass: false, hover: '', cam: false, bg: -1, bgc: '', shape: 'circle', gyro: false };
 // cores de fundo dos botões
 const BGC = { preto: ['Preto', [0, 0, 0]], cinza: ['Cinza', [70, 72, 80]], branco: ['Branco', [255, 255, 255]], azul: ['Azul', [22, 44, 96]], vermelho: ['Vermelho', [120, 24, 28]], verde: ['Verde', [20, 84, 48]] };
 const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)) : [0, 0, 0]);
@@ -138,7 +152,10 @@ const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
   swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20,
-  camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto' };
+  camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
+  swRect: { x: .5, y: 0, w: .5, h: 1 },
+  gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroAngle: 35, gyroDz: 2, gyroCenter: 0,
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {} };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -164,6 +181,10 @@ function norm(c0) {
   if (!c.icon || !GI[c.icon]) delete c.icon;
   if (typeof c.img !== 'string' || !/^data:image\/(png|webp|jpeg);base64,/.test(c.img) || c.img.length > 400000) delete c.img;
   c.imgFill = !!c.imgFill;
+  if (typeof c.kb !== 'string' || !OUT_RE.test(c.kb) || c.kb[0] === 'p') delete c.kb;
+  c.combo = Array.isArray(c.combo) ? c.combo.filter(x => x && typeof x.o === 'string' && OUT_RE.test(x.o)).slice(0, 8).map(x => ({ o: x.o, d: clamp(+x.d || 0, 0, 2000) })) : [];
+  if (!c.combo.length) delete c.combo;
+  if (!['circle', 'square', 'pill', 'rect'].includes(c.shape) || c.type !== 'button') c.shape = 'circle';
   c.bg = clamp(c.bg, -1, 1); if (c.bgc && !BGC[c.bgc] && !/^#[0-9a-f]{6}$/i.test(c.bgc)) c.bgc = '';
   return c;
 }
@@ -186,6 +207,8 @@ function load() {
   if (d && typeof d === 'object') {
     if (d.s) for (const k in SDEF) if (typeof d.s[k] === typeof SDEF[k]) DB.s[k] = d.s[k];
     if (d.s && d.s.haptics === false && d.s.vibms === undefined) DB.s.vibms = 0;
+    const R = DB.s.swRect; if (!R || ![R.x, R.y, R.w, R.h].every(v => isFinite(v))) DB.s.swRect = { x: .5, y: 0, w: .5, h: 1 };
+    if (!DB.s.autoProf || typeof DB.s.autoProf !== 'object') DB.s.autoProf = {};
     if (d.prof && typeof d.prof === 'object') {
       const pr = {};
       for (const n of Object.keys(d.prof)) { const l = fixLayout(d.prof[n]); if (l) pr[n] = l; }
@@ -290,10 +313,43 @@ function setStick(i, tok, x, y) {
   if (!p || p.x !== x || p.y !== y) { m.set(tok, { x, y, t: p ? p.t : performance.now() }); changed(); }
 }
 let latch = {};
+// saída de um botão: 'p:N' (botão N do controle), 'k:N' (tecla), 'm:l|r|m|up|down' (mouse)
+const outOf = c => c.kb || 'p:' + c.btn;
+function outName(o) {
+  const v = o.slice(2);
+  if (o[0] === 'k') return 'Tecla ' + (KEYNAME[v] || v);
+  if (o[0] === 'm') { const m = MOUSE.find(x => x[0] === v); return m ? m[1] : 'Mouse'; }
+  return FN[+v] ? (+v === HIDE_BTN ? FN[+v][0] : 'Botão ' + FN[+v][0]) : '?';
+}
+const kmHeld = new Map();
+let kmWarned = false, kmSent = 0;
+function kmSend(o, on) {
+  const b = bst();
+  if (!b) { if (on && !kmWarned) { kmWarned = true; toast('Teclado e mouse só funcionam dentro do Boosteroid.'); } return; }
+  try { if (!b.EH.isKeyboardAndMouseInitialized && typeof b.EH.initKeyboardAndMouse === 'function') b.EH.initKeyboardAndMouse(); } catch (e) {}
+  const v = o.slice(2);
+  try {
+    if (o[0] === 'k') b.EH.sendRttEvent({ type: 'keyboard', action: 'button', isPressed: on, code: +v });
+    else if (v === 'up' || v === 'down') { if (on) b.EH.sendRttEvent({ type: 'mouse', action: 'wheel', deltaY: v === 'up' ? -1 : 1 }); }
+    else {
+      try { if (b.EH.flushPendingMouseMoveImmediately) b.EH.flushPendingMouseMoveImmediately(); } catch (e) {}
+      b.EH.sendRttEvent({ type: 'mouse', action: 'button', isPressed: on, btn: v === 'l' ? 0 : v === 'm' ? 1 : 2 });
+    }
+    kmSent++;
+  } catch (e) {}
+}
+function outSet(o, tok, on) {
+  if (o[0] === 'p') { hold(+o.slice(2), tok, on); return; }
+  let s2 = kmHeld.get(o); if (!s2) kmHeld.set(o, s2 = new Set());
+  const was = s2.size > 0; if (on) s2.add(tok); else s2.delete(tok);
+  if (!was && s2.size) kmSend(o, true); else if (was && !s2.size) kmSend(o, false);
+}
 const touchN = {};
 function releaseAll() {
   act.forEach((r, id) => { if (r.k === 'play') { r.items.forEach(i => { try { i.up(); } catch (e) {} }); if (r.hov) r.hov.forEach(h => { try { h.up(); } catch (e) {} }); act.delete(id); } });
   extT.forEach(r => r.hov.forEach(h => { try { h.up(); } catch (e) {} })); extT.clear();
+  kmHeld.forEach((st, o) => { if (st.size) { st.clear(); kmSend(o, false); } });
+  gyroHoldN = 0;
   holds.forEach(s => s.clear()); sticks.forEach(m => m.clear()); latch = {}; drags.clear();
   for (const k in touchN) delete touchN[k];
   changed(); if (layerEl) render();
@@ -307,7 +363,7 @@ function shape(vx, vy, c, noDz) {
 }
 
 /* ================= interface ================= */
-let hasHover = false, bgTarget = null, numTarget = null;
+let hasHover = false, bgTarget = null, numTarget = null, hudEl = null, drawEl = null;
 let host = null, root, layerEl, panelEl, barEl, dlgEl, testerEl, toastEl;
 let geoms = [], els = new Map(), edit = false, sel = null, pmode = null, hist = [];
 const minDim = () => Math.min(W.innerWidth, W.innerHeight);
@@ -318,7 +374,11 @@ const CSS = `
 .layer{position:fixed;inset:0;pointer-events:none}
 .layer.edit{pointer-events:auto;touch-action:none;background-color:rgba(0,0,0,.38);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:5% 10%}
 .layer.hide .c:not(.gear):not(.keep){display:none}
-.swp{position:absolute;top:0;bottom:0;pointer-events:auto;touch-action:none}
+.swp{position:absolute;pointer-events:auto;touch-action:none}
+.drawov{inset:0;background:rgba(0,0,0,.45);touch-action:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.drawov .rect{position:absolute;border:2px dashed #8b7bff;background:rgba(139,123,255,.2);border-radius:6px}
+.hud{pointer-events:none;background:rgba(0,0,0,.5);font:600 12px/1 system-ui,sans-serif;padding:5px 8px;border-radius:7px;display:flex;gap:6px;align-items:center}
+.hud i{width:7px;height:7px;border-radius:50%;background:#888}
 .edit .swp{background:rgba(139,123,255,.12);border:1.5px dashed rgba(139,123,255,.7);color:rgba(255,255,255,.7);font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
 .c{position:absolute;pointer-events:auto;touch-action:none;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center}
 .ring{border:var(--bw) solid rgba(255,255,255,.6)}
@@ -327,7 +387,8 @@ const CSS = `
 .lt .t{color:#15161c;text-shadow:none}.lt.btn svg{filter:invert(1)}.lt .knob .t{color:#15161c}
 .t{font-weight:500;line-height:1;text-shadow:0 0 2px rgba(0,0,0,.35);white-space:nowrap}
 .c svg{display:block;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.5))}
-.c::before{content:"";position:absolute;inset:calc(var(--sl,0px) * -1);border-radius:50%}
+.c::before{content:"";position:absolute;inset:calc(var(--sl,0px) * -1);border-radius:inherit}
+.c.off{opacity:.55!important}
 .btn,.gear{transition:background-color .15s,transform .12s}
 .btn.on,.gear.on{transition:none}
 .t{transition:color .15s}
@@ -345,10 +406,26 @@ const CSS = `
 .ui{position:fixed;pointer-events:auto;color:#eef0ff;font-size:14px;line-height:1.35}
 .panel{top:8px;bottom:8px;width:min(360px,54vw);background:rgb(17,18,26);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.55);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 14px 14px}
 .panel.r{right:8px}.panel.l{left:8px}
-.ph{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px;background:rgb(17,18,26);font-weight:600;font-size:16px}
+.top{position:sticky;top:0;z-index:2;background:rgb(17,18,26);padding-bottom:10px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0 10px;font-weight:600;font-size:16px}
+.tabs{display:flex;gap:3px;background:rgba(255,255,255,.07);border-radius:12px;padding:3px}
+.tabs span{flex:1 1 0;text-align:center;padding:9px 2px;border-radius:9px;font-size:13px;font-weight:600;color:#c4c7de}
+.tabs span.on{background:#8b7bff;color:#fff}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;margin:-6px -4px -6px 6px;border:6px solid transparent;background-clip:padding-box;box-sizing:content-box;border-radius:50%;background-color:rgba(255,255,255,.12);font:700 11px system-ui,sans-serif;font-style:normal;color:#d6d8ee;vertical-align:middle}
+.sec{font-size:13px;font-weight:700;color:#b9b2ff;padding:16px 0 4px}
+.empty{font-size:13px;color:#8f93b3;padding:6px 0}
+.gm{font-weight:600;color:#fff}
+.foot{padding-top:14px;margin-top:6px;border-top:1px solid rgba(255,255,255,.08)}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.mi svg{width:18px;height:18px;margin-right:6px;vertical-align:-4px}
+.cmb{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 10px;margin-bottom:6px}
+.cmb .row{border:0;padding:2px 0}
+.cmbh{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.cmbh .x{width:32px;height:32px}
 .x{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(255,255,255,.09)}
 .x svg{width:16px;height:16px}
-.row{padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}
+.row{padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.top + .row{border-top:0}
 .lab{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;color:#c4c7de}
 .lab b{color:#fff;font-weight:600}
 .sl{position:relative;height:34px;touch-action:pan-y}
@@ -390,8 +467,8 @@ function mount() {
   host = D.createElement('bpad-overlay');
   host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important';
   root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${CSS}</style><div class="layer"></div><div class="tester ui" hidden></div><div class="bar ui" hidden></div><div class="panel ui" hidden></div><div class="dlg ui" data-a="dlgclose" hidden></div><div class="toast ui" hidden></div>`;
-  [layerEl, testerEl, barEl, panelEl, dlgEl, toastEl] = ['.layer', '.tester', '.bar', '.panel', '.dlg', '.toast'].map(s => root.querySelector(s));
+  root.innerHTML = `<style>${CSS}</style><div class="layer"></div><div class="tester ui" hidden></div><div class="bar ui" hidden></div><div class="panel ui" hidden></div><div class="dlg ui" data-a="dlgclose" hidden></div><div class="toast ui" hidden></div><div class="hud ui" hidden></div><div class="drawov ui" hidden><span>Arraste o dedo para desenhar a área de deslize</span><div class="rect" hidden></div></div>`;
+  [layerEl, testerEl, barEl, panelEl, dlgEl, toastEl, hudEl, drawEl] = ['.layer', '.tester', '.bar', '.panel', '.dlg', '.toast', '.hud', '.drawov'].map(s => root.querySelector(s));
   barEl.innerHTML = [['Concluir', 'done', 'pri'], ['Adicionar', 'add'], ['Desfazer', 'undo'], ['Ajustes', 'global']].map(b => btn(...b)).join('');
   placeHost();
 }
@@ -406,6 +483,13 @@ function labelHTML(c, d) {
   if (c.type === 'gear') return ICON.gear;
   if (c.img) return '<canvas class="im"></canvas>';
   if (c.icon) return GI[c.icon][1];
+  if (!c.kb && c.btn === HIDE_BTN && !c.label) return S.visible ? ICON.home : ICON.homeoff;
+  if (c.kb && !c.label) {
+    const v = c.kb.slice(2);
+    if (c.kb[0] === 'm') return ICON[(MOUSE.find(x => x[0] === v) || [])[2] || 'mleft'];
+    const t2 = KEYNAME[v] || v;
+    return `<span class="t" style="font-size:${Math.max(8, d * (t2.length <= 2 ? .32 : t2.length <= 4 ? .24 : 1 / t2.length))}px">${esc(t2)}</span>`;
+  }
   const f = FN[c.btn], t = c.label || (f[1] ? '' : f[0]);
   if (!t && f[1]) return ICON[f[1]];
   const fs = Math.max(8, d * (t.length <= 2 ? .3 : t.length === 3 ? .26 : Math.min(.24, 1.12 / t.length)));
@@ -426,7 +510,8 @@ function render() {
   layerEl.classList.remove('pf', 'pg', 'ps'); layerEl.classList.add('p' + (S.press || 'f')[0]);
   if (S.swipe && S.enabled && (S.visible || edit)) {
     const sw = D.createElement('div'); sw.className = 'swp';
-    sw.style.cssText = S.swArea === 'all' ? 'left:0;width:100%' : 'left:50%;width:50%';
+    const R = S.swRect;
+    sw.style.cssText = S.swArea === 'all' ? 'left:0;top:0;width:100%;height:100%' : S.swArea === 'custom' ? `left:${R.x * 100}%;top:${R.y * 100}%;width:${R.w * 100}%;height:${R.h * 100}%` : 'left:50%;top:0;width:50%;height:100%';
     if (edit) sw.textContent = 'Área de deslize da câmera';
     layerEl.appendChild(sw);
   }
@@ -439,11 +524,14 @@ function render() {
     let op = c.opacity * (c.type === 'gear' ? 1 : S.opacity);
     if (edit) op = Math.max(.4, op);
     const bo = c.bg >= 0 ? c.bg : S.bgOp, bcol = bgRGB(c.bgc || S.bgColor);
-    el.style.cssText = `width:${d}px;height:${d}px;--bw:${bw}px;opacity:${op};--sl:${edit ? 0 : d / 2 * S.slop}px;--bg:rgba(${bcol.join(',')},${c.type === 'gear' ? 0 : bo})`;
+    const wide = c.shape === 'pill' || c.shape === 'rect', dw = wide ? d * 1.9 : d;
+    const rad = c.shape === 'square' ? d * .24 + 'px' : c.shape === 'rect' ? d * .16 + 'px' : c.shape === 'pill' ? d / 2 + 'px' : '50%';
+    el.style.cssText = `width:${dw}px;height:${d}px;border-radius:${rad};--bw:${bw}px;opacity:${op};--sl:${edit ? 0 : d / 2 * S.slop}px;--bg:rgba(${bcol.join(',')},${c.type === 'gear' ? 0 : bo})`;
     if (bo >= .45 && c.type !== 'gear' && bcol[0] * .3 + bcol[1] * .59 + bcol[2] * .11 > 160) el.classList.add('lt');
     const keep = c.type === 'gear' || (c.type === 'button' && c.btn === HIDE_BTN);
     if (keep) el.classList.add('keep');
-    const g = { c, el, cx: c.x * Wd, cy: c.y * Ht, r: d / 2, z, hidden: hide && !keep };
+    const g = { c, el, cx: c.x * Wd, cy: c.y * Ht, r: d / 2, hw: dw / 2, hh: d / 2, box: c.shape !== 'circle', z, hidden: hide && !keep };
+    if (keep && c.type === 'button' && !S.visible && !edit) el.classList.add('off');
     if (c.type === 'button' || c.type === 'gear') {
       el.innerHTML = labelHTML(c, d);
       const s = el.querySelector('svg'); if (s) { s.style.width = s.style.height = (d * (c.icon ? .54 : .46)) + 'px'; }
@@ -461,6 +549,7 @@ function render() {
     layerEl.appendChild(el); geoms.push(g); els.set(c.id, g); vis(c.id);
   });
   hasHover = !edit && geoms.some(g => g.c.hover && !g.hidden);
+  updWake();
   placeUI();
 }
 // imagens do usuário: desenhadas num canvas a partir dos bytes guardados (sem carregar URL, então nenhuma regra do site bloqueia)
@@ -507,7 +596,10 @@ function pickImage() {
   });
   inp.click();
 }
-function place(g, cx, cy) { g.el.style.left = (cx - g.r) + 'px'; g.el.style.top = (cy - g.r) + 'px'; }
+function place(g, cx, cy) { g.el.style.left = (cx - (g.hw || g.r)) + 'px'; g.el.style.top = (cy - (g.hh || g.r)) + 'px'; }
+// distância "normalizada" até a borda do botão: 1 = na borda (círculo ou retângulo)
+function nd(g, x, y) { return g.box ? Math.max(Math.abs(x - g.cx) / g.hw, Math.abs(y - g.cy) / g.hh) : Math.hypot(x - g.cx, y - g.cy) / g.r; }
+const inside = (g, x, y, pad) => nd(g, x, y) <= 1 + (pad || 0) / (g.box ? Math.min(g.hw, g.hh) : g.r);
 function vis(id) { const g = els.get(id); if (g) g.el.classList.toggle('on', (touchN[id] || 0) > 0 || !!latch[id]); }
 function pressVis(id, d) { touchN[id] = Math.max(0, (touchN[id] || 0) + d); vis(id); }
 function setKnob(g, ox, oy) { if (g.knob) g.knob.style.transform = ox || oy ? `translate(${ox}px,${oy}px)` : ''; }
@@ -521,10 +613,10 @@ function toast(t) { if (!toastEl) return; toastEl.textContent = t; toastEl.hidde
 /* ---------- entrada: quem foi tocado ---------- */
 function hitsAt(x, y) {
   const out = [];
-  for (let i = geoms.length - 1; i >= 0; i--) { const g = geoms[i]; if (!g.hidden && Math.hypot(x - g.cx, y - g.cy) <= g.r + 3) out.push(g); }
+  for (let i = geoms.length - 1; i >= 0; i--) { const g = geoms[i]; if (!g.hidden && inside(g, x, y, 3)) out.push(g); }
   if (!out.length && !edit && S.slop > 0) {
     let best = null, bd = Infinity;
-    for (const g of geoms) { if (g.hidden) continue; const d = Math.hypot(x - g.cx, y - g.cy) / g.r; if (d <= 1 + S.slop && d < bd) { bd = d; best = g; } }
+    for (const g of geoms) { if (g.hidden) continue; const d = nd(g, x, y); if (d <= 1 + S.slop && d < bd) { bd = d; best = g; } }
     if (best) out.push(best);
   }
   return out;
@@ -595,7 +687,12 @@ function engageDrag(g, i, tok, x, y, sw) {
     up() { drags.delete(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0); },
   };
 }
-const inSwipe = x => S.swipe && S.enabled && (S.swArea === 'all' || x >= W.innerWidth / 2);
+function inSwipe(x, y) {
+  if (!S.swipe || !S.enabled) return false;
+  if (S.swArea === 'all') return true;
+  if (S.swArea === 'custom') { const R = S.swRect, fx = x / W.innerWidth, fy = y / W.innerHeight; return fx >= R.x && fx <= R.x + R.w && fy >= R.y && fy <= R.y + R.h; }
+  return x >= W.innerWidth / 2;
+}
 // ---------- câmera como mouse ----------
 // O cliente do Boosteroid manda o movimento do mouse ao servidor como deslocamento (offsetX/offsetY)
 // quando o jogo captura o mouse (como numa partida de tiro). Usamos as mesmas funções internas dele:
@@ -640,27 +737,165 @@ function engageMouse(x, y) {
   };
 }
 let mouseSent = 0;
+// ---------- giroscópio ----------
+// Mira: girar o celular move a câmera (como mouse durante a partida, ou analógico direito).
+// Volante: inclinar o celular para os lados vira o analógico esquerdo.
+let gyroHoldN = 0, gyroSrc = null, gyroPos = { x: 0, y: 0 }, gyroLast = 0, gyroSeen = 0, gyroAngleNow = 0, gyroListening = false;
+const scrAngle = () => { try { return (screen.orientation && screen.orientation.angle) || (+W.orientation || 0); } catch (e) { return 0; } };
+function gyroActive() {
+  if (!started || !S.enabled || S.gyro === 'off' || edit || D.hidden) return false;
+  if (S.gyroWhen === 'hold') return gyroHoldN > 0;
+  if (S.gyroWhen === 'ads') return holds[6].size > 0;
+  return true;
+}
+function gyroStopAim() { if (gyroSrc) { gyroSrc.up(); gyroSrc = null; } }
+function onMotion(e) {
+  gyroSeen = performance.now();
+  const ang = ((scrAngle() % 360) + 360) % 360;
+  if (S.gyro === 'wheel') {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    // ângulo de "volante": quanto a tela está girada em torno do eixo que sai dela
+    const deg = ang === 90 ? Math.atan2(a.y, a.x) : ang === 270 ? Math.atan2(-a.y, -a.x) : ang === 180 ? Math.atan2(a.x, -a.y) : Math.atan2(-a.x, a.y);
+    gyroAngleNow = deg * 180 / Math.PI;
+    if (!gyroActive()) { setStick(0, 'GYW', null); return; }
+    let t = gyroAngleNow - S.gyroCenter; if (t > 180) t -= 360; if (t < -180) t += 360;
+    if (S.gyroInvX) t = -t;
+    const v = Math.abs(t) <= S.gyroDz ? 0 : clamp((Math.abs(t) - S.gyroDz) / Math.max(1, S.gyroAngle - S.gyroDz), 0, 1) * Math.sign(t);
+    setStick(0, 'GYW', rd(v), 0);
+    return;
+  }
+  if (S.gyro !== 'aim') return;
+  if (!gyroActive()) { gyroStopAim(); gyroLast = 0; return; }
+  const r = e.rotationRate; if (!r || r.alpha == null) return;
+  const now = performance.now(), dt = gyroLast ? Math.min(.05, (now - gyroLast) / 1000) : 0; gyroLast = now;
+  if (!dt) return;
+  // velocidade de giro (graus/s) no sentido da tela deitada
+  let yaw, pitch;
+  if (ang === 90) { yaw = -r.beta; pitch = r.gamma; }
+  else if (ang === 270) { yaw = r.beta; pitch = -r.gamma; }
+  else if (ang === 180) { yaw = r.gamma; pitch = r.beta; }
+  else { yaw = -r.gamma; pitch = -r.beta; }
+  if (S.gyroRoll) yaw -= (r.alpha || 0);
+  if (Math.abs(yaw) < .5) yaw = 0; if (Math.abs(pitch) < .5) pitch = 0;   // tira o tremor do sensor
+  const k = 12 * S.gyroSens * dt;   // 1 grau = 12 px de deslize (sensibilidade 1)
+  const dx = yaw * k * (S.gyroInvX ? -1 : 1), dy = pitch * k * (S.gyroInvY ? -1 : 1);
+  if (!gyroSrc) { gyroPos = { x: 0, y: 0 }; gyroSrc = engageSwipe('GY', 0, 0); }
+  gyroPos.x += dx; gyroPos.y += dy; gyroSrc.move(gyroPos.x, gyroPos.y);
+}
+function gyroListen() {
+  const want = started && S.gyro !== 'off';
+  if (want && !gyroListening) { W.addEventListener('devicemotion', onMotion); gyroListening = true; }
+  if (!want && gyroListening) { W.removeEventListener('devicemotion', onMotion); gyroListening = false; gyroStopAim(); setStick(0, 'GYW', null); }
+}
+
+// ---------- manter a tela ligada enquanto os botões estão na tela ----------
+let wakeLock = null, wakePending = false, bridgeState = null;
+const wakeWanted = () => started && S.keepOn && S.enabled && S.visible && !D.hidden;
+function updWake() {
+  const want = wakeWanted();
+  try { if (W.ControleApp && W.ControleApp.keepScreenOn) { if (bridgeState !== want) { bridgeState = want; W.ControleApp.keepScreenOn(!!want); } return; } } catch (e) {}
+  try {
+    if (want && !wakeLock && !wakePending && navigator.wakeLock) {
+      wakePending = true;
+      navigator.wakeLock.request('screen').then(l => {
+        wakePending = false; wakeLock = l;
+        l.addEventListener('release', () => { if (wakeLock === l) wakeLock = null; });
+        if (!wakeWanted()) { wakeLock = null; l.release().catch(() => {}); }
+      }).catch(() => { wakePending = false; });
+    }
+    if (!want && wakeLock) { const l = wakeLock; wakeLock = null; l.release().catch(() => {}); }
+  } catch (e) {}
+}
+
+// ---------- ping e FPS (lidos da conexão de vídeo do streaming) ----------
+const pcs = new Set();
+function hookPC() {
+  const O = W.RTCPeerConnection;
+  if (!O || O.__bpad) return;
+  const P = function (...a) { const pc = new O(...a); pcs.add(pc); return pc; };
+  P.prototype = O.prototype; try { Object.setPrototypeOf(P, O); } catch (e) {}
+  P.__bpad = true;
+  try { W.RTCPeerConnection = P; if (W.webkitRTCPeerConnection) W.webkitRTCPeerConnection = P; } catch (e) {}
+}
+let hudFrames = null;
+async function updHud() {
+  if (!hudEl) return;
+  hudEl.hidden = !S.hud || !started; if (hudEl.hidden) return;
+  const pos = { tl: 'left:8px;top:6px', tr: 'right:8px;top:6px', bl: 'left:8px;bottom:6px', br: 'right:8px;bottom:6px' }[S.hudPos] || 'left:8px;top:6px';
+  hudEl.style.cssText = pos;
+  let rtt = null, fps = null;
+  for (const pc of [...pcs]) {
+    if (pc.connectionState === 'closed') { pcs.delete(pc); continue; }
+    try {
+      const st = await pc.getStats();
+      st.forEach(r => {
+        if (r.type === 'candidate-pair' && r.currentRoundTripTime != null && (r.nominated || r.selected || r.state === 'succeeded')) rtt = Math.round(r.currentRoundTripTime * 1000);
+        if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
+          if (r.framesPerSecond != null) fps = Math.round(r.framesPerSecond);
+          else if (r.framesDecoded != null) { const n = performance.now(); if (hudFrames) fps = Math.round((r.framesDecoded - hudFrames.f) * 1000 / (n - hudFrames.t)); hudFrames = { f: r.framesDecoded, t: n }; }
+        }
+      });
+    } catch (e) {}
+  }
+  const col = rtt == null ? '#888' : rtt < 60 ? '#4ade80' : rtt < 120 ? '#facc15' : '#f87171';
+  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}</span>`;
+}
+
+// ---------- perfil automático por jogo ----------
+let curGame = null;
+function gameInfo() {
+  try {
+    if (typeof SessionHandler === 'undefined' || !SessionHandler.appID) return null;
+    let name = null;
+    try { const m = /^(.*?)\. Boosteroid Cloud Gaming/.exec((typeof Share !== 'undefined' && Share.defDescription) || ''); if (m) name = m[1]; } catch (e) {}
+    return { id: String(SessionHandler.appID), name: name || 'Jogo ' + SessionHandler.appID };
+  } catch (e) { return null; }
+}
+function checkGame() {
+  const gi = gameInfo(); if (!gi || gi.id === curGame) return;
+  curGame = gi.id;
+  const p = S.autoProf[gi.id];
+  if (p && DB.prof[p] && DB.cur !== p) { DB.cur = p; sel = null; hist = []; releaseAll(); render(); save(); toast('Perfil "' + p + '" para ' + gi.name); }
+}
+
+function startDraw() { closePanel(); drawEl.hidden = false; drawEl.querySelector('.rect').hidden = true; }
+function drawRect(x0, y0, x1, y1) {
+  const r = drawEl.querySelector('.rect'); r.hidden = false;
+  r.style.left = Math.min(x0, x1) + 'px'; r.style.top = Math.min(y0, y1) + 'px'; r.style.width = Math.abs(x1 - x0) + 'px'; r.style.height = Math.abs(y1 - y0) + 'px';
+}
+function finishDraw(x0, y0, x1, y1, cancel) {
+  drawEl.hidden = true;
+  const Wd = W.innerWidth, Ht = W.innerHeight, w = Math.abs(x1 - x0) / Wd, h = Math.abs(y1 - y0) / Ht;
+  if (cancel || w < .08 || h < .08) { toast('Área pequena demais. Tente de novo.'); openPanel('g'); return; }
+  S.swRect = { x: rd(Math.min(x0, x1) / Wd), y: rd(Math.min(y0, y1) / Ht), w: rd(w), h: rd(h) }; S.swArea = 'custom'; S.swipe = true;
+  save(); render(); openPanel('g'); toast('Área de deslize salva.');
+}
 const engageSwipe = (pid, x, y) => useMouse() ? engageMouse(x, y) : engageDrag(null, 1, 'SW:' + pid, x, y, true);
 function engage(g, pid, x, y) {
   const c = g.c, tok = c.id + ':' + pid, d = +c.delay || 0, id = c.id;
   pressVis(id, 1);
   if (c.type === 'button') {
-    const b = c.btn; buzz();
-    if (b === HIDE_BTN) {   // mostra/oculta os botões; escondidos, os toques vão direto para o jogo
+    buzz();
+    if (!c.kb && c.btn === HIDE_BTN) {   // mostra/oculta os botões; escondidos, os toques vão direto para o jogo
       if (!edit) { S.visible = !S.visible; save(); render(); }
       return { move() {}, up() { pressVis(id, -1); } };
     }
+    // a função principal (com o atraso do botão) + "apertar junto" (cada uma com o seu atraso)
+    const outs = [[outOf(c), d]].concat((c.combo || []).map(x => [x.o, x.d]));
+    const gy = !!c.gyro; if (gy) gyroHoldN++;
+    const done = () => { pressVis(id, -1); if (gy) gyroHoldN = Math.max(0, gyroHoldN - 1); };
     if (c.mode === 'toggle') {
-      later(d, () => { latch[id] = !latch[id]; hold(b, 'L:' + id, latch[id]); vis(id); });
-      return { move() {}, up() { pressVis(id, -1); } };
+      const st = latch[id] = !latch[id]; vis(id);
+      outs.forEach(([o, dd], i) => later(dd, () => outSet(o, 'L:' + id + '#' + i, st)));
+      return { move() {}, up: done };
     }
     if (c.mode === 'turbo') {
-      let iv = 0, st = false; const per = Math.max(16, 500 / (c.turbo || 10));
-      later(d, () => { st = true; hold(b, tok, true); iv = setInterval(() => { st = !st; hold(b, tok, st); }, per); });
-      return { move() {}, up() { pressVis(id, -1); later(d, () => { clearInterval(iv); hold(b, tok, false); }); } };
+      const ivs = [], per = Math.max(16, 500 / (c.turbo || 10));
+      outs.forEach(([o, dd], i) => later(dd, () => { let st = true; outSet(o, tok + '#' + i, true); ivs[i] = setInterval(() => { st = !st; outSet(o, tok + '#' + i, st); }, per); }));
+      return { move() {}, up() { done(); outs.forEach(([o, dd], i) => later(dd, () => { clearInterval(ivs[i]); outSet(o, tok + '#' + i, false); })); } };
     }
-    later(d, () => hold(b, tok, true));
-    return { move() {}, up() { pressVis(id, -1); buzz(true); later(d, () => hold(b, tok, false)); } };
+    outs.forEach(([o, dd], i) => later(dd, () => outSet(o, tok + '#' + i, true)));
+    return { move() {}, up() { done(); buzz(true); outs.forEach(([o, dd], i) => later(dd, () => outSet(o, tok + '#' + i, false))); } };
   }
   if (c.type === 'dpad') {
     let cur = 0;
@@ -709,6 +944,7 @@ function onDown(e) {
   e.stopImmediatePropagation();
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   const id = e.pointerId, x = e.clientX, y = e.clientY;
+  if (find(p, '.drawov')) { act.set(id, { k: 'draw', x0: x, y0: y }); drawRect(x, y, x, y); return; }
   if (find(p, '.ui')) {
     const s = find(p, '.sl');
     // a barra só mexe quando o dedo anda para os lados; para cima/baixo o painel rola normalmente
@@ -736,7 +972,7 @@ function onDown(e) {
   const items = chain.map(g => Object.assign(engage(g, id, x, y), { g }));
   // botão com "acionar o que estiver embaixo" e nada embaixo: o dedo também vira a câmera
   // "girar a câmera enquanto segura" (ou "acionar o que estiver embaixo" sobre a área de deslize): o mesmo dedo mira
-  if (chain.some(g => g.c.cam) || (chain[chain.length - 1].c.pass && inSwipe(x))) items.push(engageSwipe(id, x, y));
+  if (chain.some(g => g.c.cam) || (chain[chain.length - 1].c.pass && inSwipe(x, y))) items.push(engageSwipe(id, x, y));
   act.set(id, { k: 'play', items });
 }
 // "ativar ao passar o dedo": qualquer dedo (mesmo um que está no analógico, na câmera
@@ -746,7 +982,7 @@ function hoverUpd(r, pid, x, y) {
   const hv = r.hov || (r.hov = new Map()), now = new Set();
   if (hasHover) for (const g of geoms) {
     if (!g.c.hover || g.hidden || r.items.some(it => it.g === g)) continue;
-    if (Math.hypot(x - g.cx, y - g.cy) <= g.r + 2) now.add(g);
+    if (inside(g, x, y, 2)) now.add(g);
   }
   for (const g of now) { const h = hv.get(g); if (h) h.move(x, y); else hv.set(g, engage(g, pid, x, y)); }
   for (const [g, h] of hv) if (!now.has(g) && g.c.hover !== 'hold') { h.up(); hv.delete(g); }
@@ -759,7 +995,7 @@ function onMove(e) {
   if (r.k === 'play') {
     if (S.slide && r.items.length === 1 && r.items[0].g && r.items[0].g.c.type === 'button') {
       const g0 = r.items[0].g;
-      if (Math.hypot(x - g0.cx, y - g0.cy) > g0.r * (1 + S.slop)) {
+      if (nd(g0, x, y) > 1 + S.slop) {
         const n = hitsAt(x, y).find(g => g.c.type === 'button' && g !== g0);
         if (n) {
           r.items[0].up();
@@ -772,6 +1008,7 @@ function onMove(e) {
     hoverUpd(r, e.pointerId, x, y);
     return;
   }
+  if (r.k === 'draw') { drawRect(r.x0, r.y0, x, y); return; }
   if (r.k === 'sl') {
     if (!r.on) {
       const dx = Math.abs(x - r.x), dy = Math.abs(y - r.y);
@@ -806,6 +1043,7 @@ function onUp(e) {
     if (r.on) save();
     return;
   }
+  if (r.k === 'draw') { finishDraw(r.x0, r.y0, e.clientX, e.clientY, cancel); return; }
   if (r.k === 'drag') { if (r.moved) save(); else if (!cancel) openPanel('c'); return; }
   if (r.k === 'gear') pressVis(r.gid, -1);
   if (cancel || (r.mv || 0) > 12) return;
@@ -849,100 +1087,170 @@ const LOPT = { capture: true, passive: false };
 function listen(on) { for (const [t, f] of LISTEN) (on ? W.addEventListener : W.removeEventListener).call(W, t, f, LOPT); }
 
 /* ---------- painel ---------- */
-const FMT = { pct: v => Math.round(v * 100) + '%', ms: v => Math.round(v) + ' ms', x: v => (+v).toFixed(2).replace('.', ',') + '×', hz: v => Math.round(v) + ' por segundo' };
+const FMT = { pct: v => Math.round(v * 100) + '%', ms: v => Math.round(v) + ' ms', x: v => (+v).toFixed(2).replace('.', ',') + '×', hz: v => Math.round(v) + ' por segundo', deg: v => (+v).toFixed(v % 1 ? 1 : 0).replace('.', ',') + '°' };
 const btn = (t, a, cls, v) => `<div class="bt ${cls || ''}" data-a="${a}"${v != null ? ` data-v="${esc(v)}"` : ''}>${esc(t)}</div>`;
-const row = (lab, inner, hint) => `<div class="row">${lab ? `<div class="lab"><span>${esc(lab)}</span></div>` : ''}${inner}${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`;
-const sl = (s, k, lab, min, max, step, v, f, hint, log) => `<div class="row"><div class="lab"><span>${esc(lab)}</span><b class="num" data-a="num" data-v="${k}">${FMT[f](v)}</b></div><div class="sl" data-s="${s}" data-k="${k}" data-min="${min}" data-max="${max}" data-step="${step}" data-f="${f}" data-val="${v}"${log ? ' data-log="1"' : ''}><div class="tr"><div class="fi"></div></div><div class="th"></div></div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`;
+const help = t => t ? `<i class="q" data-a="help" data-v="${esc(t)}">?</i>` : '';
+const row = (lab, inner, hint) => `<div class="row">${lab || hint ? `<div class="lab"><span>${esc(lab || '')}${help(hint)}</span></div>` : ''}${inner}</div>`;
+const sl = (s, k, lab, min, max, step, v, f, hint, log) => `<div class="row"><div class="lab"><span>${esc(lab)}${help(hint)}</span><b class="num" data-a="num" data-v="${k}">${FMT[f](v)}</b></div><div class="sl" data-s="${s}" data-k="${k}" data-min="${min}" data-max="${max}" data-step="${step}" data-f="${f}" data-val="${v}"${log ? ' data-log="1"' : ''}><div class="tr"><div class="fi"></div></div><div class="th"></div></div></div>`;
 const seg = (s, k, opts, v) => `<div class="seg">${opts.map(([val, t]) => `<span data-a="set" data-s="${s}" data-k="${k}" data-v="${val}" class="${String(val) === String(v) ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`;
-const tog = (s, k, lab, v, hint) => `<div class="row"><div class="tg ${v ? 'on' : ''}" data-a="tog" data-s="${s}" data-k="${k}"><span>${esc(lab)}</span><i class="sw"></i></div>${hint ? `<div class="hint">${esc(hint)}</div>` : ''}</div>`;
-const head = t => `<div class="ph"><span>${esc(t)}</span><div class="x" data-a="close">${XSVG}</div></div>`;
+const tog = (s, k, lab, v, hint) => `<div class="row"><div class="tg ${v ? 'on' : ''}" data-a="tog" data-s="${s}" data-k="${k}"><span>${esc(lab)}${help(hint)}</span><i class="sw"></i></div></div>`;
+const sec = t => `<div class="sec">${esc(t)}</div>`;
+const tabsHTML = (list, cur) => `<div class="tabs">${list.map(([v, t]) => `<span data-a="tab" data-v="${v}" class="${v === cur ? 'on' : ''}">${esc(t)}</span>`).join('')}</div>`;
+const head = (t, tabs) => `<div class="top"><div class="ph"><span>${esc(t)}</span><div class="x" data-a="close">${XSVG}</div></div>${tabs || ''}</div>`;
 const selC = () => L().find(c => c.id === sel);
+let ptab = { c: '', g: 'geral' }, pkind = 'p', ckind = 'p', pSelPrev = null;
 function nameOf(c) {
   if (c.type === 'gear') return 'Botão de ajustes';
   if (c.type === 'dpad') return 'Direcional (D-pad)';
   if (c.type === 'stick') return c.stick ? 'Analógico direito (RS)' : 'Analógico esquerdo (LS)';
-  return 'Botão ' + (c.label ? `"${c.label}" (${FN[c.btn][0]})` : FN[c.btn][0]);
+  const n = c.kb ? outName(c.kb) : FN[c.btn][0];
+  return c.label ? `"${c.label}" (${n})` : (c.kb ? n : 'Botão ' + n);
+}
+function fnGrid(kind, cur, act) {
+  const items = kind === 'k' ? KEYS.map(([n, code]) => ['k:' + code, esc(n)])
+    : kind === 'm' ? MOUSE.map(([v, n, ic]) => ['m:' + v, `<span class="mi">${ICON[ic]}</span>${esc(n)}`])
+    : FN.map((f, i) => ['p:' + i, esc(f[0])]);
+  return `<div class="grid${kind === 'm' ? ' wide' : ''}">${items.map(([v, t]) => `<div class="chip ${v === cur ? 'on' : ''}" data-a="${act}" data-v="${v}">${t}</div>`).join('')}</div>`;
+}
+const KINDS = [['p', 'Controle'], ['k', 'Teclado'], ['m', 'Mouse']];
+function comboList(c) {
+  const l = c.combo || [];
+  if (!l.length) return '<div class="empty">Nenhum</div>';
+  return l.map((x, i) => `<div class="cmb"><div class="cmbh"><span>${esc(outName(x.o))}</span><div class="x" data-a="cdel" data-v="${i}">${XSVG}</div></div>${sl('c', 'cd:' + i, 'Atraso', 0, 1000, 10, x.d, 'ms')}</div>`).join('');
 }
 function panelControl(c) {
-  let h = head(nameOf(c));
-  if (c.type === 'button') {
-    h += row('Função', `<div class="grid">${FN.map((f, i) => `<div class="chip ${i === c.btn ? 'on' : ''}" data-a="set" data-s="c" data-k="btn" data-v="${i}">${esc(f[0])}</div>`).join('')}</div>`);
-    h += row('Ícone', `<div class="grid ig">${['', ...Object.keys(GI)].map(k => `<div class="chip ${!c.img && (c.icon || '') === k ? 'on' : ''}" data-a="set" data-s="c" data-k="icon" data-v="${k}">${k ? GI[k][1] : 'Texto'}</div>`).join('')}</div>`);
-    h += row('Imagem do celular', `<div class="bts">${btn(c.img ? 'Trocar imagem' : 'Escolher imagem', 'img')}${c.img ? btn('Remover', 'imgdel', 'dan') : ''}</div>`, 'Use PNG com fundo transparente para ficar no estilo dos outros ícones. A imagem vai junto no Exportar.');
-    if (c.img) h += tog('c', 'imgFill', 'Imagem ocupa o círculo todo', c.imgFill);
-    if (!c.img && !c.icon) h += row('', btn(c.label ? `Texto: "${c.label}" (alterar)` : 'Mudar o texto do botão', 'label'));
-  }
-  if (c.type === 'stick') {
-    h += row('Qual analógico', seg('c', 'stick', [[0, 'Esquerdo (LS)'], [1, 'Direito (RS)']], c.stick));
-    h += row('Modo', seg('c', 'smode', [['fixed', 'Fixo'], ['float', 'Flutuante'], ['drag', 'Arrastar']], c.smode),
-      c.smode === 'drag' ? 'Arrastar: o dedo funciona como um mouse. A câmera gira conforme a velocidade do dedo e para quando ele para. Ótimo para mirar.'
-        : c.smode === 'float' ? 'Flutuante: o centro do analógico vai para onde o dedo encostou.' : 'Fixo: o círculo fica parado e a bolinha acompanha o movimento do dedo a partir de onde ele encostou, como no app.');
-    if (c.smode !== 'drag') h += sl('c', 'dz', 'Zona morta', 0, .5, .01, c.dz, 'pct');
-    h += sl('c', 'sens', 'Sensibilidade', .2, 40, .01, c.sens, 'x', '', true);
-    h += sl('c', 'anti', 'Compensar zona morta do jogo', 0, .4, .01, c.anti, 'pct', 'Aumente se movimentos pequenos não fazem a câmera andar.');
-  }
-  h += sl('c', 'size', 'Tamanho', .04, .8, .005, c.size, 'pct');
-  if (c.type === 'stick') h += sl('c', 'knob', 'Tamanho da bolinha', .15, .8, .01, c.knob, 'pct');
-  h += sl('c', 'opacity', 'Opacidade', 0, 1, .01, c.opacity, 'pct', c.opacity === 0 ? 'Invisível na hora de jogar, mas continua funcionando.' : '');
-  if (c.type === 'button' || c.type === 'dpad') h += sl('c', 'delay', 'Atraso', 0, 1000, 10, c.delay, 'ms', 'Tempo de espera antes de mandar o toque para o jogo.');
-  if (c.type === 'button') {
+  const tabs = c.type === 'button' ? [['fn', 'Função'], ['vis', 'Visual'], ['touch', 'Toque']]
+    : c.type === 'stick' ? [['an', 'Analógico'], ['vis', 'Visual']] : c.type === 'dpad' ? [['vis', 'Visual'], ['touch', 'Toque']] : [['vis', 'Visual']];
+  if (!tabs.some(t => t[0] === ptab.c)) ptab.c = tabs[0][0];
+  const T = ptab.c;
+  let h = head(nameOf(c), tabs.length > 1 ? tabsHTML(tabs, T) : '');
+  if (T === 'fn') {
+    h += row('Tipo', `<div class="seg">${KINDS.map(([v, t]) => `<span data-a="kind" data-v="${v}" class="${pkind === v ? 'on' : ''}">${t}</span>`).join('')}</div>`,
+      'Controle: botões do controle de Xbox. Teclado e Mouse: teclas e cliques enviados ao PC do Boosteroid, para jogos que não aceitam controle ou para atalhos. Teclado e mouse só funcionam dentro do Boosteroid.');
+    h += row('', fnGrid(pkind, outOf(c), 'fn'));
+    h += row('Apertar junto', comboList(c) + `<div class="bts" style="margin-top:8px">${btn('+ Adicionar', 'cadd')}</div>`,
+      'Este botão aperta também os itens desta lista, cada um depois do atraso dele. Ex.: LB e RB juntos, ou X e, 100 ms depois, A.');
+    h += sl('c', 'delay', 'Atraso', 0, 1000, 10, c.delay, 'ms', 'Tempo de espera antes de mandar a função principal para o jogo.');
     h += row('Modo', seg('c', 'mode', [['normal', 'Normal'], ['toggle', 'Travar'], ['turbo', 'Turbo']], c.mode),
-      c.mode === 'toggle' ? 'Travar: um toque segura o botão, outro solta.' : c.mode === 'turbo' ? 'Turbo: aperta e solta sozinho enquanto o dedo estiver em cima.' : '');
+      'Travar: um toque segura o botão, outro solta. Turbo: aperta e solta sozinho enquanto o dedo estiver em cima.');
     if (c.mode === 'turbo') h += sl('c', 'turbo', 'Velocidade do turbo', 1, 30, 1, c.turbo, 'hz');
   }
-  if (c.type === 'button' || c.type === 'dpad') h += row('Ativar ao passar o dedo', seg('c', 'hover', [['', 'Não'], ['over', 'Enquanto em cima'], ['hold', 'Até tirar o dedo']], c.hover),
-    'Aperta quando qualquer dedo passa por cima, mesmo um dedo que já está no analógico, na câmera ou em outro botão. "Até tirar o dedo" continua apertado mesmo depois que o dedo sai do botão.');
-  if (c.type === 'button') h += tog('c', 'cam', 'Girar a câmera enquanto segura', c.cam, 'Segure o botão e arraste o mesmo dedo para mirar. Usa os ajustes da Câmera por deslize (durante a partida funciona como mouse).');
-  if (c.type !== 'gear') {
-    h += sl('c', 'bg', 'Fundo', 0, 1, .01, c.bg >= 0 ? c.bg : S.bgOp, 'pct', c.bg >= 0 || c.bgc ? '' : 'Usando o fundo geral (em Ajustes).');
-    h += row('Cor do fundo', colorChips('c', 'bgc', c.bgc, true));
-    if (c.bg >= 0 || c.bgc) h += row('', btn('Usar o fundo geral', 'bgreset'));
+  if (T === 'an') {
+    h += row('Qual analógico', seg('c', 'stick', [[0, 'Esquerdo (LS)'], [1, 'Direito (RS)']], c.stick));
+    h += row('Modo', seg('c', 'smode', [['fixed', 'Fixo'], ['float', 'Flutuante'], ['drag', 'Arrastar']], c.smode),
+      'Fixo: o círculo fica parado e a bolinha acompanha o dedo a partir de onde ele encostou, como no app. Flutuante: o círculo vai para onde o dedo encostou. Arrastar: o dedo funciona como mouse; a câmera gira conforme a velocidade do dedo.');
+    if (c.smode !== 'drag') h += sl('c', 'dz', 'Zona morta', 0, .5, .01, c.dz, 'pct');
+    h += sl('c', 'sens', 'Sensibilidade', .2, 40, .01, c.sens, 'x', '', true);
+    h += sl('c', 'anti', 'Compensar zona morta do jogo', 0, .4, .01, c.anti, 'pct', 'Aumente se movimentos pequenos não fazem o jogo reagir.');
   }
-  if (c.type !== 'gear') h += tog('c', 'pass', 'Acionar também o que estiver embaixo', c.pass, 'Ex.: ponha o RT em cima de um RS duplicado (modo Arrastar). Um dedo atira e mira ao mesmo tempo.');
-  h += row('Camada', `<div class="bts">${btn('Trazer para frente', 'front')}${btn('Mandar para trás', 'back')}</div>`);
-  h += row('', `<div class="bts">${c.type !== 'gear' ? btn('Duplicar', 'dup') : ''}${c.base ? btn('Restaurar este', 'reset1') : ''}${c.type !== 'gear' ? btn('Excluir', 'del', 'dan') : ''}</div>`);
+  if (T === 'vis') {
+    if (c.type === 'button') {
+      h += row('Formato', seg('c', 'shape', [['circle', 'Círculo'], ['square', 'Quadrado'], ['pill', 'Pílula'], ['rect', 'Retângulo']], c.shape));
+      h += row('Ícone', `<div class="grid ig">${['', ...Object.keys(GI)].map(k => `<div class="chip ${!c.img && (c.icon || '') === k ? 'on' : ''}" data-a="set" data-s="c" data-k="icon" data-v="${k}">${k ? GI[k][1] : 'Texto'}</div>`).join('')}</div>`);
+      h += row('Imagem do celular', `<div class="bts">${btn(c.img ? 'Trocar imagem' : 'Escolher imagem', 'img')}${c.img ? btn('Remover', 'imgdel', 'dan') : ''}</div>`, 'PNG com fundo transparente fica no mesmo estilo dos ícones. A imagem vai junto no Exportar.');
+      if (c.img) h += tog('c', 'imgFill', 'Imagem ocupa o botão todo', c.imgFill);
+      if (!c.img && !c.icon) h += row('', btn(c.label ? `Texto: "${c.label}"` : 'Mudar o texto', 'label'));
+    }
+    h += sl('c', 'size', 'Tamanho', .04, .8, .005, c.size, 'pct');
+    if (c.type === 'stick') h += sl('c', 'knob', 'Tamanho da bolinha', .15, .8, .01, c.knob, 'pct');
+    h += sl('c', 'opacity', 'Opacidade', 0, 1, .01, c.opacity, 'pct', 'Com 0% o botão fica invisível na hora de jogar, mas continua funcionando.');
+    if (c.type !== 'gear') {
+      h += sl('c', 'bg', 'Fundo', 0, 1, .01, c.bg >= 0 ? c.bg : S.bgOp, 'pct', 'Sem mexer aqui, o botão usa o fundo geral (Ajustes › Geral).');
+      h += row('Cor do fundo', colorChips('c', 'bgc', c.bgc, true));
+      if (c.bg >= 0 || c.bgc) h += row('', btn('Usar o fundo geral', 'bgreset'));
+    }
+    h += row('Camada', `<div class="bts">${btn('Para frente', 'front')}${btn('Para trás', 'back')}</div>`, 'Quando dois controles se sobrepõem, o que está na frente recebe o toque.');
+  }
+  if (T === 'touch') {
+    if (c.type === 'dpad') h += sl('c', 'delay', 'Atraso', 0, 1000, 10, c.delay, 'ms');
+    h += row('Ativar ao passar o dedo', seg('c', 'hover', [['', 'Não'], ['over', 'Enquanto em cima'], ['hold', 'Até soltar']], c.hover),
+      'Aperta quando qualquer dedo passa por cima, mesmo um que já está no analógico ou na câmera. "Até soltar" continua apertado depois que o dedo sai.');
+    if (c.type === 'button') {
+      h += tog('c', 'cam', 'Girar a câmera enquanto segura', c.cam, 'Segure o botão e arraste o mesmo dedo para mirar.');
+      h += tog('c', 'gyro', 'Giroscópio enquanto segura', c.gyro, 'Com o giroscópio em "Segurando botão" (Ajustes › Câmera), ele só funciona enquanto você segura um botão com esta opção.');
+    }
+    h += tog('c', 'pass', 'Acionar o que estiver embaixo', c.pass, 'O mesmo toque aperta também o controle que estiver por baixo deste.');
+  }
+  h += `<div class="foot bts">${c.type !== 'gear' ? btn('Duplicar', 'dup') : ''}${c.base ? btn('Restaurar', 'reset1') : ''}${c.type !== 'gear' ? btn('Excluir', 'del', 'dan') : ''}</div>`;
   return h;
 }
 function panelGlobal() {
-  let h = head('Controle na tela');
-  h += row('', edit ? btn('Concluir edição', 'done', 'pri') : btn('Editar layout (mover, duplicar…)', 'edit', 'pri'));
-  h += tog('s', 'enabled', 'Controle virtual ligado', S.enabled);
-  h += tog('s', 'visible', 'Mostrar os botões', S.visible, 'Desligado: só o botão de ajustes fica na tela.');
-  h += sl('s', 'opacity', 'Opacidade geral', .05, 1, .01, S.opacity, 'pct');
-  h += sl('s', 'scale', 'Tamanho geral', .5, 1.6, .01, S.scale, 'pct');
-  h += sl('s', 'bgOp', 'Fundo dos botões', 0, 1, .01, S.bgOp, 'pct', 'Preenche o círculo dos botões. Cada botão também pode ter o seu (Editar layout).');
-  h += row('Cor do fundo', colorChips('s', 'bgColor', S.bgColor, false));
-  h += `<div class="row" style="padding-top:14px"><div class="lab"><b>Câmera por deslize</b></div></div>`;
-  h += tog('s', 'swipe', 'Deslizar na tela vira a câmera', S.swipe, 'Como nos jogos 3D de celular: deslize em qualquer parte sem botão para girar a câmera (vai para o analógico direito).');
-  if (S.swipe) {
-    h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda']], S.swArea));
-    const b = bst();
-    h += row('A câmera funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
-      'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto com ele. Automático usa mouse durante a partida (quando o jogo captura o mouse) e analógico nos menus. Agora: '
-      + (b ? 'cliente do Boosteroid detectado, ' + (bstRelative(b) ? 'jogo capturando o mouse (usando mouse).' : 'jogo sem capturar o mouse.') : 'cliente do Boosteroid não detectado (usando analógico).'));
-    if (S.camMode !== 'stick') h += sl('s', 'msSens', 'Sensibilidade (mouse)', .1, 40, .01, S.msSens, 'x', 'Também dá para ajustar pela sensibilidade do mouse dentro do jogo. Toque no número para digitar.', true);
-    if (S.camMode !== 'mouse') h += sl('s', 'swSens', 'Sensibilidade (analógico)', .2, 40, .01, S.swSens, 'x', 'Quanto a câmera gira para cada centímetro de deslize quando funciona como analógico. Toque no número para digitar.', true);
-    h += sl('s', 'swSensY', 'Sensibilidade vertical', .2, 2, .05, S.swSensY, 'x');
-    h += tog('s', 'swInvY', 'Inverter vertical', S.swInvY);
-    if (S.camMode !== 'mouse') h += sl('s', 'swAnti', 'Compensar zona morta do jogo', 0, .4, .01, S.swAnti, 'pct', 'Se deslizes pequenos não mexem a câmera, aumente. Se a mira "escorrega" sozinha ou treme, diminua. O ideal é igual à zona morta do jogo.');
-    if (S.camMode !== 'mouse') h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Se o jogo não tiver essa opção e os movimentos lentos parecerem fracos, aumente.');
-    if (S.camMode !== 'mouse') h += sl('s', 'swSmooth', 'Suavização (analógico)', 8, 60, 1, S.swSmooth, 'ms', 'Menos: resposta mais imediata. Mais: movimento mais liso, com um pouco mais de atraso.');
+  const tabs = [['geral', 'Geral'], ['cam', 'Câmera'], ['tela', 'Tela'], ['perfis', 'Perfis']];
+  const T = ptab.g;
+  let h = head('Controle na tela', tabsHTML(tabs, T));
+  if (T === 'geral') {
+    h += row('', edit ? btn('Concluir edição', 'done', 'pri') : btn('Editar layout', 'edit', 'pri'));
+    h += tog('s', 'enabled', 'Controle virtual ligado', S.enabled);
+    h += tog('s', 'visible', 'Mostrar os botões', S.visible, 'Desligado: só o botão de controle do topo e o de ajustes ficam na tela, e os toques vão direto para o jogo.');
+    h += sl('s', 'opacity', 'Opacidade geral', .05, 1, .01, S.opacity, 'pct');
+    h += sl('s', 'scale', 'Tamanho geral', .5, 1.6, .01, S.scale, 'pct');
+    h += sl('s', 'bgOp', 'Fundo dos botões', 0, 1, .01, S.bgOp, 'pct', 'Preenche o interior dos botões. Cada botão também pode ter o seu (Editar layout).');
+    h += row('Cor do fundo', colorChips('s', 'bgColor', S.bgColor, false));
+    h += row('Efeito ao tocar', seg('s', 'press', [['fill', 'Boosteroid'], ['glow', 'Brilho'], ['scale', 'Afundar']], S.press));
+    h += sl('s', 'vibms', 'Vibração ao tocar', 0, 80, 1, S.vibms, 'ms', '0 desliga. Se não vibrar, veja se o celular não está no silencioso.');
+    h += tog('s', 'vibrel', 'Vibrar também ao soltar', S.vibrel);
+    h += tog('s', 'rumble', 'Vibrar junto com o jogo', S.rumble);
+    h += tog('s', 'slide', 'Deslizar entre botões', S.slide, 'Arrastar o dedo de um botão para outro troca o botão apertado, sem tirar o dedo.');
+    h += sl('s', 'slop', 'Área de toque extra', 0, .5, .01, S.slop, 'pct', 'Aceita toques um pouco fora de cada botão.');
   }
-  h += row('Tela do jogo', seg('s', 'screen', [['contain', 'Original'], ['cover', 'Preencher'], ['fill', 'Esticar']], S.screen),
-    'Tira as faixas pretas dos lados, inclusive a da câmera frontal (use o botão Tela cheia abaixo). Preencher dá zoom e corta um pouco em cima e embaixo. Esticar estica a imagem.');
-  h += row('', btn('Tela cheia', 'fs'));
-  h += row('Efeito ao tocar', seg('s', 'press', [['fill', 'Boosteroid'], ['glow', 'Brilho'], ['scale', 'Afundar']], S.press));
-  h += sl('s', 'vibms', 'Vibração ao tocar', 0, 80, 1, S.vibms, 'ms', '0 ms desliga. Se não vibrar, confira se o celular não está no silencioso e se a vibração ao toque está ligada no Android.');
-  h += tog('s', 'vibrel', 'Vibrar também ao soltar', S.vibrel);
-  h += tog('s', 'slide', 'Deslizar entre botões', S.slide, 'Arrastar o dedo de um botão para outro troca o botão apertado, sem tirar o dedo.');
-  h += sl('s', 'slop', 'Área de toque extra', 0, .5, .01, S.slop, 'pct', 'Aceita toques um pouco fora do círculo de cada botão.');
-  h += tog('s', 'rumble', 'Vibrar junto com o jogo', S.rumble);
-  h += tog('s', 'tester', 'Painel de teste', S.tester, 'Mostra o que o controle está enviando e quantas vezes por segundo o jogo lê o controle.');
-  h += row('Perfil (layout por jogo)', `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.keys(DB.prof).map(n => `<div class="chip ${n === DB.cur ? 'on' : ''}" data-a="prof" data-v="${esc(n)}">${esc(n)}</div>`).join('')}</div><div class="bts" style="margin-top:6px">${btn('Novo', 'pnew')}${btn('Renomear', 'pren')}${btn('Excluir', 'pdel')}</div>`);
-  h += row('Modelos prontos', `<div class="bts">${Object.keys(TPL).map(n => btn(n, 'tpl', '', n)).join('')}</div>`, 'Cria um perfil novo com o modelo. Seus outros perfis não mudam.');
-  h += row('Backup', `<div class="bts">${btn('Exportar', 'exp')}${btn('Importar', 'imp')}</div>`);
-  h += row('', `<div class="bts">${btn('Reconectar controle', 'reconnect')}${btn('Restaurar padrão', 'resetall', 'dan')}</div>`, 'Restaurar padrão volta o layout deste perfil para o original.');
-  h += `<div class="hint" style="padding-top:8px">Versão ${VER}</div>`;
+  if (T === 'cam') {
+    h += sec('Deslizar na tela');
+    h += tog('s', 'swipe', 'Deslizar vira a câmera', S.swipe, 'Como nos jogos 3D de celular: deslize onde não há botão para girar a câmera.');
+    if (S.swipe) {
+      h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda'], ['custom', 'Desenhada']], S.swArea) + `<div class="bts" style="margin-top:8px">${btn('Desenhar a área', 'swdraw')}</div>`, 'Desenhada: toque em "Desenhar a área" e arraste o dedo na tela para marcar o retângulo onde deslizar vira a câmera.');
+      const b = bst();
+      h += row('Funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
+        'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
+        + (b ? (bstRelative(b) ? 'usando mouse.' : 'jogo sem capturar o mouse (usando analógico).') : 'cliente do Boosteroid não detectado (usando analógico).'));
+      if (S.camMode !== 'stick') h += sl('s', 'msSens', 'Sensibilidade (mouse)', .1, 40, .01, S.msSens, 'x', '', true);
+      if (S.camMode !== 'mouse') h += sl('s', 'swSens', 'Sensibilidade (analógico)', .2, 40, .01, S.swSens, 'x', '', true);
+      h += sl('s', 'swSensY', 'Sensibilidade vertical', .2, 2, .05, S.swSensY, 'x');
+      h += tog('s', 'swInvY', 'Inverter vertical', S.swInvY);
+      if (S.camMode !== 'mouse') {
+        h += sl('s', 'swAnti', 'Compensar zona morta do jogo', 0, .4, .01, S.swAnti, 'pct', 'Se deslizes pequenos não mexem a câmera, aumente. Se a mira anda sozinha, diminua.');
+        h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Sem essa opção no jogo, aumente se os movimentos lentos parecerem fracos.');
+        h += sl('s', 'swSmooth', 'Suavização', 8, 60, 1, S.swSmooth, 'ms', 'Menos: mais imediato. Mais: mais liso, com um pouco de atraso.');
+      }
+    }
+    h += sec('Giroscópio');
+    h += row('Usar como', seg('s', 'gyro', [['off', 'Desligado'], ['aim', 'Mira'], ['wheel', 'Volante']], S.gyro),
+      'Mira: girar o celular move a câmera, como nos jogos de tiro de celular. Volante: inclinar o celular para os lados vira o analógico esquerdo, para jogos de corrida.');
+    if (S.gyro !== 'off') {
+      h += row('Quando', seg('s', 'gyroWhen', [['always', 'Sempre'], ['hold', 'Segurando botão'], ['ads', 'Mirando (LT)']], S.gyroWhen),
+        'Segurando botão: só enquanto você segura um botão com "Giroscópio enquanto segura" ligado (aba Toque do botão). Mirando: só enquanto o LT estiver apertado.');
+      if (S.gyro === 'aim') {
+        h += sl('s', 'gyroSens', 'Sensibilidade', .1, 20, .01, S.gyroSens, 'x', '', true);
+        h += tog('s', 'gyroInvX', 'Inverter horizontal', S.gyroInvX);
+        h += tog('s', 'gyroInvY', 'Inverter vertical', S.gyroInvY);
+        h += tog('s', 'gyroRoll', 'Inclinar para os lados também vira', S.gyroRoll, 'Além de girar o celular, incliná-lo como um volante também move a câmera para os lados.');
+      } else {
+        h += sl('s', 'gyroAngle', 'Inclinação para virar tudo', 10, 90, 1, S.gyroAngle, 'deg');
+        h += sl('s', 'gyroDz', 'Zona morta', 0, 15, .5, S.gyroDz, 'deg');
+        h += tog('s', 'gyroInvX', 'Inverter direção', S.gyroInvX);
+        h += row('Volante reto', btn('Calibrar o centro', 'gyrocal'), 'Segure o celular na posição de "volante reto" e toque aqui.');
+      }
+      h += `<div class="empty">Sensor: ${performance.now() - gyroSeen < 1500 ? 'funcionando' : 'sem dados ainda (mexa o celular)'}</div>`;
+    }
+  }
+  if (T === 'tela') {
+    h += row('Tela do jogo', seg('s', 'screen', [['contain', 'Original'], ['cover', 'Preencher'], ['fill', 'Esticar']], S.screen),
+      'Tira as faixas pretas dos lados (no navegador, use também a Tela cheia). Preencher dá zoom e corta um pouco em cima e embaixo. Esticar estica a imagem.');
+    h += row('', btn('Tela cheia', 'fs'));
+    h += tog('s', 'keepOn', 'Manter a tela ligada', S.keepOn, 'Enquanto os botões estiverem na tela, o celular não apaga sozinho.');
+    h += tog('s', 'hud', 'Mostrar ping e FPS', S.hud);
+    if (S.hud) h += row('Posição', seg('s', 'hudPos', [['tl', '↖'], ['tr', '↗'], ['bl', '↙'], ['br', '↘']], S.hudPos));
+    h += tog('s', 'tester', 'Painel de teste', S.tester, 'Mostra o que o controle está enviando e quantas vezes por segundo o jogo lê o controle.');
+  }
+  if (T === 'perfis') {
+    h += row('Perfil', `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.keys(DB.prof).map(n => `<div class="chip ${n === DB.cur ? 'on' : ''}" data-a="prof" data-v="${esc(n)}">${esc(n)}</div>`).join('')}</div><div class="bts" style="margin-top:8px">${btn('Novo', 'pnew')}${btn('Renomear', 'pren')}${btn('Excluir', 'pdel')}</div>`);
+    const gi = gameInfo(), linked = gi && S.autoProf[gi.id];
+    h += row('Jogo aberto', gi ? `<div class="gm">${esc(gi.name)}</div><div class="bts" style="margin-top:8px">${linked ? btn('Desvincular "' + linked + '"', 'autolink') : btn('Usar "' + DB.cur + '" sempre neste jogo', 'autolink', 'pri')}</div>` : '<div class="empty">Nenhum jogo identificado</div>',
+      'Com um perfil vinculado, ele é escolhido sozinho sempre que esse jogo abrir.');
+    h += row('Modelos prontos', `<div class="bts">${Object.keys(TPL).map(n => btn(n, 'tpl', '', n)).join('')}</div>`, 'Cria um perfil novo com o modelo. Os outros perfis não mudam.');
+    h += row('Backup', `<div class="bts">${btn('Exportar', 'exp')}${btn('Importar', 'imp')}</div>`);
+    h += row('', `<div class="bts">${btn('Reconectar controle', 'reconnect')}${btn('Restaurar padrão', 'resetall', 'dan')}</div>`, 'Restaurar padrão volta o layout deste perfil para o original.');
+    h += `<div class="empty">Versão ${VER}</div>`;
+  }
   return h;
 }
 function colorChips(sc, k, v, withDefault) {
@@ -955,7 +1263,7 @@ function openPanel(mode) {
   const keep = pmode === mode ? panelEl.scrollTop : 0;
   pmode = mode;
   let cx;
-  if (mode === 'c') { const c = selC(); if (!c) return closePanel(); panelEl.innerHTML = panelControl(c); cx = c.x; }
+  if (mode === 'c') { const c = selC(); if (!c) return closePanel(); if (sel !== pSelPrev) { pSelPrev = sel; pkind = c.kb ? c.kb[0] : 'p'; } panelEl.innerHTML = panelControl(c); cx = c.x; }
   else { panelEl.innerHTML = panelGlobal(); const gg = L().find(c => c.type === 'gear'); cx = gg ? gg.x : 0; }
   panelEl.classList.toggle('l', cx > .5); panelEl.classList.toggle('r', cx <= .5);
   panelEl.hidden = false;
@@ -995,12 +1303,19 @@ function slideF(el, f) {
   setThumb(el, v); setVal(el.dataset.s, el.dataset.k, v, true);
 }
 function setVal(s, k, v, quiet) {
-  if (s === 'c') { const c = selC(); if (!c) return; c[k] = v; if (k === 'icon') delete c.img; }
+  if (s === 'c') {
+    const c = selC(); if (!c) return;
+    if (k.startsWith('cd:')) { const it = c.combo && c.combo[+k.slice(3)]; if (it) it.d = v; }
+    else { c[k] = v; if (k === 'icon') delete c.img; }
+  }
   else {
     S[k] = v;
     if (k === 'enabled') { if (v) connect(); else disconnect(); }
     if (k === 'screen') applyFit();
     if (k === 'tester') updTester();
+    if (k === 'gyro') { gyroListen(); if (v === 'off') { gyroStopAim(); setStick(0, 'GYW', null); } }
+    if (k === 'hud') updHud();
+    if (k === 'keepOn') updWake();
     if (k === 'vibms' && v > 0 && navigator.vibrate) { try { navigator.vibrate(v); } catch (e) {} }
   }
   render(); save();
@@ -1014,6 +1329,9 @@ function dlg(title, body, buttons) {
   dlgEl.hidden = false;
 }
 const dlgIn = () => dlgEl.querySelector('.in');
+function comboDlg() {
+  dlg('Apertar junto', `<div class="seg" style="margin-bottom:10px">${KINDS.map(([k, t]) => `<span data-a="ckind" data-v="${k}" class="${ckind === k ? 'on' : ''}">${t}</span>`).join('')}</div>${fnGrid(ckind, '', 'caddx')}<div style="height:12px"></div>`, [['Cancelar', 'dlgclose']]);
+}
 function closeDlg() { dlgEl.hidden = true; dlgEl.innerHTML = ''; }
 function exportText() { return JSON.stringify({ bpad: 1, nome: DB.cur, controles: L() }); }
 function doImport(txt) {
@@ -1085,6 +1403,29 @@ function doAction(a, el) {
     case 'lblok': { if (!c) return closeDlg(); pushHist(); const t = dlgIn().value.trim(); if (t) c.label = t; else delete c.label; closeDlg(); render(); save(); openPanel('c'); return; }
     case 'fs': return toggleFS();
     case 'img': return pickImage();
+    case 'help': return dlg('Ajuda', `<p>${esc(v)}</p>`, [['Entendi', 'dlgclose', 'pri']]);
+    case 'tab': ptab[pmode === 'c' ? 'c' : 'g'] = v; openPanel(pmode); panelEl.scrollTop = 0; return;
+    case 'kind': pkind = v; return openPanel('c');
+    case 'fn': {
+      if (!c) return; pushHist();
+      if (v[0] === 'p') { c.btn = +v.slice(2); delete c.kb; } else c.kb = v;
+      render(); save(); return openPanel('c');
+    }
+    case 'cadd': ckind = 'p'; return comboDlg();
+    case 'ckind': ckind = v; return comboDlg();
+    case 'caddx': {
+      if (!c) return closeDlg(); pushHist();
+      c.combo = (c.combo || []).concat([{ o: v, d: 0 }]).slice(0, 8);
+      closeDlg(); render(); save(); return openPanel('c');
+    }
+    case 'cdel': { if (!c || !c.combo) return; pushHist(); c.combo.splice(+v, 1); if (!c.combo.length) delete c.combo; render(); save(); return openPanel('c'); }
+    case 'swdraw': return startDraw();
+    case 'gyrocal': S.gyroCenter = rd(gyroAngleNow); save(); return toast('Centro do volante calibrado.');
+    case 'autolink': {
+      const gi = gameInfo(); if (!gi) return;
+      if (S.autoProf[gi.id]) delete S.autoProf[gi.id]; else S.autoProf[gi.id] = DB.cur;
+      save(); openPanel('g'); return toast(S.autoProf[gi.id] ? 'Perfil vinculado a ' + gi.name + '.' : 'Vínculo removido.');
+    }
     case 'num': {
       const q = panelEl.querySelector(`.sl[data-k="${el.dataset.v}"]`); if (!q) return;
       numTarget = q;
@@ -1128,6 +1469,7 @@ function doAction(a, el) {
     case 'prenok': {
       const n = dlgIn().value.trim(); if (!n) return toast('Digite um nome.'); if (n !== DB.cur && DB.prof[n]) return toast('Já existe um perfil com esse nome.');
       const np = {}; for (const k of Object.keys(DB.prof)) np[k === DB.cur ? n : k] = DB.prof[k];
+      for (const g of Object.keys(S.autoProf)) if (S.autoProf[g] === DB.cur) S.autoProf[g] = n;
       DB.prof = np; DB.cur = n; closeDlg(); save(); openPanel('g'); return;
     }
     case 'tpl': {
@@ -1140,7 +1482,7 @@ function doAction(a, el) {
     case 'pdel':
       if (Object.keys(DB.prof).length < 2) return toast('Precisa ter pelo menos um perfil.');
       return dlg('Excluir perfil?', `<p>O perfil "${esc(DB.cur)}" será apagado.</p>`, [['Cancelar', 'dlgclose'], ['Excluir', 'pdelok', 'dan']]);
-    case 'pdelok': delete DB.prof[DB.cur]; DB.cur = Object.keys(DB.prof)[0]; closeDlg(); releaseAll(); render(); save(); openPanel('g'); return;
+    case 'pdelok': for (const g of Object.keys(S.autoProf)) if (S.autoProf[g] === DB.cur) delete S.autoProf[g]; delete DB.prof[DB.cur]; DB.cur = Object.keys(DB.prof)[0]; closeDlg(); releaseAll(); render(); save(); openPanel('g'); return;
     case 'exp': return dlg('Exportar layout', `<p>Copie e guarde este texto. Depois use Importar em outro navegador ou aparelho.</p><textarea class="in" readonly>${esc(exportText())}</textarea>`, [['Fechar', 'dlgclose'], ['Copiar', 'copy', 'pri']]);
     case 'copy': return copyText(dlgIn().value, dlgIn());
     case 'imp': return dlg('Importar layout', '<p>Cole o texto exportado. Ele substitui o layout do perfil atual.</p><textarea class="in" placeholder="Cole aqui"></textarea>', [['Cancelar', 'dlgclose'], ['Importar', 'impok', 'pri']]);
@@ -1225,13 +1567,13 @@ function updTester() {
   testerEl.hidden = !S.tester; if (!S.tester) return;
   const g = snapshot(), f = v => (v >= 0 ? ' ' : '') + v.toFixed(2);
   const pr = g.buttons.map((b, i) => b.pressed ? FN[i][0] : null).filter(Boolean).join(' ') || '—';
-  testerEl.textContent = `Controle: ${connected ? 'conectado (#' + gpIndex + ')' : 'desligado'} · jogo lendo ${pps}×/s\nBotões: ${pr}\nLS ${f(g.axes[0])} ${f(g.axes[1])}   RS ${f(g.axes[2])} ${f(g.axes[3])}\nCâmera por deslize: ${S.swipe ? (useMouse() ? 'mouse' : 'analógico') : 'desligada'} · mouse enviado: ${mouseSent}`;
+  testerEl.textContent = `Controle: ${connected ? 'conectado (#' + gpIndex + ')' : 'desligado'} · jogo lendo ${pps}×/s\nBotões: ${pr}\nLS ${f(g.axes[0])} ${f(g.axes[1])}   RS ${f(g.axes[2])} ${f(g.axes[3])}\nCâmera por deslize: ${S.swipe ? (useMouse() ? 'mouse' : 'analógico') : 'desligada'} · mouse: ${mouseSent} · teclado/clique: ${kmSent}`;
 }
 
 /* ================= início ================= */
 let started = false, timers = [], rzT = 0;
 const onResize = () => { clearTimeout(rzT); rzT = setTimeout(() => { render(); applyFit(); if (pmode) openPanel(pmode); }, 120); };
-const onHide = () => { if (D.hidden) releaseAll(); };
+const onHide = () => { if (D.hidden) releaseAll(); updWake(); };
 function onFS() { placeHost(); setTimeout(() => { render(); applyFit(); }, 150); }
 function ready(f) { if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', f, { once: true }); else f(); }
 function liveVideo() {
@@ -1254,6 +1596,7 @@ function start() {
   if (started) return; started = true;
   load(); patch(true); listen(true);
   S.visible = true;   // sempre começa com os botões visíveis
+  hookPC();
   if (S.enabled) connect(true);
   W.addEventListener('resize', onResize); D.addEventListener('visibilitychange', onHide);
   D.addEventListener('fullscreenchange', onFS, true); D.addEventListener('webkitfullscreenchange', onFS, true);
@@ -1261,6 +1604,7 @@ function start() {
     if (!started) return;
     mount(); render(); updTester(); patchFrames();
     if (AUTO) toast('Controle na tela ativo · v' + VER);
+    gyroListen(); updWake();
     timers.push(setTimeout(() => connected && fire('gamepadconnected'), 700));
   };
   if (D.documentElement) ready(boot); else D.addEventListener('readystatechange', () => ready(boot), { once: true });
@@ -1268,12 +1612,14 @@ function start() {
   timers.push(setInterval(() => {
     pps = polls; polls = 0; if (host && !host.isConnected) placeHost(); patchFrames(); applyFit();
     // ligado pelo vídeo do jogo: se o jogo fechar (sem recarregar a página), desliga e volta a esperar
+    checkGame(); updHud(); updWake(); gyroListen();
     if (byWait) { if (streamURL() || liveVideo()) miss = 0; else if (++miss >= 5) { miss = 0; byWait = false; stop(); waitStream(); } }
   }, 1000));
   timers.push(setInterval(() => { if (S.tester) updTester(); }, 150));
 }
 function stop() {
   if (!started) return; started = false;
+  updWake(); gyroListen();
   disconnect(); listen(false); patch(false); fitClear(); setCover(false); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
   W.removeEventListener('resize', onResize); D.removeEventListener('visibilitychange', onHide);
   D.removeEventListener('fullscreenchange', onFS, true); D.removeEventListener('webkitfullscreenchange', onFS, true);
@@ -1285,5 +1631,5 @@ W.__bpad = {
   toggle(user) { if (!user && D.readyState === 'loading') return; if (!started) return start(); S.visible = !S.visible; render(); save(); toast(S.visible ? 'Controles visíveis.' : 'Controles ocultos.'); },
   state: () => ({ connected, index: gpIndex, gamepad: snapshot() }),
 };
-if (!MANUAL) { if (WAIT) waitStream(); else start(); }
+if (!MANUAL) { if (onBoost) hookPC(); if (WAIT) waitStream(); else start(); }
 })();

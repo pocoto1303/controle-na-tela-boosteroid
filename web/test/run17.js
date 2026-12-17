@@ -22,14 +22,14 @@ const OUT = '/tmp/claude-0/s/163380198549/scratchpad/shots';
   await tap(.5 * 800, .0956 * 360); res.depoisDeMostrar = await state();
   // números digitáveis
   await tap(.3 * 800, .0956 * 360);
-  await tap(...await pos('b.num[data-v="msSens"]')); await sleep(150);
+  await tap(...await pos('[data-a="tab"][data-v="cam"]')); await tap(...await pos('b.num[data-v="msSens"]')); await sleep(150);
   await page.screenshot({ path: OUT + '/25-num.png' });
   await page.keyboard.press('Control+A'); await page.keyboard.type('25'); await page.keyboard.press('Enter'); await sleep(250);
   res.msSensDigitado = await page.evaluate(() => JSON.parse(localStorage['bpad.v1'] || '{}').s?.msSens);
   await sleep(300);
-  await tap(...await pos('b.num[data-v="opacity"]')); await page.keyboard.press('Control+A'); await page.keyboard.type('47,5'); await tap(...await pos('[data-a="numok"]')); await sleep(400);
+  await tap(...await pos('[data-a="tab"][data-v="geral"]')); await tap(...await pos('b.num[data-v="opacity"]')); await page.keyboard.press('Control+A'); await page.keyboard.type('47,5'); await tap(...await pos('[data-a="numok"]')); await sleep(400);
   res.opacidadeDigitada = await page.evaluate(() => JSON.parse(localStorage['bpad.v1']).s.opacity);
-  await tap(...await pos('b.num[data-v="swSens"]')); await page.keyboard.press('Control+A'); await page.keyboard.type('99'); await page.keyboard.press('Enter'); await sleep(400);
+  await tap(...await pos('[data-a="tab"][data-v="cam"]')); await tap(...await pos('b.num[data-v="swSens"]')); await page.keyboard.press('Control+A'); await page.keyboard.type('99'); await page.keyboard.press('Enter'); await sleep(400);
   res.acimaDoMaximo = await page.evaluate(() => JSON.parse(localStorage['bpad.v1']).s.swSens);
   // barra logarítmica: arrastar até o fim
   const r = await page.evaluate(() => { const e = document.querySelector('bpad-overlay').shadowRoot.querySelector('.sl[data-k="msSens"]'); e.scrollIntoView({ block: 'center' }); const q = e.getBoundingClientRect(); return [q.x, q.y, q.width, q.height]; });

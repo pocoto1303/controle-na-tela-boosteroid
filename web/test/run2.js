@@ -22,7 +22,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tap(.9235 * 800, .0956 * 360);
   await page.screenshot({ path: OUT + '/5-edit-rt.png' });
   // ligar pass-through
-  await tap(...await pos('[data-a="tog"][data-k="pass"]'));
+  await tap(...await pos('[data-a="tab"][data-v="touch"]')); await tap(...await pos('[data-a="tog"][data-k="pass"] .sw'));
   // arrastar o RT para o centro do RS (fecha painel antes)
   await tap(...await pos('[data-a="close"]'));
   await touch('touchStart', [[.9235 * 800, .0956 * 360, 5]]); await sleep(30);
@@ -49,7 +49,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // ajuste da tela
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('bpad.v1')); return s; });
   await tap(240, 34);
-  await tap(...await pos('[data-a="set"][data-k="screen"][data-v="fill"]')); await sleep(300);
+  await tap(...await pos('[data-a="tab"][data-v="tela"]')); await tap(...await pos('[data-a="set"][data-k="screen"][data-v="fill"]')); await sleep(300);
   res.fill = await page.evaluate(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
   await tap(...await pos('[data-a="set"][data-k="screen"][data-v="cover"]')); await sleep(300);
   res.cover = await page.evaluate(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
@@ -57,8 +57,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await tap(240, 34); await tap(...await pos('[data-a="set"][data-k="screen"][data-v="contain"]')); await sleep(300);
   res.contain = await page.evaluate(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round); });
   // exportar dialogo
-  await page.evaluate(() => document.querySelector('bpad-overlay').shadowRoot.querySelector('.panel').scrollTop = 9999); await sleep(100);
-  await tap(...await pos('[data-a="exp"]')); await page.screenshot({ path: OUT + '/9-export.png' });
+    await tap(...await pos('[data-a="tab"][data-v="perfis"]')); await tap(...await pos('[data-a="exp"]')); await page.screenshot({ path: OUT + '/9-export.png' });
   res.docTouches = await page.evaluate(() => __log.docTouches);
   console.log(JSON.stringify({ res, errs }, null, 1));
   await b.close();

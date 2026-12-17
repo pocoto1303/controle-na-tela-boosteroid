@@ -12,6 +12,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '../src/boosteroid-controle.use
   const res = {};
   await tap(240, 34); await sleep(300);
   // 1) dedo começa na barra de opacidade e desce/sobe (rolagem)
+  await page.evaluate(() => { const p = document.querySelector('bpad-overlay').shadowRoot.querySelector('.panel'); p.scrollTop = 120; }); await sleep(150);
   let [x, y, w, h] = await R('.sl[data-k="opacity"]'); const sx = x + w * .3, sy = y + h / 2;
   const v0 = await val(), st0 = await scrollTop();
   await T('touchStart', [[sx, sy, 1]]); for (let i = 1; i <= 12; i++) { await T('touchMove', [[sx + (i % 2), sy - i * 12, 1]]); await sleep(16); } await T('touchEnd', []); await sleep(500);

@@ -14,6 +14,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -65,7 +66,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT >= 28) {
             // desenha também na área da câmera frontal
             WindowManager.LayoutParams lp = getWindow().getAttributes();
@@ -117,6 +117,9 @@ public class MainActivity extends Activity {
         s.setSupportMultipleWindows(false);
         // o site vê um Chrome comum de celular
         s.setUserAgentString(s.getUserAgentString().replace("; wv", "").replaceAll("Version/[\\d.]+ ", ""));
+
+        // o controle avisa quando os botões estão na tela: só aí a tela fica ligada
+        web.addJavascriptInterface(new Bridge(), "ControleApp");
 
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);
@@ -182,6 +185,20 @@ public class MainActivity extends Activity {
                 request.deny();   // o streaming não precisa de câmera nem microfone
             }
         });
+    }
+
+    /** chamado pelo controle (JavaScript) */
+    class Bridge {
+        @JavascriptInterface
+        public void keepScreenOn(boolean on) {
+            ui.post(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public int appVersion() { return 2; }
     }
 
     void start(String use) {

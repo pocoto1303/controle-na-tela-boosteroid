@@ -6,7 +6,7 @@ const SRC = fs.readFileSync(path.join(__dirname, '../src/boosteroid-controle.use
   await page.addInitScript(SRC); await page.goto('file://' + path.join(__dirname, 'mock.html')); await sleep(800);
   const cdp = await ctx.newCDPSession(page); const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id: id || 1 })) });
   const tap = async (x, y) => { await T('touchStart', [[x, y, 9]]); await sleep(40); await T('touchEnd', []); await sleep(250); };
-  const sl = () => page.evaluate(() => { const e = document.querySelector('bpad-overlay').shadowRoot.querySelector('.sl[data-k="opacity"]'); const r = e.querySelector('.tr').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, +(e.dataset.cur || e.dataset.val)]; });
+  const sl = () => page.evaluate(() => { const e = document.querySelector('bpad-overlay').shadowRoot.querySelector('.sl[data-k="opacity"]'); if (!window.__sc) { e.scrollIntoView({ block: 'center' }); window.__sc = 1; } const r = e.querySelector('.tr').getBoundingClientRect(); return [r.x, r.y + r.height / 2, r.width, +(e.dataset.cur || e.dataset.val)]; });
   const res = {};
   await tap(240, 34); await sleep(200);
   let [x, y, w, v] = await sl(); res.inicial = v;

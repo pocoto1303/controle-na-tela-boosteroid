@@ -10,15 +10,15 @@ const OUT = '/tmp/claude-0/s/163380198549/scratchpad/shots'; const sleep = ms =>
   const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });
   const tap = async (x, y) => { await T('touchStart', [[x, y, 9]]); await sleep(40); await T('touchEnd', []); await sleep(180); };
   const pos = sel => page.evaluate(s => { const e = document.querySelector('bpad-overlay').shadowRoot.querySelector(s); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel);
-  await tap(.3 * 800, .0956 * 360); await tap(...await pos('[data-a="tpl"]')); await tap(...await pos('[data-a="close"]')); await sleep(2900);
+  await tap(.3 * 800, .0956 * 360); await tap(...await pos('[data-a="tab"][data-v="perfis"]')); await tap(...await pos('[data-a="tpl"]')); await tap(...await pos('[data-a="close"]')); await sleep(2900);
   await page.screenshot({ path: OUT + '/14-icons.png' });
   // apertar tiro e pular para ver o efeito com ícone
   await T('touchStart', [[.8 * 800, .56 * 360, 1], [.945 * 800, .64 * 360, 2]]); await sleep(120);
   await page.screenshot({ path: OUT + '/15-icons-pressed.png' }); await T('touchEnd', []); await sleep(100);
   // editar o botão GRANADA: painel de ícones e imagem do celular
-  await tap(.5 * 800, .08 * 360); await tap(...await pos('[data-a="edit"]'));
+  await tap(.5 * 800, .08 * 360); await tap(...await pos('[data-a="tab"][data-v="geral"]')); await tap(...await pos('[data-a="edit"]'));
   await tap(.86 * 800, .25 * 360); await sleep(200);
-  await page.evaluate(() => document.querySelector('bpad-overlay').shadowRoot.querySelector('.ig').scrollIntoView({ block: 'start' })); await sleep(100);
+  await tap(...await pos('[data-a="tab"][data-v="vis"]')); await page.evaluate(() => document.querySelector('bpad-overlay').shadowRoot.querySelector('.ig').scrollIntoView({ block: 'start' })); await sleep(100);
   await page.screenshot({ path: OUT + '/16-icon-panel.png' });
   const [fc] = await Promise.all([page.waitForEvent('filechooser', { timeout: 5000 }), tap(...await pos('[data-a="img"]'))]);
   await fc.setFiles(path.join(__dirname, 'estrela.png')); await sleep(800);

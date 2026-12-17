@@ -11,7 +11,7 @@ const OUT = '/tmp/claude-0/s/163380198549/scratchpad/shots'; const sleep = ms =>
   const tap = async (x, y) => { await T('touchStart', [[x, y, 9]]); await sleep(40); await T('touchEnd', []); await sleep(150); };
   const pos = sel => page.evaluate(s => { const e = document.querySelector('bpad-overlay').shadowRoot.querySelector(s); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, sel);
   const st = () => page.evaluate(() => __log.last);
-  await tap(.3 * 800, .0956 * 360); await tap(...await pos('[data-a="tpl"]')); await tap(...await pos(`[data-a="close"]`)); await sleep(2900);
+  await tap(.3 * 800, .0956 * 360); await tap(...await pos('[data-a="tab"][data-v="perfis"]')); await tap(...await pos('[data-a="tpl"]')); await tap(...await pos(`[data-a="close"]`)); await sleep(2900);
   await page.screenshot({ path: OUT + '/13-bf6.png' });
   const W = 800, H = 360; const drag = async (x, y, id, dx, n = 8) => { await T('touchStart', [[x, y, id]]); await sleep(40); const s0 = await st(); for (let i = 1; i <= n; i++) { await T('touchMove', [[x + dx * i / n, y, id]]); await sleep(16); } const s1 = await st(); await T('touchEnd', []); await sleep(120); return [s0, s1]; };
   let [a0, a1] = await drag(.8 * W, .56 * H, 1, 60); res.fireOnly = a0.b; res.fireDrag = { b: a1.b, rs: a1.a[2] };

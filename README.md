@@ -34,6 +34,10 @@ Um APK novo só é necessário quando o próprio app muda. A cada envio, o GitHu
 - Analógicos fixo, flutuante e arrastar; câmera por deslize como nos jogos de celular (como **mouse** durante a partida).
 - Perfis por jogo, modelo pronto do Battlefield 6, exportar/importar, desfazer, restaurar padrão.
 - Tela sem faixas pretas (preencher/esticar), tela cheia, vibração ao tocar e junto com o jogo.
+- Botões de **teclado e mouse** (teclas, cliques e roda) e **combinações**: um botão aperta vários, cada um com o seu atraso.
+- **Formatos** de botão (círculo, quadrado, pílula, retângulo) e ícone de controle riscado quando os botões estão ocultos.
+- **Giroscópio**: mira (girar o celular move a câmera) ou volante (inclinar vira o analógico esquerdo), sempre, segurando um botão ou mirando.
+- **Área de deslize desenhada** com o dedo, **tela ligada** enquanto os botões estão à mostra, **ping e FPS** na tela e **perfil automático** por jogo.
 
 ## Estrutura
 
