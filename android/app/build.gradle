@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// número da versão = número da execução no GitHub Actions (cada envio gera um APK novo)
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'io.github.pocoto1303.controlenatela'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.pocoto1303.controlenatela'
+        minSdk 24
+        targetSdk 34
+        versionCode run
+        versionName "1.0.${run}"
+    }
+
+    // chave fixa: assim um APK novo instala por cima do antigo sem perder o login
+    signingConfigs {
+        fixa {
+            storeFile file('controle.keystore')
+            storePassword 'controle-na-tela'
+            keyAlias 'controle'
+            keyPassword 'controle-na-tela'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixa
+        }
+        debug {
+            signingConfig signingConfigs.fixa
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+}

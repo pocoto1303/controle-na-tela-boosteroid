@@ -1,0 +1,22 @@
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const EXT = path.join(__dirname, '../../dist/extensao'), MOCK = fs.readFileSync(path.join(__dirname, 'mock.html'), 'utf8');
+const SRC = fs.readFileSync(path.join(__dirname, '../src/boosteroid-controle.user.js'), 'utf8');
+(async () => {
+  const ud = fs.mkdtempSync('/tmp/claude-0/s/163380198549/scratchpad/ud-');
+  const ctx = await chromium.launchPersistentContext(ud, { headless: true, channel: 'chromium', viewport: { width: 800, height: 360 }, args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
+  await ctx.route('https://cloud.boosteroid.com/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: MOCK }));
+  const page = ctx.pages()[0] || await ctx.newPage();
+  const U = 'https://cloud.boosteroid.com/static/streaming/streaming.html';
+  await page.goto(U); await sleep(1500);
+  console.log('sem cópia baixada →', await page.evaluate(() => window.__bpad && window.__bpad.ver), '| tentou buscar atualização:', await page.evaluate(() => !!localStorage.getItem('bpad.remote.t')));
+  const newer = SRC.replace(/@version\s+[\d.]+/, '@version      9.9.9').replace(/const VER = '[\d.]+';/, "const VER = '9.9.9';");
+  await page.evaluate(t => localStorage.setItem('bpad.remote', t), newer);
+  await page.reload(); await sleep(1500);
+  console.log('com versão nova guardada →', await page.evaluate(() => window.__bpad && window.__bpad.ver), '| botões:', await page.evaluate(() => document.querySelector('bpad-overlay')?.shadowRoot.querySelectorAll('.c').length));
+  const older = SRC.replace(/@version\s+[\d.]+/, '@version      1.0.0').replace(/const VER = '[\d.]+';/, "const VER = '1.0.0';");
+  await page.evaluate(t => localStorage.setItem('bpad.remote', t), older);
+  await page.reload(); await sleep(1500);
+  console.log('com versão antiga guardada →', await page.evaluate(() => window.__bpad && window.__bpad.ver));
+  await ctx.close();
+})();

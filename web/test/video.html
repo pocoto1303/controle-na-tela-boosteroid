@@ -1,0 +1,5 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#000}video{width:100%;height:100%}</style></head><body><p style="color:#fff">painel</p><script>
+// imita o Boosteroid abrindo o jogo sem mudar o endereço: depois de 2 s aparece um <video> com transmissão ao vivo
+setTimeout(() => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'); setInterval(() => { x.fillStyle = '#' + (Math.random() * 0xffffff | 0).toString(16).padStart(6, '0'); x.fillRect(0, 0, 320, 180); }, 100);
+  const v = document.createElement('video'); v.muted = true; v.autoplay = true; v.srcObject = c.captureStream(30); document.body.innerHTML = ''; document.body.appendChild(v); window.__v = v; }, 2000);
+</script></body></html>

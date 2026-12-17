@@ -1,0 +1,12 @@
+{
+  "name": "controle-na-tela-boosteroid",
+  "private": true,
+  "description": "Controle virtual na tela para o Boosteroid",
+  "scripts": {
+    "build": "node build.js"
+  },
+  "devDependencies": {
+    "archiver": "^7.0.1",
+    "terser": "^5.51.4"
+  }
+}

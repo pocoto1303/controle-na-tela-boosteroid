@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#123;overflow:hidden;touch-action:none}</style></head><body><script>
+// jogo simulado: zona morta radial 12%, curva linear, giro máximo 360°/s
+const DZ = .12, MAX = 360;
+window.__g = { yaw: 0, pitch: 0, last: 0, t: performance.now(), log: [] };
+(function loop(now) {
+  const g = __g, dt = (now - g.t) / 1000; g.t = now;
+  const p = navigator.getGamepads()[0];
+  if (p) { const x = p.axes[2], y = p.axes[3], m = Math.hypot(x, y);
+    if (m > DZ) { const k = (Math.min(1, m) - DZ) / (1 - DZ) / m; g.yaw += x * k * MAX * dt; g.pitch += y * k * MAX * dt; }
+    g.lastX = x; }
+  requestAnimationFrame(loop);
+})(performance.now());
+</script></body></html>

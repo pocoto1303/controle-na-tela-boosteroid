@@ -1,0 +1,48 @@
+# Controle na tela para o Boosteroid
+
+Controle virtual na tela, totalmente personalizável, para jogar **Boosteroid** no celular sem controle físico.
+O jogo recebe um controle de Xbox de verdade (e, na câmera por deslize, um mouse), sem mexer no app oficial.
+
+## Instalar
+
+| Jeito | Para quem | Link |
+|---|---|---|
+| **App Android** (recomendado) | Qualquer Android 7+ | [Baixar o APK](https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/controle-na-tela.apk) |
+| Extensão | Lemur, Quetta, Kiwi, Chrome/Edge do PC | [Baixar o .zip](https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/boosteroid-controle-extensao.zip) |
+| Userscript | Firefox + Violentmonkey/Tampermonkey | [Instalar o script](https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js) |
+| Favorito do Chrome | Chrome sem extensões | `dist/favorito-instalar-github.txt` e `dist/favorito-curto.txt` |
+
+### App Android
+1. Baixe o APK e abra o arquivo (o Android pode pedir para permitir instalar apps desta fonte).
+2. Entre na sua conta do Boosteroid com **e-mail e senha**. Login com Google não funciona dentro de apps desse tipo; se a sua conta é pelo Google, crie uma senha em "esqueci a senha" no site.
+3. Abra o jogo: os botões aparecem sozinhos, em tela cheia, já cobrindo a área da câmera frontal, e a tela não apaga.
+
+## Atualização automática
+
+Tudo sai deste repositório. Quando o arquivo `dist/boosteroid-controle.user.js` muda na branch `main`:
+- **App:** baixa a versão nova ao abrir (se o GitHub demorar mais de 3 s, usa a última que tem e atualiza na próxima).
+- **Extensão:** baixa a versão nova em segundo plano (no máximo uma vez por hora) e usa a partir da próxima abertura do jogo.
+- **Userscript:** o Tampermonkey/Violentmonkey atualiza pelo `@updateURL`.
+- **Favorito:** usar o favorito "Instalar controle" de novo baixa a versão nova.
+
+Um APK novo só é necessário quando o próprio app muda. A cada envio, o GitHub Actions monta o APK e publica tudo em **Releases**.
+
+## O que dá para fazer
+
+- Mover, redimensionar, duplicar e excluir botões; trocar a função de qualquer botão; texto, ícones prontos ou imagem do celular; fundo e cor.
+- Opacidade, atraso, turbo, travar, "acionar o que estiver embaixo", "ativar ao passar o dedo", "girar a câmera enquanto segura".
+- Analógicos fixo, flutuante e arrastar; câmera por deslize como nos jogos de celular (como **mouse** durante a partida).
+- Perfis por jogo, modelo pronto do Battlefield 6, exportar/importar, desfazer, restaurar padrão.
+- Tela sem faixas pretas (preencher/esticar), tela cheia, vibração ao tocar e junto com o jogo.
+
+## Estrutura
+
+- `web/src/boosteroid-controle.user.js`: o controle (é o único código que precisa mudar na maioria das atualizações).
+- `web/build.js`: gera `dist/` e a cópia que vai dentro do app (`cd web && npm install && node build.js`).
+- `web/test/`: testes com Playwright (toques simulados).
+- `android/`: o app (um navegador embutido em tela cheia que injeta o controle antes de a página carregar).
+- `.github/workflows/apk.yml`: monta o APK e publica em Releases.
+
+A chave `android/app/controle.keystore` assina o APK sempre com a mesma assinatura, para uma versão nova instalar por cima da antiga sem perder o login. Ela é pública neste repositório: instale APKs só daqui.
+
+Projeto pessoal, sem ligação com a Boosteroid.

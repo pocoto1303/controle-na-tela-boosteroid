@@ -1,0 +1,53 @@
+name: Montar o APK e publicar
+
+# A cada envio para a branch main: monta o app Android e publica o APK, a extensão e o
+# userscript na página "Releases" (link fixo: releases/latest/download/<arquivo>).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Montar o APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Juntar os arquivos
+        run: |
+          mkdir -p saida
+          cp android/app/build/outputs/apk/release/app-release.apk saida/controle-na-tela.apk
+          cp dist/boosteroid-controle-extensao.zip dist/boosteroid-controle.user.js saida/
+          echo "VERSAO=$(cat dist/versao.txt)" >> "$GITHUB_ENV"
+
+      - name: Publicar em Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ultima-versao
+          name: Última versão
+          make_latest: true
+          body: |
+            Controle na tela ${{ env.VERSAO }} · app ${{ github.run_number }}
+
+            - **controle-na-tela.apk**: app Android (abre o Boosteroid com o controle já ativo).
+            - **boosteroid-controle-extensao.zip**: extensão para Lemur, Quetta, Kiwi ou PC.
+            - **boosteroid-controle.user.js**: userscript (Tampermonkey/Violentmonkey).
+
+            O app e a extensão baixam as versões novas do controle sozinhos.
+          files: saida/*

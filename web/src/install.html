@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle na tela para o Boosteroid</title>
+<meta name="claude:search" content="Página de instalação de um controle virtual na tela para jogar Boosteroid no navegador do celular. Traz o código para copiar como favorito do Chrome ou como userscript, um modo de teste dos botões e um passo a passo de uso. Tema escuro com botões redondos como os de um gamepad na tela.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0d16;--bg2:#151726;--ink:#eceefa;--mut:#a5a9c6;--acc:#8b7bff;--acc2:#5be0c0;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,34px);margin-bottom:14px}
+h3{font-size:21px;margin-bottom:8px}
+a{color:var(--acc)}
+code{font-family:ui-monospace,monospace;font-size:.9em;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+.hero{background:radial-gradient(120% 90% at 80% 0%,#2b2160 0%,var(--bg) 60%);padding:36px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:32px;align-items:center}
+.lead{color:var(--mut);font-size:18px;margin:14px 0 22px;max-width:46ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:600 16px Barlow,sans-serif;cursor:pointer;text-decoration:none}
+.btn.sec{background:rgba(255,255,255,.1)}
+.btn:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.phone{background:#05060a;border-radius:28px;padding:12px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 2px #262838}
+.screen{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:20/9;background:linear-gradient(135deg,#1e3a4d,#0b131b)}
+.screen svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{display:inline-block;font-size:13px;color:var(--acc2);font-weight:600;margin-bottom:10px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--bg2);border-radius:16px;padding:20px;display:flex;flex-direction:column}
+.card.best{box-shadow:inset 0 0 0 2px var(--acc)}
+.card ol{padding-left:20px;margin:6px 0 16px}
+.card li{margin-bottom:6px}
+.card .btn{margin-top:auto}
+.note{color:var(--mut);font-size:14px;margin-top:10px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.feat li{background:var(--bg2);border-radius:14px;padding:14px 16px}
+.feat b{display:block;margin-bottom:2px}
+.recipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;counter-reset:s;margin:0;padding:0;list-style:none}
+.recipe li{background:var(--bg2);border-radius:14px;padding:16px;counter-increment:s}
+.recipe li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--acc);font-weight:700;margin-bottom:8px}
+details{background:var(--bg2);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:10px 0 0;color:var(--mut)}
+.copied{color:var(--acc2);font-size:14px;min-height:22px;margin-top:6px}
+textarea.raw{width:100%;height:90px;margin-top:10px;background:#07080d;color:#cfd2ea;border:1px solid var(--line);border-radius:10px;font:12px/1.4 ui-monospace,monospace;padding:8px;display:none}
+#stage{position:fixed;inset:0;z-index:50;background:radial-gradient(90% 90% at 50% 40%,#1f3a50,#070b10);display:none;font-family:Barlow,sans-serif}
+#stage.on{display:block}
+.st-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);width:min(36vw,420px);text-align:center;color:#fff}
+.st-box h3{font-size:clamp(16px,3.2vh,22px);margin:0 0 6px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px}
+.pills span{font-size:11px;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);min-width:26px}
+.pills span.on{background:var(--acc2);color:#04121a;font-weight:700}
+.sticks{display:flex;justify-content:center;gap:18px;margin-bottom:8px}
+.sk{width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5);position:relative}
+.sk i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--acc2)}
+.st-box .btn{min-height:40px;padding:6px 16px;font-size:14px}
+.st-msg{font-size:12px;color:#c9cde6;margin-bottom:8px}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <span class="tag">Versão %%VER%% · para o Boosteroid no navegador</span>
+      <h1>Controle na tela do seu jeito</h1>
+      <p class="lead">Mova, redimensione e duplique os botões. Também dá para ajustar opacidade, atraso e turbo, e atirar e mirar com um dedo só. A imagem preenche a tela sem as faixas pretas dos lados.</p>
+      <button class="btn" id="try">Testar os controles aqui</button>
+      <p class="note">O teste abre a tela de controle nesta página. Vire o celular de lado.</p>
+    </div>
+    <div class="phone"><div class="screen"><svg id="prev" viewBox="0 0 2000 900" aria-label="Layout padrão dos botões"></svg></div></div>
+  </div>
+</header>
+
+<section id="instalar">
+  <div class="wrap">
+    <h2>Instalar</h2>
+    <div class="cards">
+      <div class="card best">
+        <h3>0. App Android (recomendado)</h3>
+        <ol>
+          <li>Baixe o <b>APK</b> no botão abaixo e abra o arquivo. O Android pode pedir para permitir "instalar apps desta fonte".</li>
+          <li>Abra o app <b>Controle na Tela</b> e entre na sua conta do Boosteroid com e-mail e senha.</li>
+          <li>Abra o jogo: os botões aparecem sozinhos, em tela cheia, já cobrindo a área da câmera.</li>
+        </ol>
+        <p class="note">O controle se atualiza sozinho pelo GitHub cada vez que o app abre. Login com Google não funciona dentro do app: use e-mail e senha (dá para criar uma senha em "esqueci a senha" no site do Boosteroid).</p>
+        <a class="btn" style="margin-top:auto" href="https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/controle-na-tela.apk">Baixar o APK</a>
+        <p class="note"><a href="https://github.com/pocoto1303/controle-na-tela-boosteroid">Código e downloads no GitHub</a></p>
+      </div>
+      <div class="card">
+        <h3>1. Favoritos no Chrome</h3>
+        <ol>
+          <li>Crie <b>dois favoritos</b> no Chrome. Para cada um: salve qualquer página (⋮ e depois a estrela), toque em <b>Editar</b>, troque o nome, apague o URL e cole o código copiado no lugar.
+            <br>• Nome <code>Instalar controle</code>: URL do botão <b>A</b>.
+            <br>• Nome <code>Controle</code>: URL do botão <b>B</b>.</li>
+          <li>Abra o site do Boosteroid. Na barra de endereço, digite <code>Instalar</code> e toque no favorito. Ele baixa o controle do GitHub e mostra "Controle instalado". Use de novo quando quiser atualizar.</li>
+          <li>Abra o jogo. Na barra de endereço, digite <code>Controle</code> e toque no favorito.</li>
+        </ol>
+        <p class="note">Os passos 1 a 3 são feitos só uma vez. Depois, basta o passo 4. Usar o Controle de novo esconde ou mostra os botões.</p>
+        <div style="display:grid;gap:8px;margin-top:auto">
+          <button class="btn sec" data-copy="instGh">A) Copiar favorito "Instalar controle"</button>
+          <button class="btn sec" data-copy="fav">B) Copiar favorito "Controle"</button>
+          <button class="btn sec" data-copy="code">Sem internet para o GitHub? Copiar o código para colar</button>
+        </div>
+        <div class="copied" id="c-instGh"></div><textarea class="raw" id="t-instGh" readonly></textarea>
+        <div class="copied" id="c-fav"></div><textarea class="raw" id="t-fav" readonly></textarea>
+        <div class="copied" id="c-code"></div><textarea class="raw" id="t-code" readonly></textarea>
+      </div>
+      <div class="card">
+        <h3>2. Automático (userscript)</h3>
+        <ol>
+          <li>Use um navegador com extensões: <b>Firefox</b> com <b>Violentmonkey</b> ou <b>Tampermonkey</b>, ou <b>Edge</b>, <b>Lemur</b> ou <b>Quetta</b> com <b>Tampermonkey</b>.</li>
+          <li>Com a extensão instalada, abra <a href="https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js">este link</a>: ela oferece instalar o script e depois atualiza sozinha. Se não oferecer, crie um script novo e cole o código copiado abaixo.</li>
+          <li>Salve. A partir daí os botões aparecem sozinhos sempre que você abrir um jogo.</li>
+        </ol>
+        <p class="note">No Tampermonkey em navegadores Chromium, pode ser preciso ligar "Permitir scripts de usuário" nos detalhes da extensão.</p>
+        <button class="btn sec" data-copy="us">Copiar userscript</button>
+        <div class="copied" id="c-us"></div><textarea class="raw" id="t-us" readonly></textarea>
+      </div>
+      <div class="card">
+        <h3>3. Extensão (.zip)</h3>
+        <ol>
+          <li>Funciona em navegadores que carregam extensões por arquivo, como Lemur, Quetta e Kiwi, e no Chrome ou Edge do computador.</li>
+          <li>Baixe o <a href="https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/boosteroid-controle-extensao.zip">boosteroid-controle-extensao.zip</a>.</li>
+          <li>Ative o modo desenvolvedor em Extensões e carregue o .zip, ou a pasta extraída.</li>
+        </ol>
+        <p class="note">Instala uma vez só: depois ela baixa as versões novas do GitHub sozinha (no máximo uma vez por hora) e usa na próxima vez que o jogo abrir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Atirar e mirar com um dedo</h2>
+    <ol class="recipe">
+      <li>Toque no botão de ajustes (o ícone de controles deslizantes) e depois em <b>Editar layout</b>.</li>
+      <li>Toque no <b>RS</b> e em <b>Duplicar</b>. Na cópia, escolha o modo <b>Arrastar</b>, aumente o tamanho e, se quiser, deixe a opacidade em 0%.</li>
+      <li>Arraste o <b>RT</b> para cima dessa cópia. O controle arrastado fica sempre por cima.</li>
+      <li>Toque no RT e ligue <b>Acionar também o que estiver embaixo</b>. Toque em <b>Concluir</b>.</li>
+      <li>Agora, encostar o dedo no RT atira. Arrastar o mesmo dedo gira a câmera.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>O que dá para ajustar</h2>
+    <ul class="feat">
+      <li><b>Posição e tamanho</b>Arraste qualquer botão. Use o controle de tamanho dele ou o tamanho geral.</li>
+      <li><b>Opacidade</b>De cada botão ou de todos. Com 0% o botão fica invisível e continua funcionando.</li>
+      <li><b>Duplicar e adicionar</b>Copie qualquer botão ou adicione os que faltam: D-pad, LS, RS, View, Menu, Guia.</li>
+      <li><b>Atraso</b>De 0 a 1000 ms antes de mandar o toque para o jogo.</li>
+      <li><b>Turbo e travar</b>Turbo aperta sozinho várias vezes por segundo. Travar segura o botão até o próximo toque.</li>
+      <li><b>Toque em camadas</b>Um botão por cima de outro aciona os dois com o mesmo dedo.</li>
+      <li><b>Analógicos</b>Modos fixo, flutuante e arrastar, com zona morta, sensibilidade e compensação da zona morta do jogo.</li>
+      <li><b>Tela sem faixas pretas</b>Preencher dá zoom e corta um pouco. Esticar estica a imagem. Também tem um botão de tela cheia.</li>
+      <li><b>Perfis e backup</b>Um layout por jogo, com exportar e importar. Também tem desfazer e restaurar padrão.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Se o jogo não responder</h2>
+    <details><summary>Os botões aparecem, mas o jogo não reage</summary><p>Ligue o <b>Painel de teste</b> nos ajustes. Se aparecer "jogo lendo 0×/s", o Boosteroid ainda não está lendo o controle: toque em <b>Reconectar controle</b>. Se continuar em 0, recarregue a página do jogo e use o favorito de novo logo no começo.</p></details>
+    <details><summary>Os botões do próprio Boosteroid ficam por cima</summary><p>Desligue o controle na tela do Boosteroid pelo ícone de controle dele. Os botões deste script ficam no lugar.</p></details>
+    <details><summary>Quero atualizar o código guardado</summary><p>Use o favorito <b>Instalar controle</b> de novo e cole o código novo. Ele substitui o antigo.</p></details>
+    <details><summary>Ao usar a tela cheia do Boosteroid, os botões somem</summary><p>Use o botão <b>Tela cheia</b> do painel de ajustes deste script.</p></details>
+    <details><summary>Preencher ou Esticar não mudou a imagem</summary><p>Os modos procuram o vídeo do jogo na página. Se o Boosteroid mudar o jeito de mostrar o vídeo, a opção pode parar de funcionar. Os controles continuam funcionando normalmente.</p></details>
+  </div>
+</section>
+
+<div id="stage" aria-hidden="true">
+  <div class="st-box">
+    <h3>Teste do controle</h3>
+    <div class="st-msg" id="st-msg">Toque nos botões. O que o jogo recebe aparece aqui.</div>
+    <div class="pills" id="pills"></div>
+    <div class="sticks"><div class="sk"><i id="k0"></i></div><div class="sk"><i id="k1"></i></div></div>
+    <button class="btn sec" id="leave">Sair do teste</button>
+  </div>
+</div>
+
+<script>window.__BPAD_MANUAL = true;</script>
+<script id="core">%%CORE%%</script>
+<script id="bm" type="application/json">%%BM%%</script>
+<script>
+{
+  const api = window.__bpad;
+  const NAMES = api.fn.map(f => f[0]);
+  // prévia do layout padrão
+  const svg = document.getElementById('prev');
+  const ring = 'fill="none" stroke="#fff" stroke-width="3"';
+  svg.innerHTML = api.defaults().map(c => {
+    const cx = c.x * 2000, cy = c.y * 900, r = c.size * 450;
+    if (c.type === 'stick') return `<circle cx="${cx}" cy="${cy}" r="${r}" ${ring}/><circle cx="${cx}" cy="${cy}" r="${r * c.knob}" ${ring}/><text x="${cx}" y="${cy + 11}" fill="#fff" font-size="32" text-anchor="middle" font-family="Barlow">${c.stick ? 'RS' : 'LS'}</text>`;
+    if (c.type === 'dpad') return `<circle cx="${cx}" cy="${cy}" r="${r}" ${ring}/><path d="M${cx - 37} ${cy - 116}h74v79h79v74h-79v79h-74v-79h-79v-74h79z" ${ring}/>`;
+    const lab = c.type === 'gear' ? '···' : ({ 8: '⧉', 9: '≡', 16: '◉' })[c.btn] || NAMES[c.btn];
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" ${ring} ${c.type === 'gear' ? 'opacity=".7"' : ''}/><text x="${cx}" y="${cy + 11}" fill="#fff" font-size="32" text-anchor="middle" font-family="Barlow">${lab}</text>`;
+  }).join('');
+  // copiar
+  const bmj = JSON.parse(document.getElementById('bm').textContent);
+  const codes = { fav: bmj.fav, inst: bmj.inst, instGh: bmj.instGh, code: bmj.code, us: document.getElementById('core').textContent };
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const k = b.dataset.copy, msg = document.getElementById('c-' + k), ta = document.getElementById('t-' + k);
+    try { await navigator.clipboard.writeText(codes[k]); msg.textContent = codes[k].length > 2000 ? 'Copiado (' + Math.round(codes[k].length / 1024) + ' KB).' : 'Copiado.'; }
+    catch (e) { ta.value = codes[k]; ta.style.display = 'block'; ta.focus(); ta.select(); msg.textContent = 'Não consegui copiar sozinho. O código está selecionado abaixo: copie manualmente.'; }
+  }));
+  // modo de teste
+  const stage = document.getElementById('stage'), pills = document.getElementById('pills');
+  pills.innerHTML = NAMES.map(n => `<span>${n}</span>`).join('');
+  let raf = 0;
+  const loop = () => {
+    const g = navigator.getGamepads()[api.state().index];
+    if (g) {
+      [...pills.children].forEach((s, i) => s.classList.toggle('on', g.buttons[i] && g.buttons[i].pressed));
+      for (let i = 0; i < 2; i++) document.getElementById('k' + i).style.transform = `translate(${g.axes[i * 2] * 18}px,${g.axes[i * 2 + 1] * 18}px)`;
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  document.getElementById('try').addEventListener('click', () => {
+    stage.classList.add('on'); stage.setAttribute('aria-hidden', 'false'); api.start(); loop();
+    try { document.documentElement.requestFullscreen().then(() => screen.orientation.lock('landscape')).catch(() => {}); } catch (e) {}
+  });
+  document.getElementById('leave').addEventListener('click', () => {
+    api.stop(); cancelAnimationFrame(raf); stage.classList.remove('on'); stage.setAttribute('aria-hidden', 'true');
+    try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {}
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>mock stream</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}#player{width:100%;height:100%;display:flex;align-items:center;justify-content:center}canvas{height:100%;aspect-ratio:16/9;display:block}</style></head>
+<body><div id="wrap"><div id="player"><canvas id="cv" width="1600" height="900"></canvas></div></div>
+<script>
+window.__log={connected:0,docTouches:0,docPointers:0,last:null,frames:0};
+window.addEventListener('gamepadconnected',e=>{__log.connected++;__log.cid=e.gamepad&&e.gamepad.id});
+document.addEventListener('touchstart',()=>__log.docTouches++,true);
+document.addEventListener('pointerdown',()=>__log.docPointers++,true);
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+const g=x.createLinearGradient(0,0,1600,900);g.addColorStop(0,'#1d3b4f');g.addColorStop(1,'#0b141c');
+function loop(){__log.frames++;const p=navigator.getGamepads()[0];__log.last=p?{b:p.buttons.map(b=>b.pressed?1:0).join(''),a:p.axes.map(v=>+v.toFixed(2)),id:p.id,ts:p.timestamp,mapping:p.mapping,isGP:p instanceof Gamepad}:null;
+x.fillStyle=g;x.fillRect(0,0,1600,900);x.fillStyle='#d8dde4';x.font='bold 150px sans-serif';x.textAlign='center';x.fillText('JOGO DE TESTE',800,480);x.font='40px sans-serif';x.fillText('INICIAR JOGO',800,640);requestAnimationFrame(loop)}loop();
+</script></body></html>
