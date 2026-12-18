@@ -1,0 +1,54 @@
+#!/bin/bash
+# Abre o Controle Bluetooth no emulador, mexe nele e tira prints (pasta prints/).
+set -x
+P=io.github.pocoto1303.controlebt
+mkdir -p prints
+shot() { sleep 1.5; adb exec-out screencap -p > "prints/$1.png"; }
+# acha um texto na tela (diálogos do Android) e toca nele
+tapText() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml prints/ui.xml >/dev/null
+  python3 - "$1" <<'PY' > /tmp/xy
+import re, sys
+t = sys.argv[1]; s = open('prints/ui.xml', encoding='utf-8').read()
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).startswith(t):
+        x1, y1, x2, y2 = map(int, m.groups()[1:]); print((x1 + x2) // 2, (y1 + y2) // 2); break
+PY
+  read X Y < /tmp/xy; [ -n "$X" ] && adb shell input tap $X $Y
+}
+adb logcat -c
+adb install -r android/bt/build/outputs/apk/debug/bt-debug.apk
+adb shell pm grant $P android.permission.BLUETOOTH_CONNECT
+adb shell pm grant $P android.permission.BLUETOOTH_ADVERTISE
+adb shell svc bluetooth enable
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+adb shell am start -n $P/.MainActivity
+sleep 8
+shot 1-inicio
+adb shell wm size; adb shell wm density
+# o app fica deitado: largura = o lado maior da tela
+read W H <<< "$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | python3 -c 'import sys; a,b=map(int,sys.stdin.read().split("x")); print(max(a,b), min(a,b))')"
+echo "tela $W x $H"
+D=$(adb shell wm density | tail -1 | tr -dc '0-9'); DP=$(python3 -c "print($D/160)")
+px() { python3 -c "print(int($1))"; }
+# apertar A, LB e mover o analógico esquerdo ao mesmo tempo não dá pelo adb; um de cada vez:
+adb shell input motionevent DOWN $(px "$W*.865") $(px "$H*.72"); shot 2-apertando-A; adb shell input motionevent UP $(px "$W*.865") $(px "$H*.72")
+adb shell input motionevent DOWN $(px "$W*.15") $(px "$H*.52")
+adb shell input motionevent MOVE $(px "$W*.15+60*$DP") $(px "$H*.52-40*$DP"); shot 3-analogico; adb shell input motionevent UP $(px "$W*.15+60*$DP") $(px "$H*.52-40*$DP")
+adb shell input motionevent DOWN $(px "$W*.33") $(px "$H*.80-40*$DP"); shot 4-direcional-cima; adb shell input motionevent UP $(px "$W*.33") $(px "$H*.80-40*$DP")
+# menu da engrenagem
+adb shell input tap $(px "$W/2") $(px "26*$DP"); shot 5-menu
+tapText "Editar botões"; sleep 1
+shot 6-editar
+adb shell input tap $(px "$W*.865") $(px "$H*.72"); shot 7-editar-A-escolhido
+adb shell input swipe $(px "$W*.865") $(px "$H*.72") $(px "$W*.70") $(px "$H*.45") 900; shot 8-A-movido
+adb shell input keyevent KEYCODE_BACK; shot 9-depois-de-editar
+# reabre o app: o layout tem que continuar salvo
+adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 5; shot 10-reaberto
+adb shell input tap $(px "$W/2") $(px "26*$DP"); sleep 1; tapText "Como conectar"; shot 11-ajuda
+adb shell input keyevent KEYCODE_BACK
+adb logcat -d > prints/logcat.txt
+grep -E "FATAL|AndroidRuntime" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
+adb logcat -d | grep -iE "hid|controlebt" | tail -60 > prints/bluetooth.txt
+true

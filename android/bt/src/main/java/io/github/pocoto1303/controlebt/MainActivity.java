@@ -1,0 +1,404 @@
+package io.github.pocoto1303.controlebt;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothHidDevice;
+import android.bluetooth.BluetoothHidDeviceAppQosSettings;
+import android.bluetooth.BluetoothHidDeviceAppSdpSettings;
+import android.bluetooth.BluetoothManager;
+import android.bluetooth.BluetoothProfile;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.provider.Settings;
+import android.view.View;
+import android.view.WindowManager;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Controle Bluetooth: o celular vira um controle Bluetooth comum (HID), que a TV, o TV box ou o PC
+ * reconhecem como qualquer outro controle. Por isso funciona com o app oficial do Boosteroid na TV.
+ */
+public class MainActivity extends Activity implements PadView.Host {
+
+    private static final int REQ_PERM = 1, REQ_ENABLE = 2, REQ_VISIBLE = 3;
+    private static final String P_LAYOUT = "layout", P_LAST = "ultimo", P_VIB = "vibrar", P_OP = "opacidade";
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private SharedPreferences prefs;
+    private PadView pad;
+    private Vibrator vib;
+    private BluetoothAdapter adapter;
+    private BluetoothHidDevice hid;
+    private BluetoothDevice host;
+    private boolean registered, starting;
+    private byte[] last;
+    private String error;
+
+    // ---------- ciclo de vida ----------
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        prefs = getSharedPreferences("controle", MODE_PRIVATE);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        getWindow().getAttributes().layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        pad = new PadView(this, this);
+        pad.fromJson(prefs.getString(P_LAYOUT, null));
+        pad.opacity = prefs.getFloat(P_OP, 1f);
+        setContentView(pad);
+        immersive();
+        setStatus();
+        if (hasPerms()) startBt(); else askPerms();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        immersive();
+        if (hid == null && !starting && hasPerms()) startBt();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        pad.releaseAll();   // nada fica apertado se o app sair da tela
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        try {
+            if (hid != null) {
+                hid.unregisterApp();
+                adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean f) {
+        super.onWindowFocusChanged(f);
+        if (f) immersive();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (pad.isEdit()) { pad.setEdit(false); onEditDone(); return; }
+        super.onBackPressed();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void immersive() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+    }
+
+    // ---------- permissões ----------
+
+    private String[] perms() {
+        if (Build.VERSION.SDK_INT >= 31)
+            return new String[] { Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_ADVERTISE };
+        return new String[0];
+    }
+
+    private boolean hasPerms() {
+        for (String p : perms()) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        return true;
+    }
+
+    private void askPerms() {
+        String[] p = perms();
+        if (p.length > 0) requestPermissions(p, REQ_PERM);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code != REQ_PERM) return;
+        if (hasPerms()) startBt();
+        else { error = "Permita o Bluetooth para usar o controle"; setStatus(); }
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        if (code == REQ_ENABLE) { starting = false; if (adapter != null && adapter.isEnabled()) startBt(); }
+    }
+
+    // ---------- Bluetooth ----------
+
+    @SuppressWarnings("MissingPermission")
+    private void startBt() {
+        if (starting || hid != null) return;
+        BluetoothManager bm = (BluetoothManager) getSystemService(BLUETOOTH_SERVICE);
+        adapter = bm == null ? null : bm.getAdapter();
+        if (adapter == null) { error = "Este celular não tem Bluetooth"; setStatus(); return; }
+        if (!adapter.isEnabled()) {
+            starting = true;
+            error = "Ligue o Bluetooth";
+            setStatus();
+            try { startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE), REQ_ENABLE); }
+            catch (Exception e) { starting = false; }
+            return;
+        }
+        starting = true;
+        boolean ok = adapter.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
+            @Override
+            public void onServiceConnected(int profile, BluetoothProfile proxy) {
+                hid = (BluetoothHidDevice) proxy;
+                starting = false;
+                register();
+            }
+
+            @Override
+            public void onServiceDisconnected(int profile) {
+                hid = null; host = null; registered = false; starting = false;
+                setStatus();
+            }
+        }, BluetoothProfile.HID_DEVICE);
+        if (!ok) {
+            starting = false;
+            error = "Este celular não permite virar controle Bluetooth";
+            setStatus();
+        }
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void register() {
+        BluetoothHidDeviceAppSdpSettings sdp = new BluetoothHidDeviceAppSdpSettings(
+                "Controle na Tela", "Controle de jogo", "Controle na Tela",
+                (byte) (BluetoothHidDevice.SUBCLASS1_NONE | BluetoothHidDevice.SUBCLASS2_GAMEPAD), Hid.DESCRIPTOR);
+        // pede ao Bluetooth do celular o menor atraso possível no envio dos toques
+        BluetoothHidDeviceAppQosSettings qos = new BluetoothHidDeviceAppQosSettings(
+                BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT, 800, 9, 0, 11250,
+                BluetoothHidDeviceAppQosSettings.MAX);
+        boolean ok;
+        try { ok = hid.registerApp(sdp, null, qos, getMainExecutor(), callback); }
+        catch (Exception e) { ok = false; }
+        if (!ok) { error = "O Bluetooth do celular recusou virar controle"; setStatus(); return; }
+        // se em 4 s não confirmou, o celular provavelmente não suporta
+        ui.postDelayed(() -> {
+            if (!registered && hid != null) { error = "O Bluetooth do celular não aceitou virar controle"; setStatus(); }
+        }, 4000);
+    }
+
+    private final BluetoothHidDevice.Callback callback = new BluetoothHidDevice.Callback() {
+        @Override
+        public void onAppStatusChanged(BluetoothDevice plugged, boolean reg) {
+            registered = reg;
+            if (reg) {
+                error = null;
+                if (plugged != null) hid.connect(plugged);
+                else reconnect();
+            } else host = null;
+            setStatus();
+        }
+
+        @Override
+        public void onConnectionStateChanged(BluetoothDevice device, int state) {
+            if (state == BluetoothProfile.STATE_CONNECTED) {
+                host = device;
+                prefs.edit().putString(P_LAST, device.getAddress()).apply();
+                last = null;
+                send(true);
+                toast("Conectado a " + name(device));
+            } else if (state == BluetoothProfile.STATE_DISCONNECTED && device.equals(host)) {
+                host = null;
+            }
+            setStatus();
+        }
+
+        @Override
+        public void onGetReport(BluetoothDevice device, byte type, byte id, int size) {
+            if (type == BluetoothHidDevice.REPORT_TYPE_INPUT && (id == Hid.REPORT_ID || id == 0))
+                hid.replyReport(device, type, (byte) Hid.REPORT_ID, current());
+            else hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
+        }
+
+        @Override
+        public void onSetReport(BluetoothDevice device, byte type, byte id, byte[] data) {
+            hid.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS);
+        }
+    };
+
+    @SuppressWarnings("MissingPermission")
+    private void reconnect() {
+        String a = prefs.getString(P_LAST, null);
+        if (a == null || hid == null || adapter == null) return;
+        try {
+            for (BluetoothDevice d : adapter.getBondedDevices())
+                if (d.getAddress().equals(a)) { hid.connect(d); return; }
+        } catch (Exception ignored) { }
+    }
+
+    private byte[] cur;
+
+    private byte[] current() { return cur != null ? cur : new Hid().report(); }
+
+    @Override
+    public void onPad(Hid state) {
+        cur = state.report();
+        send(false);
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void send(boolean force) {
+        if (hid == null || host == null) return;
+        byte[] r = current();
+        if (!force && Hid.same(r, last)) return;
+        last = r;
+        try { hid.sendReport(host, Hid.REPORT_ID, r); } catch (Exception ignored) { }
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private String name(BluetoothDevice d) {
+        try { String n = d.getName(); return n == null || n.isEmpty() ? d.getAddress() : n; }
+        catch (Exception e) { return "aparelho"; }
+    }
+
+    private void setStatus() {
+        ui.post(() -> {
+            if (host != null) { pad.status = 2; pad.statusText = "Conectado a " + name(host); }
+            else if (error != null) { pad.status = 0; pad.statusText = error; }
+            else if (registered) { pad.status = 1; pad.statusText = "Pronto · toque na engrenagem para conectar"; }
+            else { pad.status = 0; pad.statusText = "Preparando o Bluetooth…"; }
+            pad.invalidate();
+        });
+    }
+
+    // ---------- menu ----------
+
+    @Override
+    public void onGear() {
+        pad.releaseAll();
+        List<String> items = new ArrayList<>();
+        List<Runnable> acts = new ArrayList<>();
+        if (host != null) { items.add("Desconectar de " + name(host)); acts.add(this::disconnect); }
+        items.add("Conectar a uma TV ou aparelho"); acts.add(this::pickDevice);
+        items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
+        items.add("Editar botões (posição e tamanho)"); acts.add(() -> pad.setEdit(true));
+        int op = Math.round(pad.opacity * 100);
+        items.add("Transparência dos botões: " + op + "%"); acts.add(this::cycleOpacity);
+        items.add("Vibrar ao tocar: " + (prefs.getBoolean(P_VIB, true) ? "ligado" : "desligado"));
+        acts.add(() -> prefs.edit().putBoolean(P_VIB, !prefs.getBoolean(P_VIB, true)).apply());
+        items.add("Como conectar na TV"); acts.add(this::help);
+        dialog().setTitle(pad.statusText.isEmpty() ? "Controle Bluetooth" : pad.statusText)
+                .setItems(items.toArray(new String[0]), (d, i) -> acts.get(i).run())
+                .setNegativeButton("Fechar", null)
+                .show();
+    }
+
+    private AlertDialog.Builder dialog() {
+        return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
+    }
+
+    private void cycleOpacity() {
+        float[] steps = { 1f, .75f, .5f, .3f };
+        int i = 0;
+        for (int k = 0; k < steps.length; k++) if (Math.abs(steps[k] - pad.opacity) < .01f) i = k;
+        pad.opacity = steps[(i + 1) % steps.length];
+        prefs.edit().putFloat(P_OP, pad.opacity).apply();
+        pad.invalidate();
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void pickDevice() {
+        if (hid == null || !registered) { toast(error != null ? error : "O Bluetooth ainda está preparando, tente de novo."); return; }
+        Set<BluetoothDevice> set;
+        try { set = adapter.getBondedDevices(); } catch (Exception e) { set = null; }
+        if (set == null || set.isEmpty()) {
+            dialog().setTitle("Nenhum aparelho pareado")
+                    .setMessage("Primeiro pareie o celular com a TV. Veja \"Como conectar na TV\".")
+                    .setPositiveButton("Como conectar", (d, w) -> help())
+                    .setNegativeButton("Fechar", null).show();
+            return;
+        }
+        List<BluetoothDevice> list = new ArrayList<>(set);
+        String[] names = new String[list.size()];
+        String lastAddr = prefs.getString(P_LAST, "");
+        for (int i = 0; i < names.length; i++)
+            names[i] = name(list.get(i)) + (list.get(i).getAddress().equals(lastAddr) ? "  (último usado)" : "");
+        dialog().setTitle("Conectar a…")
+                .setItems(names, (d, i) -> {
+                    BluetoothDevice dev = list.get(i);
+                    if (host != null && !host.equals(dev)) hid.disconnect(host);
+                    toast("Conectando a " + name(dev) + "…");
+                    if (!hid.connect(dev)) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
+                })
+                .setNeutralButton("Parear novo", (d, w) -> openBtSettings())
+                .setNegativeButton("Fechar", null).show();
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void disconnect() {
+        if (hid != null && host != null) hid.disconnect(host);
+    }
+
+    private void visible() {
+        try {
+            Intent i = new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE);
+            i.putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120);
+            startActivityForResult(i, REQ_VISIBLE);
+            toast("Agora procure dispositivos Bluetooth na TV e escolha este celular.");
+        } catch (Exception e) { toast("Não deu para ficar visível."); }
+    }
+
+    private void openBtSettings() {
+        try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception ignored) { }
+    }
+
+    private void help() {
+        dialog().setTitle("Como conectar na TV")
+                .setMessage("Jeito 1 (pela TV):\n"
+                        + "1. No celular: engrenagem › \"Ficar visível para a TV encontrar\".\n"
+                        + "2. Na TV: Configurações › Controles e acessórios (ou Bluetooth) › Adicionar/Parear.\n"
+                        + "3. Escolha o nome deste celular na lista e confirme o código nos dois aparelhos.\n\n"
+                        + "Jeito 2 (pelo celular), se a TV não mostrar o celular:\n"
+                        + "1. Deixe a TV na tela de parear Bluetooth.\n"
+                        + "2. No celular: engrenagem › Conectar › \"Parear novo\" e pareie com a TV.\n"
+                        + "3. Volte aqui: engrenagem › \"Conectar a uma TV ou aparelho\" › escolha a TV.\n\n"
+                        + "Depois da primeira vez, é só abrir este app: ele reconecta sozinho na última TV.\n\n"
+                        + "Deixe este app aberto enquanto joga. Funciona em TVs e TV box com Android/Google TV, "
+                        + "Fire TV e PCs; em algumas TVs de outras marcas pode não aparecer como controle.")
+                .setPositiveButton("Entendi", null).show();
+    }
+
+    // ---------- edição ----------
+
+    @Override
+    public void onEditChanged() { prefs.edit().putString(P_LAYOUT, pad.toJson()).apply(); }
+
+    @Override
+    public void onEditDone() { onEditChanged(); pad.invalidate(); }
+
+    @Override
+    public void onResetAsk() {
+        dialog().setTitle("Voltar ao layout padrão?")
+                .setPositiveButton("Restaurar", (d, w) -> pad.resetLayout())
+                .setNegativeButton("Cancelar", null).show();
+    }
+
+    @Override
+    public void buzz() {
+        if (vib == null || !prefs.getBoolean(P_VIB, true)) return;
+        try { vib.vibrate(VibrationEffect.createOneShot(12, 120)); } catch (Exception ignored) { }
+    }
+
+    private void toast(String s) { ui.post(() -> Toast.makeText(this, s, Toast.LENGTH_SHORT).show()); }
+}

@@ -1,0 +1,46 @@
+plugins {
+    id 'com.android.application'
+}
+
+// número da versão = número da execução no GitHub Actions
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'io.github.pocoto1303.controlebt'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.pocoto1303.controlebt'
+        minSdk 28          // Android 9: primeira versão que deixa o celular virar controle Bluetooth
+        targetSdk 34
+        versionCode run
+        versionName "1.0.${run}"
+    }
+
+    // mesma chave fixa do outro app: um APK novo instala por cima do antigo
+    signingConfigs {
+        fixa {
+            storeFile file('../app/controle.keystore')
+            storePassword 'controle-na-tela'
+            keyAlias 'controle'
+            keyPassword 'controle-na-tela'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixa
+        }
+        debug {
+            signingConfig signingConfigs.fixa
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
