@@ -56,11 +56,6 @@ adb shell input swipe $(px "W*.5") $(px "H*.75") $(px "W*.5") $(px "H*.25") 400;
 start --ez semleds true --es config "$CFG" --es abrir opcoes; shot 19-opcoes
 adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 20-opcoes-rolada
 adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 21-opcoes-fim
-timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
-grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
-grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt
-cat prints/bluetooth.txt
-true
 # A, RT, direcional para baixo e analógico direito apertados (igual à 3ª print)
 start --ez demo true
 shot 02-apertados
@@ -103,3 +98,8 @@ echo "== botão novo W+M1"; ev DOWN "W*.35" "H*.62"; sleep 0.4; ev UP "W*.35" "H
 echo "== giroscópio"; adb emu sensor set gyroscope 0:1.5:0; sleep 0.4; adb emu sensor set gyroscope 0:0:0; sleep 0.3
 timeout 30 adb logcat -d -s CtrlTeste:D > prints/registro.txt
 cat prints/registro.txt
+timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
+grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
+grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt
+cat prints/bluetooth.txt
+true
