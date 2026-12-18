@@ -35,11 +35,14 @@ App separado que transforma o celular num **controle Bluetooth** comum. A TV, o 
 
 ## Controle Sobreposto (experimental, com Shizuku)
 
-Para usar os nossos botões **por cima do app oficial do Boosteroid no próprio celular**. Com o [Shizuku](https://shizuku.rikka.app/) (ativado pela Depuração sem fio, sem root), o app cria um **controle virtual de verdade** no celular, pela ferramenta `hid` do próprio Android. Para o sistema e para o Boosteroid, é como se um controle estivesse conectado. Os botões são desenhados por cima de qualquer app, com o mesmo visual e as mesmas personalizações do Controle Bluetooth.
+Para usar **o controle da extensão** (o mesmo do primeiro projeto: botões, layout, câmera deslizando, perfis, modelos, giroscópio e todas as opções) **por cima do app oficial do Boosteroid**, no próprio celular. Com o [Shizuku](https://shizuku.rikka.app/) (ativado pela Depuração sem fio, sem root), o app cria um **controle virtual de verdade** pela ferramenta `hid` do próprio Android: para o sistema e para o Boosteroid, é um controle conectado. O script roda numa camada invisível por cima do jogo, e tudo o que ele faz sai pelo controle virtual (controle, teclado e mouse).
 
 - [Baixar o controle-sobreposto.apk](https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/controle-sobreposto.apk) (Android 9 ou mais novo).
-- No app: aba ⌃ embaixo › siga os 3 passos (Shizuku ligado, permissão, aparecer sobre outros apps) › "Ligar e sair para abrir o Boosteroid".
-- A abinha "Ocultar" esconde o controle (fica uma bolinha arrastável para trazer de volta). Botão central › Personalizar abre o app para mudar os botões.
+- Botão em forma de controle (no topo) › **roda**: Personalizar, Perfis, Giroscópio, Teclado, Mouse e **Minimizar**.
+- **Tema dos botões** (Ajustes › Geral): "Controle na Tela" (padrão) ou "Boosteroid" (botões pretos brilhantes, gatilhos em trapézio, direcional metálico). O layout não muda.
+- **Câmera deslizando** na metade direita (ou na tela toda, ou numa área desenhada), em Ajustes › Câmera. No app ela usa o analógico direito; o modo Mouse existe, mas o Android mostra a setinha do mouse.
+- Começa **minimizado** (uma bolinha arrastável). Minimiza sozinho no Início, nos Recentes, em outro app ou com o celular em pé, e volta sozinho quando você volta ao jogo deitado.
+- O controle se atualiza sozinho pelo GitHub, como o app Controle na Tela.
 - Depois que o celular reinicia, é preciso iniciar o Shizuku de novo.
 
 ## Atualização automática
