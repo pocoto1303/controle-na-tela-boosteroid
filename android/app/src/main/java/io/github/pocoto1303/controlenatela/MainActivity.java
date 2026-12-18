@@ -1,6 +1,9 @@
 package io.github.pocoto1303.controlenatela;
 
 import android.app.Activity;
+import android.content.Context;
+import android.net.wifi.WifiManager;
+import android.view.Display;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
@@ -62,6 +65,7 @@ public class MainActivity extends Activity {
     boolean started = false;
     boolean injectedAtStart = false;
     final Handler ui = new Handler(Looper.getMainLooper());
+    WifiManager.WifiLock wifiLock;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -74,6 +78,8 @@ public class MainActivity extends Activity {
                     : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(lp);
         }
+
+        preferHighRefresh();
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -288,9 +294,54 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        lowLatencyWifi(true);
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        lowLatencyWifi(false);
         CookieManager.getInstance().flush();
+    }
+
+    // ---------- desempenho: o mesmo que os apps nativos de jogo pedem ao Android ----------
+
+    /**
+     * Wi-Fi de baixa latência: desliga a economia de energia do Wi-Fi e as buscas de rede em segundo
+     * plano enquanto o app está na tela. Essas buscas são o que causa os picos de ms que se repetem
+     * de tempos em tempos no navegador (um navegador não pode pedir isso; um app pode).
+     */
+    @SuppressWarnings("deprecation")
+    void lowLatencyWifi(boolean on) {
+        try {
+            if (on) {
+                if (wifiLock == null) {
+                    WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                    int mode = Build.VERSION.SDK_INT >= 29 ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+                    wifiLock = wm.createWifiLock(mode, "controle:jogo");
+                    wifiLock.setReferenceCounted(false);
+                }
+                if (!wifiLock.isHeld()) wifiLock.acquire();
+            } else if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
+        } catch (Exception ignored) { }
+    }
+
+    /** Pede a maior taxa de atualização da tela (90/120 Hz quando o celular tem). */
+    @SuppressWarnings("deprecation")
+    void preferHighRefresh() {
+        if (Build.VERSION.SDK_INT < 23) return;
+        try {
+            Display d = getWindowManager().getDefaultDisplay();
+            Display.Mode cur = d.getMode(), best = cur;
+            for (Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(lp);
+        } catch (Exception ignored) { }
     }
 
     @Override

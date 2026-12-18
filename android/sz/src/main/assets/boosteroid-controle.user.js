@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.6.2
+// @version      2.7.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.6.2';
+const VER = '2.7.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -157,7 +157,7 @@ const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
-  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, theme: 'classic' };
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, theme: 'classic' };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -202,6 +202,38 @@ function fixLayout(arr) {
 /* ================= armazenamento ================= */
 const KEY = 'bpad.v1';
 let DB, S;
+
+/* ================= H.265 no celular =================
+ * O site do Boosteroid só pede H.265 quando o navegador passa em todos os testes de uma vez
+ * (WebRTC + "smooth" + "powerEfficient" + WebCodecs). No celular quase sempre um deles falha,
+ * mesmo com o decodificador de H.265 no aparelho, e o site cai para H.264: imagem pior com a mesma
+ * internet. O app oficial usa o H.265 do aparelho direto. Aqui, se o navegador diz que recebe H.265
+ * por WebRTC, liberamos. Se não sair imagem, a proteção do próprio site volta sozinha para H.264
+ * em uns 5 segundos (e lembra disso por uma semana). Roda antes de a página escolher o codec. */
+let codecCheck = null;
+if (onBoost && AUTO) {
+  const h265On = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); return !(d && d.s && d.s.h265 === false); } catch (e) { return true; } };
+  const patchCodec = () => {
+    try {
+      // eslint-disable-next-line no-undef
+      const C = typeof CodecSupport !== 'undefined' ? CodecSupport : null;
+      if (!C || typeof C.checkH265 !== 'function' || C.checkH265.__bpad) return;
+      const orig = C.checkH265;
+      const f = async function () {
+        const r = await orig.apply(this, arguments);
+        try {
+          codecCheck = Object.assign({}, r);
+          if (r && !r.ok && !r.forced && r.webrtc && h265On()) { r.ok = true; codecCheck.liberado = true; }
+        } catch (e) {}
+        return r;
+      };
+      f.__bpad = true; C.checkH265 = f;
+    } catch (e) {}
+  };
+  patchCodec();
+  // o site escolhe o codec no DOMContentLoaded: na fase de captura da janela chegamos antes dele
+  try { W.addEventListener('DOMContentLoaded', patchCodec, true); } catch (e) {}
+}
 function load() {
   DB = { v: 1, s: Object.assign({}, SDEF), cur: 'Padrão', prof: { 'Padrão': defaults() } };
   let d = null;
@@ -1009,18 +1041,28 @@ function lowLat(r) {
   } catch (e) {}
 }
 function lowLatAll() { for (const pc of pcs) { try { pc.getReceivers().forEach(lowLat); } catch (e) {} } }
-let hudFrames = null, hudBuf = null;
+let hudFrames = null, hudBuf = null, hudBytes = null;
 async function updHud() {
   if (!hudEl) return;
   hudEl.hidden = !S.hud || !started; if (hudEl.hidden) return;
   const pos = { tl: 'left:8px;top:6px', tr: 'right:8px;top:6px', bl: 'left:8px;bottom:6px', br: 'right:8px;bottom:6px' }[S.hudPos] || 'left:8px;top:6px';
   hudEl.style.cssText = pos;
-  let rtt = null, fps = null, buf = null;
+  let rtt = null, fps = null, buf = null, codec = null, res = null, mbps = null;
   for (const pc of [...pcs]) {
     if (pc.connectionState === 'closed') { pcs.delete(pc); continue; }
     try {
       const st = await pc.getStats();
       st.forEach(r => {
+        if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
+          const c = r.codecId && st.get(r.codecId);
+          if (c && c.mimeType) codec = c.mimeType.replace(/^video\//i, '').replace(/^h26([45])$/i, 'H.26$1').replace(/^hevc$/i, 'H.265');
+          if (r.frameWidth && r.frameHeight) res = r.frameHeight + 'p';
+          if (r.bytesReceived != null) {
+            const n = performance.now();
+            if (hudBytes && n > hudBytes.t && r.bytesReceived >= hudBytes.b) mbps = (r.bytesReceived - hudBytes.b) * 8 / ((n - hudBytes.t) * 1000);
+            hudBytes = { b: r.bytesReceived, t: n };
+          }
+        }
         if (r.type === 'candidate-pair' && r.currentRoundTripTime != null && (r.nominated || r.selected || r.state === 'succeeded')) rtt = Math.round(r.currentRoundTripTime * 1000);
         if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
           if (r.jitterBufferDelay != null && r.jitterBufferEmittedCount) {
@@ -1034,7 +1076,7 @@ async function updHud() {
     } catch (e) {}
   }
   const col = rtt == null ? '#888' : rtt < 60 ? '#4ade80' : rtt < 120 ? '#facc15' : '#f87171';
-  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}</span>`;
+  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}${codec ? ' · ' + codec : ''}${res ? ' ' + res : ''}${mbps == null ? '' : ' · ' + mbps.toFixed(1) + ' Mbps'}</span>`;
 }
 
 // ---------- perfil automático por jogo ----------
@@ -1516,8 +1558,9 @@ function panelGlobal() {
       'Tira as faixas pretas dos lados (no navegador, use também a Tela cheia). Preencher dá zoom e corta um pouco em cima e embaixo. Esticar estica a imagem.');
     h += row('', btn('Tela cheia', 'fs'));
     h += tog('s', 'lowLat', 'Reduzir atraso do vídeo', S.lowLat, 'O cliente do Boosteroid no navegador guarda alguns quadros num buffer para evitar engasgos, o que atrasa a imagem. Ligado, o buffer fica no mínimo: menos atraso, mas pode engasgar mais em Wi-Fi ruim. Com "Mostrar ping e FPS" dá para ver quanto o buffer está atrasando.');
+    if (onBoost) h += tog('s', 'h265', 'Imagem melhor (H.265)', S.h265, 'O site do Boosteroid só usa H.265 no navegador quando ele passa em testes muito rígidos; no celular quase sempre cai para H.264, que dá imagem pior com a mesma internet. Ligado, usamos o H.265 do celular como o app oficial faz. Se a imagem não aparecer, o site volta sozinho para H.264. Vale a partir do próximo jogo (ou recarregue a página).' + (codecCheck ? ' Teste deste aparelho: WebRTC ' + (codecCheck.webrtc ? 'sim' : 'não') + ', decodificador ' + (codecCheck.supported ? 'sim' : 'não') + (codecCheck.liberado ? ' (liberado por nós).' : '.') : ''));
     h += tog('s', 'keepOn', 'Manter a tela ligada', S.keepOn, 'Enquanto os botões estiverem na tela, o celular não apaga sozinho.');
-    h += tog('s', 'hud', 'Mostrar ping e FPS', S.hud);
+    h += tog('s', 'hud', 'Mostrar ping, FPS e qualidade', S.hud, 'Mostra também o codec (H.264/H.265/AV1), a resolução e a taxa de dados do vídeo que está chegando.');
     if (S.hud) h += row('Posição', seg('s', 'hudPos', [['tl', '↖'], ['tr', '↗'], ['bl', '↙'], ['br', '↘']], S.hudPos));
     h += tog('s', 'tester', 'Painel de teste', S.tester, 'Mostra o que o controle está enviando e quantas vezes por segundo o jogo lê o controle.');
   }
