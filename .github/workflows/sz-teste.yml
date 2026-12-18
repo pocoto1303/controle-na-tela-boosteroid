@@ -45,6 +45,8 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
+          # sem Vulkan: o emulador trava com janelas flutuantes desenhadas por WebView
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -feature -Vulkan
           script: bash .github/scripts/sz-teste.sh
       - name: Guardar os prints
         if: always()
