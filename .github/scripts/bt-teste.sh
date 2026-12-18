@@ -6,7 +6,7 @@ mkdir -p prints
 shot() { sleep 1.5; adb exec-out screencap -p > "prints/$1.png"; }
 # acha um texto na tela (diálogos do Android) e toca nele
 tapText() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null; adb pull /sdcard/ui.xml prints/ui.xml >/dev/null
+  adb shell rm -f /sdcard/ui.xml; timeout 40 adb shell uiautomator dump /sdcard/ui.xml; timeout 20 adb pull /sdcard/ui.xml prints/ui.xml >/dev/null || return
   python3 - "$1" <<'PY' > /tmp/xy
 import re, sys
 t = sys.argv[1]; s = open('prints/ui.xml', encoding='utf-8').read()
@@ -58,14 +58,15 @@ menuItem 0; shot 09-personalizar
 adb shell input tap $(px "W*.824") $(px "H*.41"); shot 10-A-escolhido
 adb shell input swipe $(px "W*.824") $(px "H*.41") $(px "W*.70") $(px "H*.62") 900; shot 11-A-movido
 adb shell input keyevent KEYCODE_BACK; sleep 1
-# aba de baixo: conexão
+# aba de baixo: conexão (LEDs parados para a leitura dos textos da tela funcionar)
+start --ez semleds true
 adb shell input tap $(px "W*.5") $(px "H*.93"); shot 12-conexao
 tapText "Como conectar"; shot 13-ajuda
 adb shell input keyevent KEYCODE_BACK
 # reabre: o layout tem que continuar salvo
 start; shot 14-reaberto
-adb logcat -d > prints/logcat.txt
+timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
 grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
-adb logcat -d | grep -iE "hid|controlebt" | tail -60 > prints/bluetooth.txt
+grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt
 cat prints/bluetooth.txt
 true

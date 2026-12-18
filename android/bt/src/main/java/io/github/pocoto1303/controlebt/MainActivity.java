@@ -67,6 +67,7 @@ public class MainActivity extends Activity implements PadView.Host {
         setContentView(pad);
         // só para os prints de teste automático
         if (getIntent().getBooleanExtra("demo", false)) pad.postDelayed(pad::demo, 800);
+        if (getIntent().getBooleanExtra("semleds", false)) pad.leds = false;
         immersive();
         setStatus();
         if (hasPerms()) startBt(); else askPerms();
