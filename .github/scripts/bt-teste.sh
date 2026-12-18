@@ -49,6 +49,8 @@ adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 5; sho
 adb shell input tap $(px "$W/2") $(px "26*$DP"); sleep 1; tapText "Como conectar"; shot 11-ajuda
 adb shell input keyevent KEYCODE_BACK
 adb logcat -d > prints/logcat.txt
-grep -E "FATAL|AndroidRuntime" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
+grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
+grep -E "E AndroidRuntime" prints/logcat.txt | head -60
 adb logcat -d | grep -iE "hid|controlebt" | tail -60 > prints/bluetooth.txt
+cat prints/bluetooth.txt
 true
