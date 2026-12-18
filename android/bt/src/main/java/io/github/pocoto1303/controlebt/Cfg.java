@@ -6,7 +6,7 @@ import org.json.JSONObject;
 
 /** Opções do app (vibração, LEDs, giroscópio...). Ficam salvas e vão junto no Exportar. */
 final class Cfg {
-    int vibMs = 30;             // duração da vibração do toque (0 = sem vibração)
+    int vibMs = 50;             // duração da vibração do toque (0 = sem vibração)
     float opacity = 1f;
     boolean floating = true;    // analógicos aparecem onde o dedo encosta
     boolean ledAnim = true;     // LEDs andando nas linhas
