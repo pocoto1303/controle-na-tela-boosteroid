@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.5.0
+// @version      2.5.1
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.5.0';
+const VER = '2.5.1';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -402,6 +402,8 @@ const CSS = `
 .btn.on,.gear.on{transition:none}
 .t{transition:color .15s}
 .knob{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;will-change:transform;transition:background-color .15s}
+.knob.ret{transition:transform .2s cubic-bezier(.2,.8,.3,1),background-color .15s}
+.stick.ret{transition:left .2s cubic-bezier(.2,.8,.3,1),top .2s cubic-bezier(.2,.8,.3,1)}
 .pf .btn.on,.pf .gear.on{background-image:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.6));border-color:transparent;transform:scale(.92)}
 .pf .btn.lt.on{background-image:linear-gradient(rgba(0,0,0,.32),rgba(0,0,0,.32))}
 .pg .btn.on,.pg .gear.on{background-image:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34));box-shadow:0 0 14px 2px rgba(255,255,255,.65)}
@@ -647,7 +649,12 @@ function nd(g, x, y) { return g.box ? Math.max(Math.abs(x - g.cx) / g.hw, Math.a
 const inside = (g, x, y, pad) => nd(g, x, y) <= 1 + (pad || 0) / (g.box ? Math.min(g.hw, g.hh) : g.r);
 function vis(id) { const g = els.get(id); if (g) g.el.classList.toggle('on', (touchN[id] || 0) > 0 || !!latch[id]); }
 function pressVis(id, d) { touchN[id] = Math.max(0, (touchN[id] || 0) + d); vis(id); }
-function setKnob(g, ox, oy) { if (g.knob) g.knob.style.transform = ox || oy ? `translate(${ox}px,${oy}px)` : ''; }
+// smooth: ao soltar, a bolinha desliza de volta ao centro (só a imagem: para o jogo o analógico volta ao centro na hora)
+function setKnob(g, ox, oy, smooth) {
+  if (!g.knob) return;
+  g.knob.classList.toggle('ret', !!smooth);
+  g.knob.style.transform = ox || oy ? `translate(${ox}px,${oy}px)` : '';
+}
 function buzz(rel) {
   const ms = rel ? (S.vibrel ? Math.min(14, S.vibms) : 0) : S.vibms;
   if (ms > 0 && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) {} }
@@ -729,7 +736,7 @@ function engageDrag(g, i, tok, x, y, sw, raw) {
       s.q.push({ t: performance.now(), x, y: s.vy });
       if (s.q.length > 120) s.q.splice(0, s.q.length - 120);
     },
-    up() { drags.delete(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0); },
+    up() { drags.delete(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0, true); },
   };
 }
 function inSwipe(x, y) {
@@ -1127,6 +1134,7 @@ function engage(g, pid, x, y) {
   // o analógico conta o movimento a partir de onde o dedo encostou (a bolinha não pula para o dedo);
   // no modo Flutuante o círculo também vai para onde o dedo encostou
   const cx = x, cy = y;
+  g.el.classList.remove('ret');
   if (c.smode === 'float') place(g, x, y);
   const upd = (x, y) => {
     let dx = x - cx, dy = y - cy; const m = Math.hypot(dx, dy);
@@ -1136,7 +1144,11 @@ function engage(g, pid, x, y) {
     setStick(i, tok, vx, vy);
   };
   upd(x, y);
-  return { move: upd, up() { setStick(i, tok, null); setKnob(g, 0, 0); if (c.smode === 'float') place(g, g.cx, g.cy); pressVis(id, -1); } };
+  return { move: upd, up() {
+    setStick(i, tok, null); setKnob(g, 0, 0, true);
+    if (c.smode === 'float') { g.el.classList.add('ret'); place(g, g.cx, g.cy); }   // o círculo também volta deslizando
+    pressVis(id, -1);
+  } };
 }
 
 /* ---------- eventos (capturados antes da página) ---------- */
