@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.5.3
+// @version      2.6.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.5.3';
+const VER = '2.6.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -153,7 +153,7 @@ const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].m
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
-  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20,
+  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swTail: 100,
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
@@ -703,6 +703,7 @@ function tick() {
   const now = performance.now(), m = minDim();
   for (const s of drags) {
     const k = camCfg(s), V = 1.5 * m / k.sens, q = s.q;   // V: px/s do dedo que valem o analógico no máximo
+    if (s.sw && !s.raw) { trackTick(s, k, V, now); continue; }   // dedo: como mouse; giroscópio: pela velocidade (para junto com o celular)
     while (q.length > 2 && q[1].t < now - k.win - 120) q.shift();
     // velocidade na janela que termina no último toque recebido; sem toque novo há 50 ms = dedo parado
     const b = q[q.length - 1];
@@ -724,8 +725,37 @@ function tick() {
   }
   requestAnimationFrame(tick);
 }
+// ---------- câmera pelo deslize como mouse, usando o analógico ----------
+// Em vez de olhar a velocidade do dedo, acompanha a POSIÇÃO: soma quanto o dedo andou (D) e quanto o
+// analógico já girou a câmera (E) e empurra o analógico na direção da diferença até alcançar.
+// Assim o mesmo tanto de dedo dá o mesmo tanto de câmera, devagar ou rápido: num movimento rápido
+// demais o analógico vai ao máximo e a câmera termina de alcançar o dedo logo depois (enquanto o
+// dedo está na tela; ao soltar, no máximo "swTail" ms e para).
+function trackTick(s, k, V, now) {
+  const dt = Math.min(.05, Math.max(0, (now - s.last) / 1000)); s.last = now;
+  const b = s.q[s.q.length - 1];
+  if (!s.rel) { s.Dx += (b.x - s.px) / V; s.Dy += (b.y - s.py) / V; s.px = b.x; s.py = b.y; }
+  const tau = Math.max(.012, S.swSmooth * 1.5 / 1000);   // tempo para alcançar o dedo
+  const ox = s.Dx - s.Ex, oy = s.Dy - s.Ey, owed = Math.hypot(ox, oy);
+  let cx = 0, cy = 0;
+  if (owed > .0015) {
+    cx = ox / tau; cy = oy / tau;
+    const mg = Math.hypot(cx, cy); if (mg > 1) { cx /= mg; cy /= mg; }
+  }
+  s.Ex += cx * dt; s.Ey += cy * dt;
+  if (s.rel && (owed <= .0015 || now - s.rel > S.swTail)) { drags.delete(s); setStick(s.i, s.tok, null); return; }
+  const om = Math.hypot(cx, cy);
+  let vx = 0, vy = 0;
+  if (om > .004) {
+    let o = Math.pow(Math.min(1, om), 1 / k.curve);   // desfaz a curva de resposta do jogo
+    o = k.anti + (1 - k.anti) * o;                    // pula a zona morta do jogo
+    vx = rd(cx / om * o); vy = rd(cy / om * o);
+  }
+  setStick(s.i, s.tok, vx, vy);
+}
+let tailSeq = 0;
 function engageDrag(g, i, tok, x, y, sw, raw) {
-  const t0 = performance.now(), s = { i, tok, g, sw, t0, q: [{ t: t0, x, y }], ly: y, vy: y };
+  const t0 = performance.now(), s = { i, tok, g, sw, t0, q: [{ t: t0, x, y }], ly: y, vy: y, px: x, py: y, Dx: 0, Dy: 0, Ex: 0, Ey: 0, last: t0, rel: 0, raw: !!raw };
   drags.add(s);
   if (!ticking) { ticking = true; requestAnimationFrame(tick); }
   return {
@@ -736,7 +766,13 @@ function engageDrag(g, i, tok, x, y, sw, raw) {
       s.q.push({ t: performance.now(), x, y: s.vy });
       if (s.q.length > 120) s.q.splice(0, s.q.length - 120);
     },
-    up() { drags.delete(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0, true); },
+    up() {
+      // câmera pelo deslize: termina de alcançar o dedo por no máximo swTail ms (com outra "ficha", para um toque novo não se misturar)
+      if (sw && !raw && S.swTail > 0 && Math.hypot(s.Dx - s.Ex, s.Dy - s.Ey) > .0015) {
+        setStick(i, tok, null); s.tok = tok + ':fim' + (++tailSeq); s.rel = performance.now(); return;
+      }
+      drags.delete(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0, true);
+    },
   };
 }
 function inSwipe(x, y) {
@@ -1436,6 +1472,7 @@ function panelGlobal() {
         h += sl('s', 'swAnti', 'Compensar zona morta do jogo', 0, .4, .01, S.swAnti, 'pct', 'Se deslizes pequenos não mexem a câmera, aumente. Se a mira anda sozinha, diminua.');
         h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Sem essa opção no jogo, aumente se os movimentos lentos parecerem fracos.');
         h += sl('s', 'swSmooth', 'Suavização', 8, 60, 1, S.swSmooth, 'ms', 'Menos: mais imediato. Mais: mais liso, com um pouco de atraso.');
+        h += sl('s', 'swTail', 'Terminar o giro depois de soltar', 0, 300, 10, S.swTail, 'ms', 'Num deslize rápido, o analógico chega ao máximo e a câmera fica um pouco atrás do dedo. Depois de soltar, ela termina de girar por até esse tempo e para. 0: para na hora em que você solta.');
       }
     }
     h += sec('Giroscópio');
