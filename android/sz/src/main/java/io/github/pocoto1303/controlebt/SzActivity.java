@@ -70,6 +70,8 @@ public class SzActivity extends MainActivity {
         root.addView(frame, new FrameLayout.LayoutParams(-1, -1));
         root.addView(web.view, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
+        // versão nova do controle no GitHub: entra na hora nesta tela (e o controle sobreposto relê ao voltar)
+        WebPad.checkUpdate(this, () -> { if (web != null) web.reload(); toast("Controle atualizado para a versão " + WebPad.versionOf(this) + "."); });
         try {
             Shizuku.addRequestPermissionResultListener(permListener);
             Shizuku.addBinderReceivedListenerSticky(binderListener);

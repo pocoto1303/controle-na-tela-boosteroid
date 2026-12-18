@@ -121,6 +121,7 @@ public class OverlayService extends Service implements PadView.Host {
         }
         showViews();
         startWatching();
+        updates.run();
         toast("Controle sobreposto ligado (minimizado). Abra o Boosteroid e toque na bolinha.");
     }
 
@@ -236,6 +237,7 @@ public class OverlayService extends Service implements PadView.Host {
     public void onDestroy() {
         running = false;
         ui.removeCallbacks(watch);
+        ui.removeCallbacks(updates);
         try { unregisterReceiver(systemKeys); } catch (Exception ignored) { }
         paused = true;
         closeKb();
@@ -250,7 +252,7 @@ public class OverlayService extends Service implements PadView.Host {
         boolean wantPad = !paused && !hidden, wantBubble = !paused && hidden;
         if (padShown != wantPad) {
             try {
-                if (wantPad) wm.addView(padView, padLp);
+                if (wantPad) { if (pendingReload) { pendingReload = false; web.reload(); } wm.addView(padView, padLp); }
                 else { wm.removeView(padView); vp.pad(new Hid().report()); }   // nada fica apertado
                 padShown = wantPad;
             } catch (Exception ignored) { }
@@ -263,6 +265,22 @@ public class OverlayService extends Service implements PadView.Host {
     }
 
     /** Enquanto um painel de ajustes está aberto, a janela pega o foco (para dar para digitar). */
+    // ---------- versão nova do controle: entra sozinha ----------
+
+    private boolean pendingReload;
+
+    /** Confere agora e a cada 20 minutos. Com o controle escondido, troca na hora; aberto, na próxima vez que abrir. */
+    private final Runnable updates = new Runnable() {
+        @Override
+        public void run() {
+            WebPad.checkUpdate(OverlayService.this, () -> {
+                Log.i("CtrlSobreposto", "versão nova do controle: " + WebPad.versionOf(OverlayService.this));
+                if (padShown) pendingReload = true; else web.reload();
+            });
+            ui.postDelayed(this, 20 * 60 * 1000);
+        }
+    };
+
     private void setFocusable(boolean on) {
         if (on) padLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
         else padLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;

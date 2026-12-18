@@ -214,23 +214,27 @@ final class WebPad {
 
     // ---------- o código do controle: embutido no app ou mais novo, baixado do GitHub ----------
 
-    private static String cached;
-
-    /** A versão mais nova que o app tem (e confere no GitHub se saiu outra, para a próxima vez). */
+    /** A versão mais nova que o app tem agora (lida de novo a cada vez que o controle carrega). */
     static synchronized String script(Context c) {
-        if (cached == null) {
-            String asset = null, file = readFile(cacheFile(c));
-            try (InputStream in = c.getAssets().open(ASSET)) { asset = readAll(in); } catch (Exception ignored) { }
-            cached = best(file, asset);
-            if (cached == null) cached = "";
-            String local = cached;
-            new Thread(() -> {
-                String remote = download();
-                if (valid(remote) && cmp(version(remote), version(local)) > 0) writeFile(cacheFile(c), remote);
-            }).start();
-        }
-        return cached;
+        String asset = null, file = readFile(cacheFile(c));
+        try (InputStream in = c.getAssets().open(ASSET)) { asset = readAll(in); } catch (Exception ignored) { }
+        String b = best(file, asset);
+        return b == null ? "" : b;
     }
+
+    /** Confere no GitHub se saiu versão nova do controle; se saiu, guarda e chama onNewer (na tela principal). */
+    static void checkUpdate(Context c, Runnable onNewer) {
+        Context app = c.getApplicationContext();
+        new Thread(() -> {
+            String local = script(app), remote = download();
+            if (valid(remote) && cmp(version(remote), version(local)) > 0) {
+                synchronized (WebPad.class) { writeFile(cacheFile(app), remote); }
+                if (onNewer != null) new Handler(Looper.getMainLooper()).post(onNewer);
+            }
+        }).start();
+    }
+
+    static String versionOf(Context c) { return version(script(c)); }
 
     private static File cacheFile(Context c) { return new File(c.getFilesDir(), "controle.js"); }
 
