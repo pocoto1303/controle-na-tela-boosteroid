@@ -18,8 +18,8 @@ final class Hid {
     // direcional: bits de cada direção (para montar o valor do hat)
     static final int UP = 1, RIGHT = 2, DOWN = 4, LEFT = 8;
 
-    static final byte[] DESCRIPTOR = bytes(
-            // ----- controle de jogo -----
+    /** Controle de jogo (relatório 1). */
+    static final byte[] PAD_DESCRIPTOR = bytes(
             0x05, 0x01,        // Usage Page (Generic Desktop)
             0x09, 0x05,        // Usage (Game Pad)
             0xA1, 0x01,        // Collection (Application)
@@ -38,8 +38,11 @@ final class Hid {
             0x65, 0x14, 0x75, 0x04, 0x95, 0x01, 0x81, 0x42,
             // 4 bits de enchimento
             0x75, 0x04, 0x95, 0x01, 0x81, 0x03,
-            0xC0,              // End Collection
+            0xC0               // End Collection
+    );
 
+    /** Teclado (relatório 2) e mouse (relatório 3). */
+    static final byte[] KBM_DESCRIPTOR = bytes(
             // ----- teclado (formato padrão: modificadores + 6 teclas) -----
             0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x85, KEYBOARD_ID,
             0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00, 0x25, 0x01,
@@ -59,6 +62,15 @@ final class Hid {
             0x75, 0x08, 0x95, 0x03, 0x81, 0x06,
             0xC0, 0xC0
     );
+
+    /** Tudo junto (Bluetooth): controle + teclado + mouse. */
+    static final byte[] DESCRIPTOR = concat(PAD_DESCRIPTOR, KBM_DESCRIPTOR);
+
+    private static byte[] concat(byte[] a, byte[] b) {
+        byte[] r = Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, r, a.length, b.length);
+        return r;
+    }
 
     // teclas do teclado (códigos HID)
     static final int K_ENTER = 0x28, K_ESC = 0x29, K_BACK = 0x2A, K_TAB = 0x2B, K_SPACE = 0x2C,
