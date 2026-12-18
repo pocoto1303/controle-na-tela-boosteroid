@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.7.2';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.8.0';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.7.2
+// @version      2.8.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.7.2';
+const VER = '2.8.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -171,7 +171,7 @@ const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
-  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, theme: 'classic' };
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, theme: 'classic', fzL: false, fzR: false, fzHide: false };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -430,6 +430,8 @@ const CSS = `
 .layer.edit{pointer-events:auto;touch-action:none;background-color:rgba(0,0,0,.38);background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:5% 10%}
 .layer.hide .c:not(.gear):not(.keep){display:none}
 .swp{position:absolute;pointer-events:auto;touch-action:none}
+.fzn{position:absolute;pointer-events:auto;touch-action:none}
+.c.fzh{opacity:0!important}
 .drawov{inset:0;background:rgba(0,0,0,.45);touch-action:none;display:grid;place-items:center;color:#fff;font-size:15px}
 .drawov .rect{position:absolute;border:2px dashed #8b7bff;background:rgba(139,123,255,.2);border-radius:6px}
 .hud{pointer-events:none;background:rgba(0,0,0,.5);font:600 12px/1 system-ui,sans-serif;padding:5px 8px;border-radius:7px;display:flex;gap:6px;align-items:center}
@@ -604,6 +606,13 @@ function render() {
     if (edit) sw.textContent = 'Área de deslize da câmera';
     layerEl.appendChild(sw);
   }
+  // analógicos flutuantes: tocar numa área vazia (LS: metade esquerda, RS: metade direita) traz o analógico para o dedo
+  if (S.enabled && S.visible && !edit) [0, 1].forEach(side => {
+    if (!fzOn(side) || !L().some(c => c.type === 'stick' && c.stick === side)) return;
+    const z = D.createElement('div'); z.className = 'fzn'; z.dataset.fz = side;
+    z.style.cssText = side ? 'left:50%;top:0;width:50%;height:100%' : 'left:0;top:0;width:50%;height:100%';
+    layerEl.appendChild(z);
+  });
   L().forEach((c, z) => {
     const d = c.size * m * (c.type === 'gear' ? 1 : S.scale);
     const bw = Math.max(1, d * .01);
@@ -637,6 +646,7 @@ function render() {
       kn.style.cssText = `width:${k}px;height:${k}px;left:${(d - k) / 2}px;top:${(d - k) / 2}px`;
       kn.innerHTML = `<span class="t" style="font-size:${k * .3}px">${c.stick ? 'RS' : 'LS'}</span>`;
       el.appendChild(kn); g.knob = kn;
+      if (!edit && fzOn(c.stick) && S.fzHide && !((touchN[c.id] || 0) > 0)) el.classList.add('fzh');   // só aparece enquanto o dedo está nele
     }
     place(g, g.cx, g.cy);
     if (c.id === sel && edit) el.classList.add('sel');
@@ -1245,7 +1255,7 @@ function finishDraw(x0, y0, x1, y1, cancel) {
   save(); render(); openPanel('g'); toast('Área de deslize salva.');
 }
 const engageSwipe = (pid, x, y, raw) => useMouse() ? engageMouse(x, y, raw) : engageDrag(null, 1, 'SW:' + pid, x, y, true, raw);
-function engage(g, pid, x, y) {
+function engage(g, pid, x, y, fl) {
   const c = g.c, tok = c.id + ':' + pid, d = +c.delay || 0, id = c.id;
   pressVis(id, 1);
   if (c.type === 'button') {
@@ -1296,7 +1306,10 @@ function engage(g, pid, x, y) {
   }
   // analógico
   const i = c.stick, maxD = g.r * .78;
-  if (c.smode === 'drag') {
+  // flutuante (LS/RS flutuante ligado, ou vindo de área vazia / botão de câmera): o círculo vem para o dedo
+  const flo = fl || c.smode === 'float' || fzOn(c.stick);
+  g.el.classList.remove('fzh');
+  if (c.smode === 'drag' && !fl && !fzOn(c.stick)) {
     const h = engageDrag(g, i, tok, x, y, false);
     return { move: h.move, up() { h.up(); pressVis(id, -1); } };
   }
@@ -1304,7 +1317,7 @@ function engage(g, pid, x, y) {
   // no modo Flutuante o círculo também vai para onde o dedo encostou
   const cx = x, cy = y;
   g.el.classList.remove('ret');
-  if (c.smode === 'float') place(g, x, y);
+  if (flo) place(g, x, y);
   const upd = (x, y) => {
     let dx = x - cx, dy = y - cy; const m = Math.hypot(dx, dy);
     if (m > maxD) { dx *= maxD / m; dy *= maxD / m; }
@@ -1315,10 +1328,16 @@ function engage(g, pid, x, y) {
   upd(x, y);
   return { move: upd, up() {
     setStick(i, tok, null); setKnob(g, 0, 0, true);
-    if (c.smode === 'float') { g.el.classList.add('ret'); place(g, g.cx, g.cy); }   // o círculo também volta deslizando
+    if (flo) { g.el.classList.add('ret'); place(g, g.cx, g.cy); }   // o círculo também volta deslizando
     pressVis(id, -1);
+    if (fzOn(c.stick) && S.fzHide && !((touchN[id] || 0) > 0)) g.el.classList.add('fzh');
   } };
 }
+
+const fzOn = side => !!(side ? S.fzR : S.fzL);
+// o analógico flutuante deste lado, se não estiver sendo usado por outro dedo
+const fzStick = side => geoms.find(g => g.c.type === 'stick' && g.c.stick === side && !g.hidden && !((touchN[g.c.id] || 0) > 0)) || null;
+const engageFloat = (g, pid, x, y) => Object.assign(engage(g, pid, x, y, true), { g });
 
 /* ---------- eventos (capturados antes da página) ---------- */
 const act = new Map();
@@ -1345,6 +1364,14 @@ function onDown(e) {
     return;
   }
   let hits = hitsAt(x, y);
+  const fz = !hits.length && find(p, '.fzn');
+  if (fz) {
+    if (!firstTouch && connected) { firstTouch = true; fire('gamepadconnected'); }
+    const g = fzStick(+fz.dataset.fz);
+    if (g) act.set(id, { k: 'play', items: [engageFloat(g, id, x, y)] });
+    else if (inSwipe(x, y)) act.set(id, { k: 'play', items: [engageSwipe(id, x, y)] });   // o analógico já está com outro dedo
+    return;
+  }
   if (!hits.length && find(p, '.swp')) {
     if (!firstTouch && connected) { firstTouch = true; fire('gamepadconnected'); }
     act.set(id, { k: 'play', items: [engageSwipe(id, x, y)] }); return;
@@ -1358,7 +1385,11 @@ function onDown(e) {
   const items = chain.map(g => Object.assign(engage(g, id, x, y), { g }));
   // botão com "acionar o que estiver embaixo" e nada embaixo: o dedo também vira a câmera
   // "girar a câmera enquanto segura" (ou "acionar o que estiver embaixo" sobre a área de deslize): o mesmo dedo mira
-  if (chain.some(g => g.c.cam) || (chain[chain.length - 1].c.pass && inSwipe(x, y))) items.push(engageSwipe(id, x, y));
+  // com o RS flutuante ligado, o mesmo dedo vira o RS flutuante (o círculo aparece no dedo)
+  if (chain.some(g => g.c.cam) || (chain[chain.length - 1].c.pass && inSwipe(x, y))) {
+    const rg = S.fzR && fzStick(1);
+    items.push(rg && !chain.includes(rg) ? engageFloat(rg, id, x, y) : engageSwipe(id, x, y));
+  }
   act.set(id, { k: 'play', items });
 }
 // "ativar ao passar o dedo": qualquer dedo (mesmo um que está no analógico, na câmera
@@ -1525,6 +1556,7 @@ function panelControl(c) {
   }
   if (T === 'an') {
     h += row('Qual analógico', seg('c', 'stick', [[0, 'Esquerdo (LS)'], [1, 'Direito (RS)']], c.stick));
+    h += tog('s', c.stick ? 'fzR' : 'fzL', 'Flutuante na área vazia', fzOn(c.stick), 'Tocar numa área vazia traz o analógico para onde o dedo encostou, e ele volta ao lugar quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
     h += row('Modo', seg('c', 'smode', [['fixed', 'Fixo'], ['float', 'Flutuante'], ['drag', 'Arrastar']], c.smode),
       'Fixo: o círculo fica parado e a bolinha acompanha o dedo a partir de onde ele encostou, como no app. Flutuante: o círculo vai para onde o dedo encostou. Arrastar: o dedo funciona como mouse; a câmera gira conforme a velocidade do dedo.');
     if (c.smode !== 'drag') h += sl('c', 'dz', 'Zona morta', 0, .5, .01, c.dz, 'pct');
@@ -1581,6 +1613,10 @@ function panelGlobal() {
     h += sl('s', 'vibms', 'Vibração ao tocar', 0, 80, 1, S.vibms, 'ms', '0 desliga. Se não vibrar, veja se o celular não está no silencioso.');
     h += tog('s', 'vibrel', 'Vibrar também ao soltar', S.vibrel);
     h += tog('s', 'rumble', 'Vibrar junto com o jogo', S.rumble);
+    h += sec('Analógicos flutuantes');
+    h += tog('s', 'fzL', 'LS flutuante (esquerdo)', S.fzL, 'Tocar numa área vazia traz o analógico para onde o dedo encostou, e ele volta ao lugar quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
+    h += tog('s', 'fzR', 'RS flutuante (direito)', S.fzR, 'Tocar numa área vazia traz o analógico para onde o dedo encostou, e ele volta ao lugar quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
+    if (S.fzL || S.fzR) h += tog('s', 'fzHide', 'Só aparecem quando tocar', S.fzHide, 'O analógico flutuante fica invisível e só aparece enquanto o dedo está nele.');
     h += tog('s', 'slide', 'Deslizar entre botões', S.slide, 'Arrastar o dedo de um botão para outro troca o botão apertado, sem tirar o dedo.');
     h += sl('s', 'slop', 'Área de toque extra', 0, .5, .01, S.slop, 'pct', 'Aceita toques um pouco fora de cada botão.');
   }
