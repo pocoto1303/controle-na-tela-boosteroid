@@ -694,7 +694,7 @@ final class PadView extends View {
         fill.setShader(sh("bgr", W * 10000 + H, () -> new LinearGradient(W, 0, W * .95f, 0, 0xD0000000, 0x00000000, Shader.TileMode.CLAMP)));
         c.drawRect(W * .95f, 0, W, H, fill);
         // linha clara no topo
-        line.setShader(sh("top", W * 10000 + H, () -> new LinearGradient(0, 0, W, 0,
+        line.setColor(Color.WHITE); line.setShader(sh("top", W * 10000 + H, () -> new LinearGradient(0, 0, W, 0,
                 new int[] { 0x00FFFFFF, 0x55D0D0D0, 0x90E0E0E0, 0x55D0D0D0, 0x00FFFFFF }, null, Shader.TileMode.CLAMP)));
         line.setStrokeWidth(Math.max(1.5f * dp, H * .006f));
         c.drawLine(0, H * .011f, W, H * .011f, line);
@@ -751,7 +751,7 @@ final class PadView extends View {
         if (len <= 0) return;
         float[] a = new float[2], b = new float[2];
         pm.getPosTan(0, a, null); pm.getPosTan(len, b, null);
-        line.setShader(sh(key, len, () -> new LinearGradient(a[0], a[1], b[0], b[1],
+        line.setColor(Color.WHITE); line.setShader(sh(key, len, () -> new LinearGradient(a[0], a[1], b[0], b[1],
                 new int[] { VIOLET, PURPLE, PINK, PURPLE, VIOLET }, null, Shader.TileMode.CLAMP)));
         line.setStrokeWidth(3.2f * dp);
         line.setAlpha(150);
@@ -789,7 +789,7 @@ final class PadView extends View {
             default: col = new int[] { 0xFFB8B8B8, 0xFF8A8A8A };
         }
         boolean big = e.label.length() == 1;
-        float ts = big ? r * 1.0f : r * .52f;
+        float ts = big ? r * 1.0f : r * .6f;
         text.setTypeface(bold);
         text.setTextSize(ts);
         final int c0 = col[0], c1 = col[1];
@@ -827,7 +827,7 @@ final class PadView extends View {
 
     /** Anel roxo/rosa de botão apertado. */
     private void ring(Canvas c, float r, float w) {
-        line.setShader(sh("ring", r, () -> new LinearGradient(-r, -r * .4f, r, r * .6f,
+        line.setColor(Color.WHITE); line.setShader(sh("ring", r, () -> new LinearGradient(-r, -r * .4f, r, r * .6f,
                 new int[] { 0xFFC41FE8, 0xFFE41DB0, PINK }, null, Shader.TileMode.CLAMP)));
         line.setStrokeWidth(w);
         c.drawCircle(0, 0, r, line);
@@ -892,7 +892,7 @@ final class PadView extends View {
         c.drawPath(path, line);
         if (down) {
             trigPath(e, path, 1.5f * dp);
-            line.setShader(sh("tring" + top, h, () -> new LinearGradient(0, -h / 2, 0, h / 2,
+            line.setColor(Color.WHITE); line.setShader(sh("tring" + top, h, () -> new LinearGradient(0, -h / 2, 0, h / 2,
                     new int[] { 0xFFC41FE8, 0xFFE41DB0, PINK }, null, Shader.TileMode.CLAMP)));
             line.setStrokeWidth(Math.max(3 * dp, h * .028f));
             c.drawPath(path, line);
@@ -943,7 +943,7 @@ final class PadView extends View {
             line.setColor(0xFF050505); line.setStrokeWidth(2 * dp);
             c.drawPath(path, line);
             if ((dir & bits[i]) != 0) {
-                line.setShader(sh("dring", r, () -> new LinearGradient(-w, -r * .8f, w, -r * .15f,
+                line.setColor(Color.WHITE); line.setShader(sh("dring", r, () -> new LinearGradient(-w, -r * .8f, w, -r * .15f,
                         new int[] { 0xFFC41FE8, PINK }, null, Shader.TileMode.CLAMP)));
                 line.setStrokeWidth(Math.max(2.5f * dp, r * .035f));
                 c.drawPath(path, line);
@@ -1093,7 +1093,7 @@ final class PadView extends View {
     private void drawStickActive(Canvas c, El st, T t) {
         float R = stickR(st);
         c.save(); c.translate(t.cx, t.cy);
-        line.setShader(sh("sring", R, () -> new SweepGradient(0, 0,
+        line.setColor(Color.WHITE); line.setShader(sh("sring", R, () -> new SweepGradient(0, 0,
                 new int[] { PINK, 0xFFE51DB5, PURPLE, 0xFFE51DB5, PINK }, null)));
         line.setStrokeWidth(Math.max(4 * dp, R * .045f));
         c.drawCircle(0, 0, R, line);
@@ -1187,7 +1187,7 @@ final class PadView extends View {
             c.restore();
             fill.setShader(null);
             if (down) {
-                line.setShader(sh("kring", k.r.width(), () -> new LinearGradient(0, 0, k.r.width(), 0, 0xFFC41FE8, PINK, Shader.TileMode.CLAMP)));
+                line.setColor(Color.WHITE); line.setShader(sh("kring", k.r.width(), () -> new LinearGradient(0, 0, k.r.width(), 0, 0xFFC41FE8, PINK, Shader.TileMode.CLAMP)));
                 line.setStrokeWidth(2.5f * dp);
                 c.save(); c.translate(k.r.left, 0);
                 rf.set(0, k.r.top, k.r.width(), k.r.bottom);
@@ -1253,7 +1253,7 @@ final class PadView extends View {
         c.drawRoundRect(r, 16 * dp, 16 * dp, fill);
         fill.setShader(null);
         if (down) {
-            line.setShader(sh("mring" + r.width(), h, () -> new LinearGradient(r.left, 0, r.right, 0, 0xFFC41FE8, PINK, Shader.TileMode.CLAMP)));
+            line.setColor(Color.WHITE); line.setShader(sh("mring" + r.width(), h, () -> new LinearGradient(r.left, 0, r.right, 0, 0xFFC41FE8, PINK, Shader.TileMode.CLAMP)));
             line.setStrokeWidth(3 * dp);
             c.drawRoundRect(r, 16 * dp, 16 * dp, line);
             line.setShader(null);
