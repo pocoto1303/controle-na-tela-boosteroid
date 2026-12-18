@@ -22,9 +22,11 @@ O jogo recebe um controle de Xbox de verdade (e, na câmera por deslize, um mous
 App separado que transforma o celular num **controle Bluetooth** comum. A TV, o TV box ou o PC veem o celular como qualquer controle sem fio, então ele funciona com o **app oficial do Boosteroid na TV**, sem depender do sistema do Boosteroid Gamepad.
 
 - [Baixar o controle-bluetooth.apk](https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/controle-bluetooth.apk) (Android 9 ou mais novo).
-- Botões de controle de Xbox: A, B, X, Y, LB, RB, LT, RT, View, Menu, Home, L3, R3, direcional e os dois analógicos.
-- Engrenagem › **Editar botões**: arraste para mover, use a pinça (ou − / +) para mudar o tamanho, oculte o que não usa. Também dá para ajustar a transparência e a vibração.
-- **Conectar:** engrenagem › "Ficar visível" e parear pela TV (Configurações › Controles/Bluetooth), ou parear pelo celular e escolher a TV em "Conectar a uma TV ou aparelho". Depois, o app reconecta sozinho na última TV.
+- Visual no estilo do app de gamepad oficial: botões pretos brilhantes, gatilhos em trapézio, direcional metálico, LEDs roxos/rosa andando nas linhas e anel colorido nos botões apertados. Vibra a cada toque.
+- Botões de controle de Xbox: A, B, X, Y, LB, RB, LT, RT, View, Menu, LTS, RTS, direcional e os dois analógicos. Os analógicos **aparecem onde o dedo encosta** em cada metade da tela (ou ficam fixos, nas Opções).
+- Botão central: abre **Teclado** (com Shift/Ctrl/Alt e setas, dá para segurar teclas), **Mouse** (touchpad, cliques e rolagem) e **Personalizar**.
+- **Personalizar:** arraste para mover, use a pinça (ou − / +) para mudar o tamanho e oculte o que não usa. Em Opções: analógico fixo ou flutuante, transparência, vibração e LEDs.
+- **Conectar:** aba ⌃ embaixo › "Ficar visível" e parear pela TV (Configurações › Controles/Bluetooth), ou parear pelo celular e escolher a TV em "Conectar a uma TV ou aparelho". Depois, o app reconecta sozinho na última TV. O status aparece na aba de cima.
 - Funciona melhor em Android TV, Google TV, Fire TV, TV box e PC. Alguns celulares não permitem virar controle Bluetooth; nesse caso o app avisa. Deixe o app aberto enquanto joga.
 
 ## Atualização automática
