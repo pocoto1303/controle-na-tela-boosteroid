@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.8.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.8.1';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.8.0
+// @version      2.8.1
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.8.0';
+const VER = '2.8.1';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -646,7 +646,7 @@ function render() {
       kn.style.cssText = `width:${k}px;height:${k}px;left:${(d - k) / 2}px;top:${(d - k) / 2}px`;
       kn.innerHTML = `<span class="t" style="font-size:${k * .3}px">${c.stick ? 'RS' : 'LS'}</span>`;
       el.appendChild(kn); g.knob = kn;
-      if (!edit && fzOn(c.stick) && S.fzHide && !((touchN[c.id] || 0) > 0)) el.classList.add('fzh');   // só aparece enquanto o dedo está nele
+      if (!edit && fzOn(c.stick) && !((touchN[c.id] || 0) > 0)) el.classList.add('fzh');   // flutuante: invisível até arrastar o dedo
     }
     place(g, g.cx, g.cy);
     if (c.id === sel && edit) el.classList.add('sel');
@@ -1308,8 +1308,9 @@ function engage(g, pid, x, y, fl) {
   const i = c.stick, maxD = g.r * .78;
   // flutuante (LS/RS flutuante ligado, ou vindo de área vazia / botão de câmera): o círculo vem para o dedo
   const flo = fl || c.smode === 'float' || fzOn(c.stick);
-  g.el.classList.remove('fzh');
-  if (c.smode === 'drag' && !fl && !fzOn(c.stick)) {
+  const fzh = fzOn(c.stick);   // flutuante: fica invisível e só aparece quando o dedo começa a arrastar
+  if (!fzh) g.el.classList.remove('fzh');
+  if (c.smode === 'drag' && !fl && !fzh) {
     const h = engageDrag(g, i, tok, x, y, false);
     return { move: h.move, up() { h.up(); pressVis(id, -1); } };
   }
@@ -1320,6 +1321,7 @@ function engage(g, pid, x, y, fl) {
   if (flo) place(g, x, y);
   const upd = (x, y) => {
     let dx = x - cx, dy = y - cy; const m = Math.hypot(dx, dy);
+    if (fzh && m > 4) g.el.classList.remove('fzh');
     if (m > maxD) { dx *= maxD / m; dy *= maxD / m; }
     setKnob(g, dx, dy);
     const [vx, vy] = shape(dx / maxD, dy / maxD, c);
@@ -1330,7 +1332,7 @@ function engage(g, pid, x, y, fl) {
     setStick(i, tok, null); setKnob(g, 0, 0, true);
     if (flo) { g.el.classList.add('ret'); place(g, g.cx, g.cy); }   // o círculo também volta deslizando
     pressVis(id, -1);
-    if (fzOn(c.stick) && S.fzHide && !((touchN[id] || 0) > 0)) g.el.classList.add('fzh');
+    if (fzh && !((touchN[id] || 0) > 0)) g.el.classList.add('fzh');
   } };
 }
 
@@ -1556,7 +1558,7 @@ function panelControl(c) {
   }
   if (T === 'an') {
     h += row('Qual analógico', seg('c', 'stick', [[0, 'Esquerdo (LS)'], [1, 'Direito (RS)']], c.stick));
-    h += tog('s', c.stick ? 'fzR' : 'fzL', 'Flutuante na área vazia', fzOn(c.stick), 'Tocar numa área vazia traz o analógico para onde o dedo encostou, e ele volta ao lugar quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
+    h += tog('s', c.stick ? 'fzR' : 'fzL', 'Flutuante na área vazia', fzOn(c.stick), 'O analógico fica invisível. Ao arrastar o dedo numa área vazia, ele aparece onde o dedo encostou e some quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
     h += row('Modo', seg('c', 'smode', [['fixed', 'Fixo'], ['float', 'Flutuante'], ['drag', 'Arrastar']], c.smode),
       'Fixo: o círculo fica parado e a bolinha acompanha o dedo a partir de onde ele encostou, como no app. Flutuante: o círculo vai para onde o dedo encostou. Arrastar: o dedo funciona como mouse; a câmera gira conforme a velocidade do dedo.');
     if (c.smode !== 'drag') h += sl('c', 'dz', 'Zona morta', 0, .5, .01, c.dz, 'pct');
@@ -1614,9 +1616,8 @@ function panelGlobal() {
     h += tog('s', 'vibrel', 'Vibrar também ao soltar', S.vibrel);
     h += tog('s', 'rumble', 'Vibrar junto com o jogo', S.rumble);
     h += sec('Analógicos flutuantes');
-    h += tog('s', 'fzL', 'LS flutuante (esquerdo)', S.fzL, 'Tocar numa área vazia traz o analógico para onde o dedo encostou, e ele volta ao lugar quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
-    h += tog('s', 'fzR', 'RS flutuante (direito)', S.fzR, 'Tocar numa área vazia traz o analógico para onde o dedo encostou, e ele volta ao lugar quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
-    if (S.fzL || S.fzR) h += tog('s', 'fzHide', 'Só aparecem quando tocar', S.fzHide, 'O analógico flutuante fica invisível e só aparece enquanto o dedo está nele.');
+    h += tog('s', 'fzL', 'LS flutuante (esquerdo)', S.fzL, 'O analógico fica invisível. Ao arrastar o dedo numa área vazia, ele aparece onde o dedo encostou e some quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
+    h += tog('s', 'fzR', 'RS flutuante (direito)', S.fzR, 'O analógico fica invisível. Ao arrastar o dedo numa área vazia, ele aparece onde o dedo encostou e some quando você solta. LS: metade esquerda da tela. RS: metade direita (lá ele fica no lugar do deslize da câmera), e os botões com "Girar a câmera enquanto segura" passam a usar o RS flutuante.');
     h += tog('s', 'slide', 'Deslizar entre botões', S.slide, 'Arrastar o dedo de um botão para outro troca o botão apertado, sem tirar o dedo.');
     h += sl('s', 'slop', 'Área de toque extra', 0, .5, .01, S.slop, 'pct', 'Aceita toques um pouco fora de cada botão.');
   }
