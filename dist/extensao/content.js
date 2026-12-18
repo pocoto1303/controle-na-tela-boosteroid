@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.7.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.7.1';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.7.0
+// @version      2.7.1
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.7.0';
+const VER = '2.7.1';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -444,6 +444,7 @@ const CSS = `
 .c svg{display:block;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.5))}
 .c::before{content:"";position:absolute;inset:calc(var(--sl,0px) * -1);border-radius:inherit}
 .c.off{opacity:.55!important}
+.c.vkb.act{box-shadow:0 0 0 3px #7c5cff,0 0 14px #7c5cff}
 .btn,.gear{transition:background-color .15s,transform .12s}
 .btn.on,.gear.on{transition:none}
 .t{transition:color .15s}
@@ -641,9 +642,40 @@ function render() {
     if (c.id === sel && edit) el.classList.add('sel');
     layerEl.appendChild(el); geoms.push(g); els.set(c.id, g); vis(c.id);
   });
+  // botões ocultos: aparece o botão de teclado ao lado do botão de controle (e-mail, senha, chat...)
+  if (hide && S.enabled && !HOST && vkbOK()) {
+    const hb = geoms.find(g => g.c.type === 'button' && !g.c.kb && g.c.btn === HIDE_BTN);
+    const d = hb ? hb.r * 2 * .92 : .1 * m;
+    const side = !hb || hb.cx < Wd * .75 ? 1 : -1;
+    const cx = hb ? hb.cx + side * (hb.r + d / 2 + d * .2) : Wd / 2, cy = hb ? hb.cy : d * .7;
+    const c = { id: '__vkb', type: 'button', vkb: true, btn: -1, x: cx / Wd, y: cy / Ht, size: d / m, opacity: 1, shape: 'circle' };
+    const el = D.createElement('div');
+    el.className = 'c btn ring keep vkb' + (vkbOpen() ? ' act' : '');
+    el.dataset.id = c.id;
+    el.style.cssText = `width:${d}px;height:${d}px;border-radius:50%;--bw:${Math.max(1, d * .01)}px;opacity:${S.opacity};--sl:0px;--bg:rgba(0,0,0,${S.bgOp})`;
+    el.innerHTML = WI.teclado;
+    const sv = el.querySelector('svg'); if (sv) sv.style.width = sv.style.height = (d * .5) + 'px';
+    const g = { c, el, cx, cy, r: d / 2, hw: d / 2, hh: d / 2, box: false, z: geoms.length, hidden: false };
+    place(g, cx, cy); layerEl.appendChild(el); geoms.push(g); els.set(c.id, g);
+  }
   hasHover = !edit && geoms.some(g => g.c.hover && !g.hidden);
   updWake();
   placeUI();
+}
+// teclado na tela do próprio Boosteroid (o mesmo do menu do site): manda as teclas certas para o jogo
+function vkbOK() { try { return typeof KeyboardHandler !== 'undefined' && typeof KeyboardHandler.show === 'function'; } catch (e) { return false; } }   // eslint-disable-line no-undef
+function vkbOpen() { try { return vkbOK() && !!KeyboardHandler.keyboard; } catch (e) { return false; } }   // eslint-disable-line no-undef
+function vkbToggle(on) {
+  try {
+    if (!vkbOK()) return;
+    if (on === undefined) on = !vkbOpen();
+    if (on && !vkbOpen()) {
+      if (!W.SimpleKeyboard) { toast('O teclado do Boosteroid não carregou. Recarregue a página.'); return; }
+      KeyboardHandler.show();   // eslint-disable-line no-undef
+      if (!vkbOpen()) toast('Não deu para abrir o teclado.');
+    } else if (!on && vkbOpen()) KeyboardHandler.hide();   // eslint-disable-line no-undef
+  } catch (e) {}
+  const g = els.get('__vkb'); if (g) g.el.classList.toggle('act', vkbOpen());
 }
 // imagens do usuário: desenhadas num canvas a partir dos bytes guardados (sem carregar URL, então nenhuma regra do site bloqueia)
 const bmCache = new Map();
@@ -1180,9 +1212,10 @@ function engage(g, pid, x, y) {
   pressVis(id, 1);
   if (c.type === 'button') {
     buzz();
+    if (c.vkb) { vkbToggle(); return { move() {}, up() { pressVis(id, -1); } }; }
     if (!c.kb && c.btn === HIDE_BTN) {   // mostra/oculta os botões; escondidos, os toques vão direto para o jogo
       if (HOST && !edit) { openWheel(g); return { move() {}, up() { pressVis(id, -1); } }; }   // no app: abre a roda de opções
-      if (!edit) { S.visible = !S.visible; save(); render(); }
+      if (!edit) { S.visible = !S.visible; if (S.visible) vkbToggle(false); save(); render(); }
       return { move() {}, up() { pressVis(id, -1); } };
     }
     // a função principal (com o atraso do botão) + "apertar junto" (cada uma com o seu atraso)
