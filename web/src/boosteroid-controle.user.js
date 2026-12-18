@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.6.1
+// @version      2.6.2
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.6.1';
+const VER = '2.6.2';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -153,7 +153,7 @@ const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].m
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
-  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swEnd: 1000,
+  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swEnd: 1000, swMax: .85,
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
@@ -737,10 +737,13 @@ function trackTick(s, k, V, now) {
   if (!s.rel) { s.Dx += (b.x - s.px) / V; s.Dy += (b.y - s.py) / V; s.px = b.x; s.py = b.y; }
   const tau = Math.max(.012, S.swSmooth * 1.5 / 1000);   // tempo para alcançar o dedo
   const ox = s.Dx - s.Ex, oy = s.Dy - s.Ey, owed = Math.hypot(ox, oy);
+  // o analógico vai no máximo até swMax: com ele todo empurrado, jogos como GTA e Battlefield aceleram o giro
+  // aos poucos e o deslize rápido giraria menos. Abaixo disso o jogo responde sempre igual e a conta fecha.
+  const cmax = Math.pow(Math.max(.05, (S.swMax - k.anti) / (1 - k.anti)), k.curve);
   let cx = 0, cy = 0;
   if (owed > .0015) {
     cx = ox / tau; cy = oy / tau;
-    const mg = Math.hypot(cx, cy); if (mg > 1) { cx /= mg; cy /= mg; }
+    const mg = Math.hypot(cx, cy); if (mg > cmax) { cx *= cmax / mg; cy *= cmax / mg; }
   }
   s.Ex += cx * dt; s.Ey += cy * dt;
   if (s.rel && (owed <= .0015 || (S.swEnd < 1000 && now - s.rel > S.swEnd))) { drags.delete(s); setStick(s.i, s.tok, null); return; }
@@ -1472,6 +1475,7 @@ function panelGlobal() {
         h += sl('s', 'swAnti', 'Compensar zona morta do jogo', 0, .4, .01, S.swAnti, 'pct', 'Se deslizes pequenos não mexem a câmera, aumente. Se a mira anda sozinha, diminua.');
         h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Sem essa opção no jogo, aumente se os movimentos lentos parecerem fracos.');
         h += sl('s', 'swSmooth', 'Suavização', 8, 60, 1, S.swSmooth, 'ms', 'Menos: mais imediato. Mais: mais liso, com um pouco de atraso.');
+        h += sl('s', 'swMax', 'Limite do analógico', .5, 1, .01, S.swMax, 'pct', 'O deslize empurra o analógico no máximo até aqui. Com o analógico todo empurrado, muitos jogos (GTA, Battlefield) aceleram o giro aos poucos, e deslizes rápidos giravam menos. Se o seu jogo não tem essa aceleração, pode subir para 100% (a câmera alcança o dedo mais rápido).');
         h += sl('s', 'swEnd', 'Depois de soltar, terminar o giro', 0, 1000, 10, S.swEnd, 'end', 'Num deslize rápido, o analógico chega ao máximo (o jogo não gira mais rápido que isso) e a câmera fica um pouco atrás do dedo. "Até o fim": ela sempre completa o giro, então o mesmo tanto de dedo dá o mesmo tanto de câmera em qualquer velocidade. Com um limite, ela para depois desse tempo (0: para na hora em que você solta, mas deslizes rápidos giram menos). Para a câmera alcançar o dedo mais rápido, aumente a sensibilidade do analógico no jogo e diminua a daqui.');
       }
     }
