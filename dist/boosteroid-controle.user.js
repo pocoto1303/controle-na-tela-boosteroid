@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.9.0
+// @version      2.10.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.9.0';
+const VER = '2.10.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -157,7 +157,7 @@ const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
-  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, theme: 'classic', fzL: false, fzR: false, fzHide: false };
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, antiLag: true, theme: 'classic', fzL: false, fzR: false, fzHide: false };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -1177,8 +1177,81 @@ async function updHud() {
     } catch (e) {}
   }
   const col = rtt == null ? '#888' : rtt < 60 ? '#4ade80' : rtt < 120 ? '#facc15' : '#f87171';
-  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}${codec ? ' · ' + codec : ''}${res ? ' ' + res : ''}${mbps == null ? '' : ' · ' + mbps.toFixed(1) + ' Mbps'}</span>`;
+  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}${codec ? ' · ' + codec : ''}${res ? ' ' + res : ''}${mbps == null ? '' : ' · ' + mbps.toFixed(1) + ' Mbps'}${ABR.loss > .005 ? ' · perda ' + (ABR.loss * 100).toFixed(1) + '%' : ''}${S.antiLag && ABR.user && ABR.cap < ABR.user ? ' · anti-lag ' + String(ABR.cap).replace('.', ',') + '/' + ABR.user + ' Mbps' : ''}</span>`;
 }
+
+// ---------- anti-lag: taxa do vídeo automática ----------
+// No navegador o Boosteroid manda o vídeo numa taxa FIXA (a do menu dele; no celular, 7 Mbps se ninguém mexeu)
+// e não tem ajuste automático no lado do navegador. Quando a imagem fica pesada (começo de partida,
+// explosões, fumaça) e a taxa passa do que o Wi-Fi aguenta naquele momento, os pacotes fazem fila no
+// roteador e o ms sobe junto (vídeo e comandos). O app oficial se ajusta sozinho. Aqui fazemos igual: a cada
+// segundo lemos o ms que o próprio site mede (a "Latência" do HUD dele); se subir, pedimos ao servidor uma
+// taxa menor (o mesmo pedido do controle de taxa do menu do site) e, com o ms normal, voltamos aos poucos.
+const ABR = { ws: null, lat: [], hist: [], cap: 0, user: 0, bad: 0, good: 0, lastDown: 0, rx: null, lost: null, mbps: 0, loss: 0, v: null, base: null };
+const bglob = n => { try { return n === 'SessionHandler' ? (typeof SessionHandler !== 'undefined' ? SessionHandler : null) : (typeof menu !== 'undefined' ? menu : null); } catch (e) { return null; } };   // eslint-disable-line no-undef
+function abrHookWS(sh) {
+  const ws = sh && sh.controlWebsocket;
+  if (!ws || ABR.ws === ws || typeof ws.addEventListener !== 'function') return;
+  ABR.ws = ws;
+  try {
+    ws.addEventListener('message', e => {
+      const d = e.data;
+      if (typeof d !== 'string' || d.indexOf('"time"') < 0) return;
+      try {
+        const m = JSON.parse(d);
+        if (m && m.time && ((m.type === 'stream' && m.action === 'bitrate') || m.type === 'controller' || m.type === 'mouse' || m.type === 'keyboard')) {
+          const v = Date.now() - m.time; if (v >= 0 && v < 5000) ABR.lat.push(v);
+        }
+      } catch (er) {}
+    });
+  } catch (e) {}
+}
+function userCap() {
+  const mn = bglob('menu');
+  try { if (mn && mn.resolveBitrateValue) { const v = +mn.resolveBitrateValue({ fallbackToMobileDefault: true, fallbackToMaxBitrate: true }); if (v > 0) return v; } } catch (e) {}
+  return 0;
+}
+function abrSend(mbps) { const sh = bglob('SessionHandler'); try { if (sh && sh.sendEvents) sh.sendEvents({ type: 'stream', action: 'bitrate_max', value: Math.round(mbps * 1e6) }); } catch (e) {} }
+const r1 = v => Math.round(v * 10) / 10;
+async function abrTick() {
+  const sh = bglob('SessionHandler'); if (!onBoost || !sh) return;
+  abrHookWS(sh);
+  // taxa e perda do vídeo que está chegando
+  let rx = 0, lost = 0, got = 0, has = false;
+  for (const pc of [...pcs]) {
+    if (pc.connectionState === 'closed') continue;
+    try { (await pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video') && r.bytesReceived != null) { has = true; rx += r.bytesReceived; lost += r.packetsLost || 0; got += r.packetsReceived || 0; } }); } catch (e) {}
+  }
+  const now = Date.now();
+  if (has) {
+    if (ABR.rx && now > ABR.rx.t && rx >= ABR.rx.b) ABR.mbps = (rx - ABR.rx.b) * 8 / ((now - ABR.rx.t) * 1000);
+    if (ABR.lost && got > ABR.lost.g) { const dl = Math.max(0, lost - ABR.lost.l), dg = got - ABR.lost.g; ABR.loss = dl / (dl + dg); }
+    ABR.rx = { b: rx, t: now }; ABR.lost = { l: lost, g: got };
+  }
+  const user = userCap(); if (!user) return;
+  if (user !== ABR.user) { ABR.user = user; ABR.cap = user; ABR.bad = ABR.good = 0; }   // primeira vez, ou você mudou a taxa no menu do site
+  if (!S.antiLag) { if (ABR.cap < ABR.user) { ABR.cap = ABR.user; abrSend(ABR.cap); } return; }
+  if (!ABR.lat.length) return;
+  const l = ABR.lat.sort((a, b) => a - b), v = l[l.length >> 1]; ABR.lat = [];
+  ABR.hist.push({ t: now, v }); while (ABR.hist.length && ABR.hist[0].t < now - 90000) ABR.hist.shift();
+  const base = Math.min(...ABR.hist.map(h => h.v)); ABR.v = v; ABR.base = base;
+  if (ABR.hist.length < 5) return;
+  const hi = base + Math.max(25, base * .6), ok = base + Math.max(12, base * .3);
+  if (v > hi) {   // fila: o ms subiu bem acima do normal desta conexão
+    ABR.good = 0;
+    if (++ABR.bad >= 2 && now - ABR.lastDown > 3000) {
+      const floor = Math.max(2, ABR.user * .35);
+      const n = Math.max(floor, r1(Math.min(ABR.cap * .7, ABR.mbps > .5 ? ABR.mbps * .8 : ABR.cap * .7)));
+      if (n < ABR.cap - .3) { ABR.cap = n; abrSend(n); ABR.lastDown = now; ABR.bad = 0; }
+    }
+  } else if (v <= ok) {   // ms normal: sobe a taxa de volta aos poucos (mais devagar logo depois de uma queda)
+    ABR.bad = 0;
+    if (ABR.cap < ABR.user && ++ABR.good >= (now - ABR.lastDown < 30000 ? 10 : 5)) {
+      ABR.cap = Math.min(ABR.user, r1(ABR.cap + Math.max(1, ABR.cap * .1))); abrSend(ABR.cap); ABR.good = 0;
+    }
+  } else { ABR.bad = 0; ABR.good = 0; }
+}
+function abrReset() { if (ABR.user && ABR.cap < ABR.user) abrSend(ABR.user); ABR.cap = ABR.user; }
 
 // ---------- perfil automático por jogo ----------
 let curGame = null;
@@ -1688,6 +1761,7 @@ function panelGlobal() {
       'Tira as faixas pretas dos lados (no navegador, use também a Tela cheia). Preencher dá zoom e corta um pouco em cima e embaixo. Esticar estica a imagem.');
     h += row('', btn('Tela cheia', 'fs'));
     h += tog('s', 'lowLat', 'Reduzir atraso do vídeo', S.lowLat, 'O cliente do Boosteroid no navegador guarda alguns quadros num buffer para evitar engasgos, o que atrasa a imagem. Ligado, o buffer fica no mínimo: menos atraso, mas pode engasgar mais em Wi-Fi ruim. Com "Mostrar ping e FPS" dá para ver quanto o buffer está atrasando.');
+    if (onBoost) h += tog('s', 'antiLag', 'Anti-lag automático', S.antiLag, 'No navegador o Boosteroid manda o vídeo numa taxa fixa. Quando a imagem fica pesada (começo de partida, explosões) e passa do que o Wi-Fi aguenta, forma fila e o ms sobe. Ligado, quando o ms sobe acima do normal da sua conexão, o controle pede ao servidor uma taxa menor por alguns segundos e depois volta aos poucos para a taxa escolhida no menu do Boosteroid, como o app oficial faz. Com "Mostrar ping, FPS e qualidade" aparece "anti-lag" quando ele está agindo.' + (ABR.v != null ? ' Agora: ' + ABR.v + ' ms (normal desta conexão: ' + ABR.base + ' ms), taxa ' + String(ABR.cap).replace('.', ',') + ' de ' + ABR.user + ' Mbps.' : ''));
     if (onBoost) h += tog('s', 'h265', 'Imagem melhor (H.265)', S.h265, 'O site do Boosteroid só usa H.265 no navegador quando ele passa em testes muito rígidos; no celular quase sempre cai para H.264, que dá imagem pior com a mesma internet. Ligado, usamos o H.265 do celular como o app oficial faz. Se a imagem não aparecer, o site volta sozinho para H.264. Vale a partir do próximo jogo (ou recarregue a página).' + (codecCheck ? ' Teste deste aparelho: WebRTC ' + (codecCheck.webrtc ? 'sim' : 'não') + ', decodificador ' + (codecCheck.supported ? 'sim' : 'não') + (codecCheck.liberado ? ' (liberado por nós).' : '.') : ''));
     h += tog('s', 'keepOn', 'Manter a tela ligada', S.keepOn, 'Enquanto os botões estiverem na tela, o celular não apaga sozinho.');
     h += tog('s', 'hud', 'Mostrar ping, FPS e qualidade', S.hud, 'Mostra também o codec (H.264/H.265/AV1), a resolução e a taxa de dados do vídeo que está chegando.');
@@ -2075,13 +2149,14 @@ function start() {
   timers.push(setInterval(() => {
     pps = polls; polls = 0; if (host && !host.isConnected) placeHost(); patchFrames(); applyFit();
     // ligado pelo vídeo do jogo: se o jogo fechar (sem recarregar a página), desliga e volta a esperar
-    checkGame(); lowLatAll(); updHud(); updWake(); gyroListen();
+    checkGame(); lowLatAll(); updHud(); updWake(); gyroListen(); abrTick();
     if (byWait) { if (streamURL() || liveVideo()) miss = 0; else if (++miss >= 5) { miss = 0; byWait = false; stop(); waitStream(); } }
   }, 1000));
   timers.push(setInterval(() => { if (S.tester) updTester(); }, 150));
 }
 function stop() {
   if (!started) return; started = false;
+  abrReset();
   updWake(); gyroListen();
   disconnect(); listen(false); patch(false); fitClear(); setCover(false); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];
   W.removeEventListener('resize', onResize); D.removeEventListener('visibilitychange', onHide);
