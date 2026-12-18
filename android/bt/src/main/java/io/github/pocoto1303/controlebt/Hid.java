@@ -4,12 +4,11 @@ import java.util.Arrays;
 
 /**
  * Estado do controle e o formato em que ele vai pelo Bluetooth (HID, o mesmo padrão dos
- * controles Bluetooth genéricos). A TV vê um "Game Pad" com 15 botões, direcional (hat),
- * dois analógicos (X/Y e Z/Rz) e dois gatilhos (freio/acelerador), que o Android mapeia
- * para os botões e eixos de controle padrão.
+ * controles, teclados e mouses Bluetooth). O celular aparece para a TV como um aparelho com
+ * três partes: controle de jogo (relatório 1), teclado (relatório 2) e mouse (relatório 3).
  */
 final class Hid {
-    static final int REPORT_ID = 1;
+    static final int REPORT_ID = 1, KEYBOARD_ID = 2, MOUSE_ID = 3;
 
     // Ordem dos botões: o Linux/Android numera os botões de "Game Pad" como
     // A, B, C, X, Y, Z, L1, R1, L2, R2, Select, Start, Mode, L3, R3.
@@ -20,6 +19,7 @@ final class Hid {
     static final int UP = 1, RIGHT = 2, DOWN = 4, LEFT = 8;
 
     static final byte[] DESCRIPTOR = bytes(
+            // ----- controle de jogo -----
             0x05, 0x01,        // Usage Page (Generic Desktop)
             0x09, 0x05,        // Usage (Game Pad)
             0xA1, 0x01,        // Collection (Application)
@@ -38,8 +38,37 @@ final class Hid {
             0x65, 0x14, 0x75, 0x04, 0x95, 0x01, 0x81, 0x42,
             // 4 bits de enchimento
             0x75, 0x04, 0x95, 0x01, 0x81, 0x03,
-            0xC0               // End Collection
+            0xC0,              // End Collection
+
+            // ----- teclado (formato padrão: modificadores + 6 teclas) -----
+            0x05, 0x01, 0x09, 0x06, 0xA1, 0x01, 0x85, KEYBOARD_ID,
+            0x05, 0x07, 0x19, 0xE0, 0x29, 0xE7, 0x15, 0x00, 0x25, 0x01,
+            0x75, 0x01, 0x95, 0x08, 0x81, 0x02,
+            0x75, 0x08, 0x95, 0x01, 0x81, 0x01,
+            0x05, 0x07, 0x19, 0x00, 0x29, 0x65, 0x15, 0x00, 0x25, 0x65,
+            0x75, 0x08, 0x95, 0x06, 0x81, 0x00,
+            0xC0,
+
+            // ----- mouse (3 botões, movimento relativo e roda) -----
+            0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, MOUSE_ID,
+            0x09, 0x01, 0xA1, 0x00,
+            0x05, 0x09, 0x19, 0x01, 0x29, 0x03, 0x15, 0x00, 0x25, 0x01,
+            0x75, 0x01, 0x95, 0x03, 0x81, 0x02,
+            0x75, 0x05, 0x95, 0x01, 0x81, 0x01,
+            0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38, 0x15, 0x81, 0x25, 0x7F,
+            0x75, 0x08, 0x95, 0x03, 0x81, 0x06,
+            0xC0, 0xC0
     );
+
+    // teclas do teclado (códigos HID)
+    static final int K_ENTER = 0x28, K_ESC = 0x29, K_BACK = 0x2A, K_TAB = 0x2B, K_SPACE = 0x2C,
+            K_COMMA = 0x36, K_DOT = 0x37, K_RIGHT = 0x4F, K_LEFT = 0x50, K_DOWN = 0x51, K_UP = 0x52;
+    // modificadores (bits do 1º byte)
+    static final int M_CTRL = 0x01, M_SHIFT = 0x02, M_ALT = 0x04;
+
+    static int letter(char c) { return 0x04 + (Character.toLowerCase(c) - 'a'); }
+
+    static int digit(char c) { return c == '0' ? 0x27 : 0x1E + (c - '1'); }
 
     int buttons;            // bits dos botões
     int dpad;               // bits UP/RIGHT/DOWN/LEFT
@@ -61,6 +90,21 @@ final class Hid {
         r[8] = (byte) (hat(dpad) & 0x0F);
         return r;
     }
+
+    /** Relatório do teclado: modificadores, 0, até 6 teclas apertadas. */
+    static byte[] keyboard(int mods, int[] keys) {
+        byte[] r = new byte[8];
+        r[0] = (byte) mods;
+        for (int i = 0; i < keys.length && i < 6; i++) r[2 + i] = (byte) keys[i];
+        return r;
+    }
+
+    /** Relatório do mouse: botões, movimento x/y e roda (-127..127). */
+    static byte[] mouse(int buttons, int dx, int dy, int wheel) {
+        return new byte[] { (byte) buttons, (byte) clampI(dx), (byte) clampI(dy), (byte) clampI(wheel) };
+    }
+
+    private static int clampI(int v) { return v < -127 ? -127 : v > 127 ? 127 : v; }
 
     static byte axis(float v) {
         if (v > 1) v = 1; else if (v < -1) v = -1;

@@ -35,7 +35,8 @@ import java.util.Set;
 public class MainActivity extends Activity implements PadView.Host {
 
     private static final int REQ_PERM = 1, REQ_ENABLE = 2, REQ_VISIBLE = 3;
-    private static final String P_LAYOUT = "layout", P_LAST = "ultimo", P_VIB = "vibrar", P_OP = "opacidade";
+    private static final String P_LAYOUT = "layout", P_LAST = "ultimo", P_VIB = "vibrar", P_OP = "opacidade",
+            P_FLOAT = "flutuante", P_LED = "leds";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences prefs;
@@ -61,7 +62,11 @@ public class MainActivity extends Activity implements PadView.Host {
         pad = new PadView(this, this);
         pad.fromJson(prefs.getString(P_LAYOUT, null));
         pad.opacity = prefs.getFloat(P_OP, 1f);
+        pad.floating = prefs.getBoolean(P_FLOAT, true);
+        pad.leds = prefs.getBoolean(P_LED, true);
         setContentView(pad);
+        // só para os prints de teste automático
+        if (getIntent().getBooleanExtra("demo", false)) pad.postDelayed(pad::demo, 800);
         immersive();
         setStatus();
         if (hasPerms()) startBt(); else askPerms();
@@ -99,7 +104,8 @@ public class MainActivity extends Activity implements PadView.Host {
 
     @Override
     public void onBackPressed() {
-        if (pad.isEdit()) { pad.setEdit(false); onEditDone(); return; }
+        if (pad.mode() == PadView.EDIT) { pad.setMode(PadView.PLAY); onEditDone(); return; }
+        if (pad.mode() != PadView.PLAY) { pad.setMode(PadView.PLAY); return; }
         super.onBackPressed();
     }
 
@@ -183,7 +189,7 @@ public class MainActivity extends Activity implements PadView.Host {
     private void register() {
         BluetoothHidDeviceAppSdpSettings sdp = new BluetoothHidDeviceAppSdpSettings(
                 "Controle na Tela", "Controle de jogo", "Controle na Tela",
-                (byte) (BluetoothHidDevice.SUBCLASS1_NONE | BluetoothHidDevice.SUBCLASS2_GAMEPAD), Hid.DESCRIPTOR);
+                (byte) (BluetoothHidDevice.SUBCLASS1_COMBO | BluetoothHidDevice.SUBCLASS2_GAMEPAD), Hid.DESCRIPTOR);
         // pede ao Bluetooth do celular o menor atraso possível no envio dos toques
         BluetoothHidDeviceAppQosSettings qos = new BluetoothHidDeviceAppQosSettings(
                 BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT, 800, 9, 0, 11250,
@@ -226,9 +232,10 @@ public class MainActivity extends Activity implements PadView.Host {
 
         @Override
         public void onGetReport(BluetoothDevice device, byte type, byte id, int size) {
-            if (type == BluetoothHidDevice.REPORT_TYPE_INPUT && (id == Hid.REPORT_ID || id == 0))
-                hid.replyReport(device, type, (byte) Hid.REPORT_ID, current());
-            else hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
+            if (type != BluetoothHidDevice.REPORT_TYPE_INPUT) hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
+            else if (id == Hid.KEYBOARD_ID) hid.replyReport(device, type, id, Hid.keyboard(0, new int[0]));
+            else if (id == Hid.MOUSE_ID) hid.replyReport(device, type, id, Hid.mouse(0, 0, 0, 0));
+            else hid.replyReport(device, type, (byte) Hid.REPORT_ID, current());
         }
 
         @Override
@@ -266,6 +273,30 @@ public class MainActivity extends Activity implements PadView.Host {
         try { hid.sendReport(host, Hid.REPORT_ID, r); } catch (Exception ignored) { }
     }
 
+    private byte[] lastKeys;
+
+    @Override
+    @SuppressWarnings("MissingPermission")
+    public void onKeyboard(int mods, int[] keys) {
+        byte[] r = Hid.keyboard(mods, keys);
+        if (Hid.same(r, lastKeys)) return;
+        lastKeys = r;
+        if (hid == null || host == null) return;
+        try { hid.sendReport(host, Hid.KEYBOARD_ID, r); } catch (Exception ignored) { }
+    }
+
+    @Override
+    @SuppressWarnings("MissingPermission")
+    public void onMouse(int buttons, int dx, int dy, int wheel) {
+        if (hid == null || host == null) return;
+        // movimentos grandes vão em pedaços de no máximo 127
+        do {
+            int sx = Math.max(-127, Math.min(127, dx)), sy = Math.max(-127, Math.min(127, dy));
+            try { hid.sendReport(host, Hid.MOUSE_ID, Hid.mouse(buttons, sx, sy, wheel)); } catch (Exception ignored) { }
+            dx -= sx; dy -= sy; wheel = 0;
+        } while (dx != 0 || dy != 0);
+    }
+
     @SuppressWarnings("MissingPermission")
     private String name(BluetoothDevice d) {
         try { String n = d.getName(); return n == null || n.isEmpty() ? d.getAddress() : n; }
@@ -274,32 +305,53 @@ public class MainActivity extends Activity implements PadView.Host {
 
     private void setStatus() {
         ui.post(() -> {
-            if (host != null) { pad.status = 2; pad.statusText = "Conectado a " + name(host); }
+            if (host != null) { pad.status = 2; pad.statusText = name(host); }
             else if (error != null) { pad.status = 0; pad.statusText = error; }
-            else if (registered) { pad.status = 1; pad.statusText = "Pronto · toque na engrenagem para conectar"; }
-            else { pad.status = 0; pad.statusText = "Preparando o Bluetooth…"; }
+            else if (registered) { pad.status = 1; pad.statusText = "Toque ⌃ para conectar"; }
+            else { pad.status = 0; pad.statusText = "Preparando…"; }
             pad.invalidate();
         });
     }
 
     // ---------- menu ----------
 
+    /** Aba de baixo: conexão com a TV. */
     @Override
-    public void onGear() {
+    public void onConnect() {
         pad.releaseAll();
+        buzz(1);
         List<String> items = new ArrayList<>();
         List<Runnable> acts = new ArrayList<>();
         if (host != null) { items.add("Desconectar de " + name(host)); acts.add(this::disconnect); }
         items.add("Conectar a uma TV ou aparelho"); acts.add(this::pickDevice);
         items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
-        items.add("Editar botões (posição e tamanho)"); acts.add(() -> pad.setEdit(true));
-        int op = Math.round(pad.opacity * 100);
-        items.add("Transparência dos botões: " + op + "%"); acts.add(this::cycleOpacity);
-        items.add("Vibrar ao tocar: " + (prefs.getBoolean(P_VIB, true) ? "ligado" : "desligado"));
-        acts.add(() -> prefs.edit().putBoolean(P_VIB, !prefs.getBoolean(P_VIB, true)).apply());
         items.add("Como conectar na TV"); acts.add(this::help);
-        dialog().setTitle(pad.statusText.isEmpty() ? "Controle Bluetooth" : pad.statusText)
+        String title = host != null ? "Conectado a " + name(host)
+                : error != null ? error : registered ? "Não conectado" : "Preparando o Bluetooth…";
+        dialog().setTitle(title)
                 .setItems(items.toArray(new String[0]), (d, i) -> acts.get(i).run())
+                .setNegativeButton("Fechar", null)
+                .show();
+    }
+
+    /** Opções (botão "Opções" do modo personalizar). */
+    @Override
+    public void onOptions() {
+        String[] items = {
+                "Analógicos: " + (pad.floating ? "aparecem onde você toca" : "fixos no lugar"),
+                "Transparência dos botões: " + Math.round(pad.opacity * 100) + "%",
+                "Vibrar ao tocar: " + (prefs.getBoolean(P_VIB, true) ? "ligado" : "desligado"),
+                "LEDs andando nas linhas: " + (pad.leds ? "ligado" : "desligado"),
+        };
+        dialog().setTitle("Opções")
+                .setItems(items, (d, i) -> {
+                    if (i == 0) { pad.floating = !pad.floating; prefs.edit().putBoolean(P_FLOAT, pad.floating).apply(); }
+                    else if (i == 1) cycleOpacity();
+                    else if (i == 2) prefs.edit().putBoolean(P_VIB, !prefs.getBoolean(P_VIB, true)).apply();
+                    else { pad.leds = !pad.leds; prefs.edit().putBoolean(P_LED, pad.leds).apply(); }
+                    pad.invalidate();
+                    onOptions();   // reabre para ver a mudança
+                })
                 .setNegativeButton("Fechar", null)
                 .show();
     }
@@ -366,14 +418,16 @@ public class MainActivity extends Activity implements PadView.Host {
     private void help() {
         dialog().setTitle("Como conectar na TV")
                 .setMessage("Jeito 1 (pela TV):\n"
-                        + "1. No celular: engrenagem › \"Ficar visível para a TV encontrar\".\n"
+                        + "1. No celular: toque na aba ⌃ embaixo › \"Ficar visível para a TV encontrar\".\n"
                         + "2. Na TV: Configurações › Controles e acessórios (ou Bluetooth) › Adicionar/Parear.\n"
                         + "3. Escolha o nome deste celular na lista e confirme o código nos dois aparelhos.\n\n"
                         + "Jeito 2 (pelo celular), se a TV não mostrar o celular:\n"
                         + "1. Deixe a TV na tela de parear Bluetooth.\n"
-                        + "2. No celular: engrenagem › Conectar › \"Parear novo\" e pareie com a TV.\n"
-                        + "3. Volte aqui: engrenagem › \"Conectar a uma TV ou aparelho\" › escolha a TV.\n\n"
+                        + "2. No celular: aba ⌃ › Conectar › \"Parear novo\" e pareie com a TV.\n"
+                        + "3. Volte aqui: aba ⌃ › \"Conectar a uma TV ou aparelho\" › escolha a TV.\n\n"
                         + "Depois da primeira vez, é só abrir este app: ele reconecta sozinho na última TV.\n\n"
+                        + "Se você já tinha pareado uma versão antiga deste app, desfaça o pareamento na TV e pareie de novo "
+                        + "(esta versão também tem teclado e mouse).\n\n"
                         + "Deixe este app aberto enquanto joga. Funciona em TVs e TV box com Android/Google TV, "
                         + "Fire TV e PCs; em algumas TVs de outras marcas pode não aparecer como controle.")
                 .setPositiveButton("Entendi", null).show();
@@ -395,9 +449,12 @@ public class MainActivity extends Activity implements PadView.Host {
     }
 
     @Override
-    public void buzz() {
+    public void buzz(int strength) {
         if (vib == null || !prefs.getBoolean(P_VIB, true)) return;
-        try { vib.vibrate(VibrationEffect.createOneShot(12, 120)); } catch (Exception ignored) { }
+        try {
+            if (strength >= 2) vib.vibrate(VibrationEffect.createOneShot(18, 180));
+            else vib.vibrate(VibrationEffect.createOneShot(10, 90));
+        } catch (Exception ignored) { }
     }
 
     private void toast(String s) { ui.post(() -> Toast.makeText(this, s, Toast.LENGTH_SHORT).show()); }

@@ -25,34 +25,47 @@ adb shell svc bluetooth enable
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
-adb shell am start -n $P/.MainActivity
-sleep 8
-shot 1-inicio
-adb shell wm size; adb shell wm density
 # o app fica deitado: largura = o lado maior da tela
 read W H <<< "$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | python3 -c 'import sys; a,b=map(int,sys.stdin.read().split("x")); print(max(a,b), min(a,b))')"
 echo "tela $W x $H"
 D=$(adb shell wm density | tail -1 | tr -dc '0-9'); DP=$(python3 -c "print($D/160)")
-px() { python3 -c "print(int($1))"; }
-# apertar A, LB e mover o analógico esquerdo ao mesmo tempo não dá pelo adb; um de cada vez:
-adb shell input motionevent DOWN $(px "$W*.865") $(px "$H*.72"); shot 2-apertando-A; adb shell input motionevent UP $(px "$W*.865") $(px "$H*.72")
-adb shell input motionevent DOWN $(px "$W*.15") $(px "$H*.52")
-adb shell input motionevent MOVE $(px "$W*.15+60*$DP") $(px "$H*.52-40*$DP"); shot 3-analogico; adb shell input motionevent UP $(px "$W*.15+60*$DP") $(px "$H*.52-40*$DP")
-adb shell input motionevent DOWN $(px "$W*.33") $(px "$H*.80-40*$DP"); shot 4-direcional-cima; adb shell input motionevent UP $(px "$W*.33") $(px "$H*.80-40*$DP")
-# menu da engrenagem
-adb shell input tap $(px "$W/2") $(px "26*$DP"); shot 5-menu
-tapText "Editar botões"; sleep 1
-shot 6-editar
-adb shell input tap $(px "$W*.865") $(px "$H*.72"); shot 7-editar-A-escolhido
-adb shell input swipe $(px "$W*.865") $(px "$H*.72") $(px "$W*.70") $(px "$H*.45") 900; shot 8-A-movido
-adb shell input keyevent KEYCODE_BACK; shot 9-depois-de-editar
-# reabre o app: o layout tem que continuar salvo
-adb shell am force-stop $P; adb shell am start -n $P/.MainActivity; sleep 5; shot 10-reaberto
-adb shell input tap $(px "$W/2") $(px "26*$DP"); sleep 1; tapText "Como conectar"; shot 11-ajuda
+px() { python3 -c "import math; W=$W; H=$H; print(int($1))"; }
+start() { adb shell am force-stop $P; adb shell am start -n $P/.MainActivity "$@"; sleep 6; }
+# item do menu central: 0 = personalizar, 1 = teclado, 2 = mouse
+menuItem() { A=$(python3 -c "print([165,118,62][$1])"); adb shell input tap $(px "W*.502") $(px "H*.366"); sleep 1
+  adb shell input tap $(px "W*.502+math.cos(math.radians($A))*H*.0765*1.95") $(px "H*.366+math.sin(math.radians($A))*H*.0765*1.95"); }
+
+start
+shot 01-inicio
+# A, RT, direcional para baixo e analógico direito apertados (igual à 3ª print)
+start --ez demo true
+shot 02-apertados
+start
+# analógico aparece onde o dedo encosta
+adb shell input motionevent DOWN $(px "W*.30") $(px "H*.70")
+adb shell input motionevent MOVE $(px "W*.30+40*$DP") $(px "H*.70-25*$DP"); shot 03-analogico-flutuante
+adb shell input motionevent UP $(px "W*.30+40*$DP") $(px "H*.70-25*$DP")
+# menu do botão central
+adb shell input tap $(px "W*.502") $(px "H*.366"); shot 04-menu-central
+adb shell input tap $(px "W*.502") $(px "H*.366"); sleep 1
+menuItem 1; shot 05-teclado
+adb shell input motionevent DOWN $(px "W*.5") $(px "H*.55"); shot 06-teclado-tecla; adb shell input motionevent UP $(px "W*.5") $(px "H*.55")
+adb shell input keyevent KEYCODE_BACK; sleep 1
+menuItem 2; shot 07-mouse
+adb shell input motionevent DOWN $(px "W*.2") $(px "H*.82"); shot 08-mouse-clique; adb shell input motionevent UP $(px "W*.2") $(px "H*.82")
+adb shell input keyevent KEYCODE_BACK; sleep 1
+menuItem 0; shot 09-personalizar
+adb shell input tap $(px "W*.824") $(px "H*.41"); shot 10-A-escolhido
+adb shell input swipe $(px "W*.824") $(px "H*.41") $(px "W*.70") $(px "H*.62") 900; shot 11-A-movido
+adb shell input keyevent KEYCODE_BACK; sleep 1
+# aba de baixo: conexão
+adb shell input tap $(px "W*.5") $(px "H*.93"); shot 12-conexao
+tapText "Como conectar"; shot 13-ajuda
 adb shell input keyevent KEYCODE_BACK
+# reabre: o layout tem que continuar salvo
+start; shot 14-reaberto
 adb logcat -d > prints/logcat.txt
 grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
-grep -E "E AndroidRuntime" prints/logcat.txt | head -60
 adb logcat -d | grep -iE "hid|controlebt" | tail -60 > prints/bluetooth.txt
 cat prints/bluetooth.txt
 true
