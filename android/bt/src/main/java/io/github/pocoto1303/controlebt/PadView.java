@@ -1475,10 +1475,14 @@ final class PadView extends View {
             ts *= .92f; pad *= .9f;
         } while (true);
         float x = (W() - total) / 2;
+        // fundo sólido atrás da barra e da dica
+        fill.setColor(0xF0101012);
+        rf.set(x - 10 * dp, top - 8 * dp, x + total + 10 * dp, top + h + 30 * dp);
+        c.drawRoundRect(rf, 16 * dp, 16 * dp, fill);
         for (int i = 0; i < barLab.length; i++) {
             bar[i].set(x, top, x + w[i], top + h);
             boolean off = !barEnabled(i);
-            fill.setColor(i == 0 ? led(1) : Color.argb(off ? 140 : 240, 44, 44, 50));
+            fill.setColor(i == 0 ? led(1) : off ? 0xFF1E1E22 : 0xFF2C2C32);
             c.drawRoundRect(bar[i], 12 * dp, 12 * dp, fill);
             text.setColor(off ? Color.argb(110, 255, 255, 255) : Color.WHITE);
             c.drawText(barLab[i], bar[i].centerX(), bar[i].centerY() + text.getTextSize() * .36f, text);

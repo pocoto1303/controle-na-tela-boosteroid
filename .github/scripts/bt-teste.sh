@@ -92,10 +92,10 @@ echo "== botão novo W+M1"; ev DOWN "W*.35" "H*.62"; sleep 0.4; ev UP "W*.35" "H
 echo "== giroscópio"; adb emu sensor set gyroscope 0:1.5:0; sleep 0.4; adb emu sensor set gyroscope 0:0:0; sleep 0.3
 timeout 30 adb logcat -d -s CtrlTeste:D > prints/registro.txt
 cat prints/registro.txt
-start --es abrir editar; shot 16-personalizar-com-area
-start --es abrir funcao; shot 17-funcao
+start --ez semleds true --es abrir editar; shot 16-personalizar-com-area
+start --ez semleds true --es abrir funcao; shot 17-funcao
 adb shell input swipe $(px "W*.5") $(px "H*.75") $(px "W*.5") $(px "H*.25") 400; shot 18-funcao-rolada
-start --es abrir opcoes; shot 19-opcoes
+start --ez semleds true --es abrir opcoes; shot 19-opcoes
 adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 20-opcoes-rolada
 adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 21-opcoes-fim
 timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
