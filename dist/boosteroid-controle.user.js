@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.5.1
+// @version      2.5.2
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.5.1';
+const VER = '2.5.2';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -759,6 +759,8 @@ function bst() {
 }
 const bstRelative = b => !!b && b.CM.transportMode === 'relative';
 function useMouse() {
+  // no app (por cima do app oficial), mouse vira setinha na tela e não mexe a câmera: lá é sempre o analógico direito
+  if (HOST) return false;
   if (S.camMode === 'stick') return false;
   const b = bst(); if (!b) return false;
   return S.camMode === 'mouse' || bstRelative(b);
@@ -1420,16 +1422,16 @@ function panelGlobal() {
     h += tog('s', 'swipe', 'Deslizar vira a câmera', S.swipe, 'Como nos jogos 3D de celular: deslize onde não há botão para girar a câmera.');
     if (S.swipe) {
       h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda'], ['custom', 'Desenhada']], S.swArea) + `<div class="bts" style="margin-top:8px">${btn('Desenhar a área', 'swdraw')}</div>`, 'Desenhada: toque em "Desenhar a área" e arraste o dedo na tela para marcar o retângulo onde deslizar vira a câmera.');
-      const b = bst();
-      h += row('Funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
-        HOST ? 'Analógico: a câmera gira com o analógico direito (Automático faz o mesmo aqui). Mouse: a câmera gira o quanto o dedo anda e para junto, mas só em jogos que aceitam mouse, e o Android pode mostrar a setinha do mouse na tela.'
-        : 'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
+      const b = bst(), cm = HOST ? 'stick' : S.camMode;
+      if (HOST) h += `<div class="empty">Deslizar move o analógico direito do controle (o app oficial transformaria mouse em setinha na tela).</div>`;
+      else h += row('Funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
+        'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
         + (b ? (bstRelative(b) ? 'usando mouse.' : 'jogo sem capturar o mouse (usando analógico).') : 'cliente do Boosteroid não detectado (usando analógico).'));
-      if (S.camMode !== 'stick') h += sl('s', 'msSens', 'Sensibilidade (mouse)', .1, 40, .01, S.msSens, 'x', '', true);
-      if (S.camMode !== 'mouse') h += sl('s', 'swSens', 'Sensibilidade (analógico)', .2, 40, .01, S.swSens, 'x', '', true);
+      if (cm !== 'stick') h += sl('s', 'msSens', 'Sensibilidade (mouse)', .1, 40, .01, S.msSens, 'x', '', true);
+      if (cm !== 'mouse') h += sl('s', 'swSens', 'Sensibilidade (analógico)', .2, 40, .01, S.swSens, 'x', '', true);
       h += sl('s', 'swSensY', 'Sensibilidade vertical', .2, 2, .05, S.swSensY, 'x');
       h += tog('s', 'swInvY', 'Inverter vertical', S.swInvY);
-      if (S.camMode !== 'mouse') {
+      if (cm !== 'mouse') {
         h += sl('s', 'swAnti', 'Compensar zona morta do jogo', 0, .4, .01, S.swAnti, 'pct', 'Se deslizes pequenos não mexem a câmera, aumente. Se a mira anda sozinha, diminua.');
         h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Sem essa opção no jogo, aumente se os movimentos lentos parecerem fracos.');
         h += sl('s', 'swSmooth', 'Suavização', 8, 60, 1, S.swSmooth, 'ms', 'Menos: mais imediato. Mais: mais liso, com um pouco de atraso.');
