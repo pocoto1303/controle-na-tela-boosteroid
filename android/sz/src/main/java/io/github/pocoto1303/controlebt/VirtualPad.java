@@ -55,6 +55,33 @@ final class VirtualPad {
         } catch (Throwable t) { Log.w(TAG, "comando falhou: " + String.join(" ", cmd), t); return false; }
     }
 
+    /** Roda um comando com a permissão do Shizuku e devolve o que ele escreveu. */
+    static String shellOut(String... cmd) {
+        try {
+            Process p = exec(cmd);
+            p.getOutputStream().close();
+            StringBuilder sb = new StringBuilder();
+            try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
+                String l;
+                while ((l = r.readLine()) != null && sb.length() < 400000) sb.append(l).append('\n');
+            }
+            p.waitFor();
+            return sb.toString();
+        } catch (Throwable t) { Log.w(TAG, "comando falhou: " + String.join(" ", cmd), t); return ""; }
+    }
+
+    /** O app na frente "prendeu" o mouse (pointer capture)? Aí o mouse vira câmera, sem setinha. */
+    static boolean pointerCaptured(String dumpsysInput) {
+        for (String l : dumpsysInput.split("\n")) {
+            String t = l.trim().toLowerCase();
+            if (t.startsWith("pointer capture requested:") && t.endsWith("true")) return true;
+            if (t.startsWith("current window with pointer capture:") && !t.endsWith(": none") && !t.contains("<none>") && !t.endsWith(":")) return true;
+            if (t.contains("pointercapturerequest") && t.contains("enable=true")) return true;
+            if (t.startsWith("pointercaptureenabled:") && t.endsWith("true")) return true;
+        }
+        return false;
+    }
+
     // ---------- controle virtual ----------
 
     /** Cria o controle (e o teclado/mouse). Devolve null se deu certo, ou o motivo do erro. */

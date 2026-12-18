@@ -84,6 +84,7 @@ public class OverlayService extends Service implements PadView.Host {
             @Override public void mouseUi() { openKb(PadView.MOUSE); }
             @Override public void minimize() { armed = false; OverlayService.this.minimize("roda: Minimizar"); }
             @Override public void ui(boolean open) { setFocusable(open); }
+            @Override public void mouseMoved() { checkMouseCapture(); }
         }, true);
         padView = web.view;
         kb = new PadView(this, this);
@@ -281,6 +282,29 @@ public class OverlayService extends Service implements PadView.Host {
         kbShown = false;
         try { wm.removeView(kb); } catch (Exception ignored) { }
         kb.setMode(PadView.PLAY);
+    }
+
+    // ---------- câmera pelo mouse: o Boosteroid prendeu o mouse? ----------
+
+    private volatile long lastCheck;
+    private Boolean lastCaptured;
+
+    /** Ao usar a câmera pelo mouse, confere (pelo Shizuku) se o app na frente prendeu o mouse e avisa. */
+    private void checkMouseCapture() {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastCheck < 6000) return;
+        lastCheck = now;
+        new Thread(() -> {
+            String out = VirtualPad.shellOut("dumpsys", "input");
+            boolean cap = VirtualPad.pointerCaptured(out);
+            for (String l : out.split("\n")) if (l.toLowerCase().contains("pointer capture") || l.toLowerCase().contains("pointercapture")) Log.i("CtrlSobreposto", "captura: " + l.trim());
+            ui.post(() -> {
+                if (lastCaptured == null || cap != lastCaptured)
+                    toast(cap ? "O Boosteroid prendeu o mouse: a câmera pelo mouse deve funcionar."
+                            : "O Boosteroid não prendeu o mouse (aparece a setinha). Dentro do jogo, abra a roda › Mouse e toque uma vez em \"Clique esquerdo\".");
+                lastCaptured = cap;
+            });
+        }).start();
     }
 
     private void vibrateMs(int ms) {

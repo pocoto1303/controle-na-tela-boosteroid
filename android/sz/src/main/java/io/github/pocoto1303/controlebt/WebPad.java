@@ -41,6 +41,8 @@ final class WebPad {
         default void minimize() { }
         default void ui(boolean open) { }
         default void extra(int i) { }
+        /** O script mexeu o mouse (câmera em modo Mouse). */
+        default void mouseMoved() { }
     }
 
     static final String ASSET = "boosteroid-controle.user.js";
@@ -164,6 +166,7 @@ final class WebPad {
                 } else if ("wheel".equals(action)) {
                     out.mouse(Hid.mouse(mouseBits, 0, 0, d.optInt("deltaY") < 0 ? 1 : -1));
                 } else {
+                    out.mouseMoved();
                     int dx = (int) Math.round(d.optDouble("offsetX", 0)), dy = (int) Math.round(d.optDouble("offsetY", 0));
                     while (dx != 0 || dy != 0) {
                         int sx = Math.max(-127, Math.min(127, dx)), sy = Math.max(-127, Math.min(127, dy));
