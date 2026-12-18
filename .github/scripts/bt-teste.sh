@@ -65,6 +65,39 @@ tapText "Como conectar"; shot 13-ajuda
 adb shell input keyevent KEYCODE_BACK
 # reabre: o layout tem que continuar salvo
 start; shot 14-reaberto
+
+# ---- configuração de teste: várias funções, atraso, "só ao soltar", área de câmera, câmera segurando, giroscópio ----
+CFG=$(python3 - <<'PY'
+import json, base64
+c = {"app": "controle-bluetooth", "v": 2, "cfg": {"vibMs": 30, "theme": 1, "gyro": 1},
+     "layout": [
+        {"id": "a", "x": .824, "y": .41, "s": .134, "label": "A", "outs": [{"o": "p:0", "d": 0}, {"o": "k:26", "d": 100}]},
+        {"id": "b", "x": .874, "y": .296, "s": .134, "label": "B", "relMs": 150, "outs": [{"o": "p:1", "d": 0, "r": True}]},
+        {"id": "x", "x": .773, "y": .296, "s": .134, "label": "X", "cam": True, "outs": [{"o": "p:3", "d": 0}]},
+        {"id": "areaT", "custom": True, "kind": 5, "x": .5, "y": .62, "s": .3, "aspect": 2.2, "sens": 1},
+        {"id": "cT", "custom": True, "kind": 0, "x": .35, "y": .62, "s": .134, "label": "W+M1",
+         "outs": [{"o": "k:26", "d": 0}, {"o": "m:1", "d": 50}]}]}
+print(base64.urlsafe_b64encode(json.dumps(c).encode()).decode())
+PY
+)
+adb logcat -c
+start --es config "$CFG" --ez log true
+shot 15-config
+ev() { adb shell input motionevent "$1" $(px "$2") $(px "$3"); }
+echo "== A (A + W 100 ms depois)"; ev DOWN "W*.824" "H*.41"; sleep 0.6; ev UP "W*.824" "H*.41"; sleep 0.5
+echo "== B (só ao soltar, 150 ms)"; ev DOWN "W*.874" "H*.296"; sleep 0.5; ev UP "W*.874" "H*.296"; sleep 0.5
+echo "== área de câmera"; ev DOWN "W*.46" "H*.58"; ev MOVE "W*.48" "H*.60"; ev MOVE "W*.50" "H*.62"; ev UP "W*.50" "H*.62"; sleep 0.5
+echo "== X com câmera"; ev DOWN "W*.773" "H*.296"; ev MOVE "W*.79" "H*.31"; ev MOVE "W*.81" "H*.32"; ev UP "W*.81" "H*.32"; sleep 0.5
+echo "== botão novo W+M1"; ev DOWN "W*.35" "H*.62"; sleep 0.4; ev UP "W*.35" "H*.62"; sleep 0.5
+echo "== giroscópio"; adb emu sensor set gyroscope 0:1.5:0; sleep 0.4; adb emu sensor set gyroscope 0:0:0; sleep 0.3
+timeout 30 adb logcat -d -s CtrlTeste:D > prints/registro.txt
+cat prints/registro.txt
+start --es abrir editar; shot 16-personalizar-com-area
+start --es abrir funcao; shot 17-funcao
+adb shell input swipe $(px "W*.5") $(px "H*.75") $(px "W*.5") $(px "H*.25") 400; shot 18-funcao-rolada
+start --es abrir opcoes; shot 19-opcoes
+adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 20-opcoes-rolada
+adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 21-opcoes-fim
 timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
 grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
 grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt

@@ -10,6 +10,8 @@ import android.bluetooth.BluetoothHidDeviceAppQosSettings;
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -20,10 +22,19 @@ import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.util.Base64;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -34,13 +45,14 @@ import java.util.Set;
  */
 public class MainActivity extends Activity implements PadView.Host {
 
-    private static final int REQ_PERM = 1, REQ_ENABLE = 2, REQ_VISIBLE = 3;
-    private static final String P_LAYOUT = "layout", P_LAST = "ultimo", P_VIB = "vibrar", P_OP = "opacidade",
-            P_FLOAT = "flutuante", P_LED = "leds";
+    private static final int REQ_PERM = 1, REQ_ENABLE = 2, REQ_VISIBLE = 3, REQ_EXPORT = 4, REQ_IMPORT = 5;
+    private static final String P_LAYOUT = "layout", P_LAST = "ultimo";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private SharedPreferences prefs;
     private PadView pad;
+    private final Cfg cfg = new Cfg();
+    private Gyro gyro;
     private Vibrator vib;
     private BluetoothAdapter adapter;
     private BluetoothHidDevice hid;
@@ -59,15 +71,16 @@ public class MainActivity extends Activity implements PadView.Host {
         getWindow().getAttributes().layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        cfg.load(prefs);
         pad = new PadView(this, this);
-        pad.fromJson(prefs.getString(P_LAYOUT, null));
-        pad.opacity = prefs.getFloat(P_OP, 1f);
-        pad.floating = prefs.getBoolean(P_FLOAT, true);
-        pad.leds = prefs.getBoolean(P_LED, true);
+        pad.cfg = cfg;
+        try { pad.fromJson(new JSONArray(prefs.getString(P_LAYOUT, "[]"))); } catch (Exception ignored) { }
+        gyro = new Gyro(this, pad);
         setContentView(pad);
         // só para os prints de teste automático
         if (getIntent().getBooleanExtra("demo", false)) pad.postDelayed(pad::demo, 800);
-        if (getIntent().getBooleanExtra("semleds", false)) pad.leds = false;
+        if (getIntent().getBooleanExtra("semleds", false)) cfg.ledAnim = false;
+        testHooks(getIntent());
         immersive();
         setStatus();
         if (hasPerms()) startBt(); else askPerms();
@@ -78,12 +91,14 @@ public class MainActivity extends Activity implements PadView.Host {
         super.onResume();
         immersive();
         if (hid == null && !starting && hasPerms()) startBt();
+        gyro.update();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         pad.releaseAll();   // nada fica apertado se o app sair da tela
+        gyro.stop();
     }
 
     @Override
@@ -146,6 +161,21 @@ public class MainActivity extends Activity implements PadView.Host {
     @Override
     protected void onActivityResult(int code, int result, Intent data) {
         if (code == REQ_ENABLE) { starting = false; if (adapter != null && adapter.isEnabled()) startBt(); }
+        if (code == REQ_EXPORT && result == RESULT_OK && data != null && data.getData() != null) {
+            try (OutputStream o = getContentResolver().openOutputStream(data.getData())) {
+                o.write(configJson().getBytes(StandardCharsets.UTF_8));
+                toast("Configuração exportada.");
+            } catch (Exception e) { toast("Não deu para salvar o arquivo."); }
+        }
+        if (code == REQ_IMPORT && result == RESULT_OK && data != null && data.getData() != null) {
+            try (InputStream in = getContentResolver().openInputStream(data.getData())) {
+                ByteArrayOutputStream buf = new ByteArrayOutputStream();
+                byte[] b = new byte[8192];
+                int n;
+                while ((n = in.read(b)) > 0 && buf.size() < 2_000_000) buf.write(b, 0, n);
+                importJson(buf.toString("UTF-8"));
+            } catch (Exception e) { toast("Não deu para ler o arquivo."); }
+        }
     }
 
     // ---------- Bluetooth ----------
@@ -262,6 +292,7 @@ public class MainActivity extends Activity implements PadView.Host {
     @Override
     public void onPad(Hid state) {
         cur = state.report();
+        if (testLog) { String h = hex(cur); if (!h.equals(lastPadLog)) { lastPadLog = h; tlog("pad " + h); } }
         send(false);
     }
 
@@ -282,6 +313,7 @@ public class MainActivity extends Activity implements PadView.Host {
         byte[] r = Hid.keyboard(mods, keys);
         if (Hid.same(r, lastKeys)) return;
         lastKeys = r;
+        tlog("teclado " + hex(r));
         if (hid == null || host == null) return;
         try { hid.sendReport(host, Hid.KEYBOARD_ID, r); } catch (Exception ignored) { }
     }
@@ -289,6 +321,7 @@ public class MainActivity extends Activity implements PadView.Host {
     @Override
     @SuppressWarnings("MissingPermission")
     public void onMouse(int buttons, int dx, int dy, int wheel) {
+        tlog("mouse " + buttons + " " + dx + " " + dy + " " + wheel);
         if (hid == null || host == null) return;
         // movimentos grandes vão em pedaços de no máximo 127
         do {
@@ -337,37 +370,148 @@ public class MainActivity extends Activity implements PadView.Host {
 
     /** Opções (botão "Opções" do modo personalizar). */
     @Override
-    public void onOptions() {
-        String[] items = {
-                "Analógicos: " + (pad.floating ? "aparecem onde você toca" : "fixos no lugar"),
-                "Transparência dos botões: " + Math.round(pad.opacity * 100) + "%",
-                "Vibrar ao tocar: " + (prefs.getBoolean(P_VIB, true) ? "ligado" : "desligado"),
-                "LEDs andando nas linhas: " + (pad.leds ? "ligado" : "desligado"),
-        };
-        dialog().setTitle("Opções")
-                .setItems(items, (d, i) -> {
-                    if (i == 0) { pad.floating = !pad.floating; prefs.edit().putBoolean(P_FLOAT, pad.floating).apply(); }
-                    else if (i == 1) cycleOpacity();
-                    else if (i == 2) prefs.edit().putBoolean(P_VIB, !prefs.getBoolean(P_VIB, true)).apply();
-                    else { pad.leds = !pad.leds; prefs.edit().putBoolean(P_LED, pad.leds).apply(); }
-                    pad.invalidate();
-                    onOptions();   // reabre para ver a mudança
-                })
-                .setNegativeButton("Fechar", null)
-                .show();
+    public void onOptions() { OptionsDialog.show(this); }
+
+    Cfg cfg() { return cfg; }
+
+    Gyro gyro() { return gyro; }
+
+    /** Salva as opções e aplica na hora. */
+    void applyCfg() {
+        cfg.save(prefs);
+        gyro.update();
+        pad.invalidate();
     }
 
     private AlertDialog.Builder dialog() {
         return new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert);
     }
 
-    private void cycleOpacity() {
-        float[] steps = { 1f, .75f, .5f, .3f };
-        int i = 0;
-        for (int k = 0; k < steps.length; k++) if (Math.abs(steps[k] - pad.opacity) < .01f) i = k;
-        pad.opacity = steps[(i + 1) % steps.length];
-        prefs.edit().putFloat(P_OP, pad.opacity).apply();
-        pad.invalidate();
+    // ---------- botões: função, adicionar, excluir ----------
+
+    @Override
+    public void onFunction(PadView.El e) {
+        if (e.kind == PadView.El.AREA) FuncDialog.area(this, e, () -> { onEditChanged(); pad.invalidate(); });
+        else FuncDialog.show(this, e, () -> { onEditChanged(); pad.invalidate(); });
+    }
+
+    @Override
+    public void onAdd(PadView.El selected) {
+        boolean canCopy = selected != null && (selected.kind == PadView.El.ROUND || selected.kind == PadView.El.TRIG);
+        List<String> items = new ArrayList<>();
+        List<Runnable> acts = new ArrayList<>();
+        items.add("Botão novo"); acts.add(() -> FuncDialog.pick(this, code -> {
+            PadView.El e = pad.addButton(null);
+            e.outs.clear();
+            e.outs.add(new PadView.Out(code, 0, false));
+            e.label = Outs.shortLabel(code);
+            onEditChanged();
+            pad.invalidate();
+            toast("Botão adicionado. Arraste para o lugar; em Função dá para pôr mais teclas.");
+        }));
+        if (canCopy) { items.add("Copiar o botão escolhido"); acts.add(() -> pad.addButton(selected)); }
+        items.add("Área de câmera (mouse)"); acts.add(() -> {
+            pad.addArea();
+            toast("Área adicionada. Arraste para mover e use a pinça para mudar o tamanho.");
+        });
+        dialog().setTitle("Adicionar")
+                .setItems(items.toArray(new String[0]), (d, i) -> acts.get(i).run())
+                .setNegativeButton("Cancelar", null).show();
+    }
+
+    @Override
+    public void onDeleteAsk(PadView.El e) {
+        dialog().setTitle(e.kind == PadView.El.AREA ? "Excluir esta área de câmera?" : "Excluir este botão?")
+                .setPositiveButton("Excluir", (d, w) -> pad.remove(e))
+                .setNegativeButton("Cancelar", null).show();
+    }
+
+    // ---------- teste automático (só usado pelo emulador do GitHub) ----------
+
+    private boolean testLog;
+    private String lastPadLog;
+    private final long testT0 = System.currentTimeMillis();
+
+    private void testHooks(Intent it) {
+        String c = it.getStringExtra("config");
+        if (c != null) {
+            try { importJson(new String(Base64.decode(c, Base64.URL_SAFE), StandardCharsets.UTF_8)); } catch (Exception ignored) { }
+        }
+        testLog = it.getBooleanExtra("log", false);
+        String open = it.getStringExtra("abrir");
+        if ("opcoes".equals(open)) pad.postDelayed(this::onOptions, 1200);
+        if ("funcao".equals(open)) pad.postDelayed(() -> { pad.setMode(PadView.EDIT); PadView.El e = pad.el("a"); if (e != null) onFunction(e); }, 1200);
+        if ("editar".equals(open)) pad.postDelayed(() -> pad.setMode(PadView.EDIT), 1200);
+    }
+
+    private void tlog(String s) {
+        if (testLog) Log.d("CtrlTeste", (System.currentTimeMillis() - testT0) + " " + s);
+    }
+
+    private static String hex(byte[] b) {
+        StringBuilder s = new StringBuilder();
+        for (byte x : b) s.append(String.format("%02x", x & 0xFF));
+        return s.toString();
+    }
+
+    // ---------- importar / exportar ----------
+
+    private String configJson() {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("app", "controle-bluetooth");
+            o.put("v", 2);
+            o.put("cfg", cfg.toJson());
+            o.put("layout", pad.toJson());
+            return o.toString(2);
+        } catch (Exception e) { return "{}"; }
+    }
+
+    private void importJson(String text) {
+        try {
+            JSONObject o = new JSONObject(text.trim());
+            if (!"controle-bluetooth".equals(o.optString("app"))) throw new Exception();
+            cfg.fromJson(o.optJSONObject("cfg"));
+            JSONArray l = o.optJSONArray("layout");
+            if (l != null) pad.fromJson(l);
+            onEditChanged();
+            applyCfg();
+            toast("Configuração importada.");
+        } catch (Exception e) { toast("Esse texto/arquivo não é uma configuração deste app."); }
+    }
+
+    void exportFile() {
+        try {
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("application/json");
+            i.putExtra(Intent.EXTRA_TITLE, "controle-bluetooth.json");
+            startActivityForResult(i, REQ_EXPORT);
+        } catch (Exception e) { copyConfig(); }
+    }
+
+    void importFile() {
+        try {
+            Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("*/*");
+            startActivityForResult(i, REQ_IMPORT);
+        } catch (Exception e) { toast("Não deu para abrir os arquivos."); }
+    }
+
+    void copyConfig() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (cm == null) return;
+        cm.setPrimaryClip(ClipData.newPlainText("Controle Bluetooth", configJson()));
+        toast("Configuração copiada. Cole onde quiser guardar ou mandar.");
+    }
+
+    void pasteConfig() {
+        ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        ClipData clip = cm == null ? null : cm.getPrimaryClip();
+        if (clip == null || clip.getItemCount() == 0) { toast("Não tem nada copiado."); return; }
+        CharSequence t = clip.getItemAt(0).coerceToText(this);
+        importJson(t == null ? "" : t.toString());
     }
 
     @SuppressWarnings("MissingPermission")
@@ -437,7 +581,7 @@ public class MainActivity extends Activity implements PadView.Host {
     // ---------- edição ----------
 
     @Override
-    public void onEditChanged() { prefs.edit().putString(P_LAYOUT, pad.toJson()).apply(); }
+    public void onEditChanged() { prefs.edit().putString(P_LAYOUT, pad.toJson().toString()).apply(); }
 
     @Override
     public void onEditDone() { onEditChanged(); pad.invalidate(); }
@@ -451,12 +595,10 @@ public class MainActivity extends Activity implements PadView.Host {
 
     @Override
     public void buzz(int strength) {
-        if (vib == null || !prefs.getBoolean(P_VIB, true)) return;
-        try {
-            if (strength >= 2) vib.vibrate(VibrationEffect.createOneShot(18, 180));
-            else vib.vibrate(VibrationEffect.createOneShot(10, 90));
-        } catch (Exception ignored) { }
+        int ms = strength >= 2 ? cfg.vibMs : cfg.vibMs / 2;
+        if (vib == null || ms <= 0) return;
+        try { vib.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }
     }
 
-    private void toast(String s) { ui.post(() -> Toast.makeText(this, s, Toast.LENGTH_SHORT).show()); }
+    void toast(String s) { ui.post(() -> Toast.makeText(this, s, Toast.LENGTH_SHORT).show()); }
 }
