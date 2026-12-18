@@ -1,0 +1,55 @@
+plugins {
+    id 'com.android.application'
+}
+
+// número da versão = número da execução no GitHub Actions
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'io.github.pocoto1303.controlesz'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.pocoto1303.controlesz'
+        minSdk 28
+        targetSdk 34
+        versionCode run
+        versionName "0.1.${run}"
+    }
+
+    // usa a mesma tela de controle do Controle Bluetooth (código compartilhado)
+    sourceSets {
+        main.java.srcDirs += '../bt/src/main/java'
+    }
+
+    signingConfigs {
+        fixa {
+            storeFile file('../app/controle.keystore')
+            storePassword 'controle-na-tela'
+            keyAlias 'controle'
+            keyPassword 'controle-na-tela'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.fixa
+        }
+        debug {
+            signingConfig signingConfigs.fixa
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}

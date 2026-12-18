@@ -34,6 +34,7 @@ jobs:
           mkdir -p saida
           cp android/app/build/outputs/apk/release/app-release.apk saida/controle-na-tela.apk
           cp android/bt/build/outputs/apk/release/bt-release.apk saida/controle-bluetooth.apk
+          cp android/sz/build/outputs/apk/release/sz-release.apk saida/controle-sobreposto.apk
           cp dist/boosteroid-controle-extensao.zip dist/boosteroid-controle.user.js saida/
           echo "VERSAO=$(cat dist/versao.txt)" >> "$GITHUB_ENV"
 
@@ -48,6 +49,7 @@ jobs:
 
             - **controle-na-tela.apk**: app Android (abre o Boosteroid com o controle já ativo).
             - **controle-bluetooth.apk**: transforma o celular num controle Bluetooth para jogar na TV (funciona com o app oficial do Boosteroid).
+            - **controle-sobreposto.apk** (experimental): controle por cima do app oficial do Boosteroid no próprio celular, usando o Shizuku.
             - **boosteroid-controle-extensao.zip**: extensão para Lemur, Quetta, Kiwi ou PC.
             - **boosteroid-controle.user.js**: userscript (Tampermonkey/Violentmonkey).
 

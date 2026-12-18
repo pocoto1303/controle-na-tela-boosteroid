@@ -1,12 +1,13 @@
 package io.github.pocoto1303.controlebt;
 
-import android.app.Activity;
 import android.content.Context;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.view.Surface;
+
+import java.util.function.IntSupplier;
 
 /**
  * Giroscópio: mira (mexer o celular move o mouse ou o analógico direito) ou volante
@@ -16,17 +17,20 @@ import android.view.Surface;
  * Mira: girar o celular para a direita = câmera para a direita; inclinar o topo para trás = olhar para cima.
  */
 final class Gyro implements SensorEventListener {
-    private final Activity act;
+    /** Para onde vai o movimento de mouse da mira. */
+    interface Sink { void mouse(int buttons, int dx, int dy); }
+
     private final PadView pad;
-    private final MainActivity main;
+    private final IntSupplier rot;
+    private final Sink sink;
     private final SensorManager sm;
     private long lastTs;
     private float accX, accY, lastAngle;
     private boolean wasActive;
 
-    Gyro(MainActivity a, PadView p) {
-        act = a; main = a; pad = p;
-        sm = (SensorManager) a.getSystemService(Context.SENSOR_SERVICE);
+    Gyro(Context c, PadView p, IntSupplier rotation, Sink sink) {
+        pad = p; rot = rotation; this.sink = sink;
+        sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
     }
 
     boolean hasGyro() { return sm != null && sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE) != null; }
@@ -53,8 +57,7 @@ final class Gyro implements SensorEventListener {
     /** Volante: o jeito que o celular está agora passa a ser o "reto". */
     void zeroSteer() { pad.cfg.steerZero = lastAngle; }
 
-    @SuppressWarnings("deprecation")
-    private int rotation() { return act.getWindowManager().getDefaultDisplay().getRotation(); }
+    private int rotation() { return rot.getAsInt(); }
 
     @Override
     public void onSensorChanged(SensorEvent e) {
@@ -87,7 +90,7 @@ final class Gyro implements SensorEventListener {
                 accY += v * dt * 700 * c.gyroSens;
                 int ix = (int) accX, iy = (int) accY;
                 accX -= ix; accY -= iy;
-                if (ix != 0 || iy != 0) main.onMouse(pad.mouseBits(), ix, iy, 0);
+                if (ix != 0 || iy != 0) sink.mouse(pad.mouseBits(), ix, iy);
             } else {
                 pad.setGyroStick(clamp(h * .6f * c.gyroSens), clamp(v * .6f * c.gyroSens));
             }

@@ -100,7 +100,12 @@ final class PadView extends View {
         void onEditDone();
         void onResetAsk();
         void buzz(int strength);     // vibração (1 = leve, 2 = normal)
+        /** Item do botão central (0 = personalizar ... 4 = jogadores). true = o host cuidou. */
+        default boolean onMenuItem(int i) { return false; }
     }
+
+    /** Desenhado por cima de outro app: sem fundo, sem aba de cima e sem LEDs. */
+    boolean overlay;
 
     static final int PLAY = 0, EDIT = 1, KEYS = 2, MOUSE = 3;
 
@@ -545,6 +550,7 @@ final class PadView extends View {
             for (int i = 0; i < MENU_ANG.length; i++)
                 if (Math.hypot(x - menuItemX(i), y - menuItemY(i)) < rad(menuEl) * .72f) {
                     menuOpen = false; host.buzz(2);
+                    if (host.onMenuItem(i)) { invalidate(); return; }
                     switch (i) {
                         case 0: setMode(EDIT); break;
                         case 1: setMode(KEYS); break;
@@ -932,7 +938,7 @@ final class PadView extends View {
     @Override
     protected void onDraw(Canvas c) {
         float W = W(), H = H();
-        drawFrame(c, W, H);
+        if (overlay) drawOverlayTab(c); else drawFrame(c, W, H);
         boolean dim = cfg.opacity < .99f && mode == PLAY;
         if (dim) c.saveLayerAlpha(0, 0, W, H, Math.round(cfg.opacity * 255));
         for (El e : els) if (e.kind == El.AREA && (!e.hidden || mode == EDIT)) drawArea(c, e);
@@ -965,7 +971,7 @@ final class PadView extends View {
         if (mode == EDIT) drawEdit(c);
         else if (mode == KEYS) drawKeyboard(c);
         else if (mode == MOUSE) drawMouse(c);
-        if (cfg.ledAnim && mode != KEYS && mode != MOUSE) postInvalidateDelayed(33);
+        if (cfg.ledAnim && !overlay && mode != KEYS && mode != MOUSE) postInvalidateDelayed(33);
     }
 
     private T elTouch(El e) {
@@ -1028,6 +1034,20 @@ final class PadView extends View {
         drawLed(c, ledNotch, "ln", 0f, 4200);
         drawLed(c, ledL, "ll", .3f, 2600);
         drawLed(c, ledR, "lr", .6f, 2600);
+    }
+
+    /** Sobreposto: só a abinha de baixo, que esconde os controles. */
+    private void drawOverlayTab(Canvas c) {
+        tabRect(rf);
+        fill.setColor(0xA0121212);
+        c.drawRoundRect(rf, 14 * dp, 14 * dp, fill);
+        float tx = rf.centerX(), tw = rf.width(), top = rf.top;
+        line.setColor(0xE0FFFFFF); line.setStrokeWidth(2.4f * dp);
+        float cy1 = top + tw * .45f;
+        c.drawLine(tx - tw * .17f, cy1 - tw * .08f, tx, cy1 + tw * .09f, line);
+        c.drawLine(tx, cy1 + tw * .09f, tx + tw * .17f, cy1 - tw * .08f, line);
+        text.setTypeface(regular); text.setTextSize(Math.max(9 * dp, tw * .17f)); text.setColor(0xC0FFFFFF);
+        c.drawText("Ocultar", tx, top + tw * 1.05f, text);
     }
 
     private void drawTvIcon(Canvas c, float x, float y, float u, int col) {

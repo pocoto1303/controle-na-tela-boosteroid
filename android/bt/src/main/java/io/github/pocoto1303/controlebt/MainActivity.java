@@ -75,7 +75,7 @@ public class MainActivity extends Activity implements PadView.Host {
         pad = new PadView(this, this);
         pad.cfg = cfg;
         try { pad.fromJson(new JSONArray(prefs.getString(P_LAYOUT, "[]"))); } catch (Exception ignored) { }
-        gyro = new Gyro(this, pad);
+        gyro = new Gyro(this, pad, this::displayRotation, (bt, mx, my) -> onMouse(bt, mx, my, 0));
         setContentView(pad);
         // só para os prints de teste automático
         if (getIntent().getBooleanExtra("demo", false)) pad.postDelayed(pad::demo, 800);
@@ -83,14 +83,14 @@ public class MainActivity extends Activity implements PadView.Host {
         testHooks(getIntent());
         immersive();
         setStatus();
-        if (hasPerms()) startBt(); else askPerms();
+        if (useBluetooth()) { if (hasPerms()) startBt(); else askPerms(); }
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         immersive();
-        if (hid == null && !starting && hasPerms()) startBt();
+        if (useBluetooth() && hid == null && !starting && hasPerms()) startBt();
         gyro.update();
     }
 
@@ -337,7 +337,15 @@ public class MainActivity extends Activity implements PadView.Host {
         catch (Exception e) { return "aparelho"; }
     }
 
-    private void setStatus() {
+    /** A versão sobreposta (Shizuku) usa a mesma tela, sem Bluetooth. */
+    protected boolean useBluetooth() { return true; }
+
+    protected PadView pad() { return pad; }
+
+    @SuppressWarnings("deprecation")
+    int displayRotation() { return getWindowManager().getDefaultDisplay().getRotation(); }
+
+    protected void setStatus() {
         ui.post(() -> {
             if (host != null) { pad.status = 2; pad.statusText = name(host); }
             else if (error != null) { pad.status = 0; pad.statusText = error; }
@@ -456,7 +464,7 @@ public class MainActivity extends Activity implements PadView.Host {
     private String lastPadLog;
     private final long testT0 = System.currentTimeMillis();
 
-    private void testHooks(Intent it) {
+    protected void testHooks(Intent it) {
         String c = it.getStringExtra("config");
         if (c != null) {
             try { importJson(new String(Base64.decode(c, Base64.URL_SAFE), StandardCharsets.UTF_8)); } catch (Exception ignored) { }

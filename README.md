@@ -33,6 +33,15 @@ App separado que transforma o celular num **controle Bluetooth** comum. A TV, o 
 - **Conectar:** aba ⌃ embaixo › "Ficar visível" e parear pela TV (Configurações › Controles/Bluetooth), ou parear pelo celular e escolher a TV em "Conectar a uma TV ou aparelho". Depois, o app reconecta sozinho na última TV. O status aparece na aba de cima.
 - Funciona melhor em Android TV, Google TV, Fire TV, TV box e PC. Alguns celulares não permitem virar controle Bluetooth; nesse caso o app avisa. Deixe o app aberto enquanto joga.
 
+## Controle Sobreposto (experimental, com Shizuku)
+
+Para usar os nossos botões **por cima do app oficial do Boosteroid no próprio celular**. Com o [Shizuku](https://shizuku.rikka.app/) (ativado pela Depuração sem fio, sem root), o app cria um **controle virtual de verdade** no celular, pela ferramenta `hid` do próprio Android. Para o sistema e para o Boosteroid, é como se um controle estivesse conectado. Os botões são desenhados por cima de qualquer app, com o mesmo visual e as mesmas personalizações do Controle Bluetooth.
+
+- [Baixar o controle-sobreposto.apk](https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/controle-sobreposto.apk) (Android 9 ou mais novo).
+- No app: aba ⌃ embaixo › siga os 3 passos (Shizuku ligado, permissão, aparecer sobre outros apps) › "Ligar e sair para abrir o Boosteroid".
+- A abinha "Ocultar" esconde o controle (fica uma bolinha arrastável para trazer de volta). Botão central › Personalizar abre o app para mudar os botões.
+- Depois que o celular reinicia, é preciso iniciar o Shizuku de novo.
+
 ## Atualização automática
 
 Tudo sai deste repositório. Quando o arquivo `dist/boosteroid-controle.user.js` muda na branch `main`:
