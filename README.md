@@ -25,7 +25,10 @@ App separado que transforma o celular num **controle Bluetooth** comum. A TV, o 
 - Visual no estilo do app de gamepad oficial: botões pretos brilhantes, gatilhos em trapézio, direcional metálico, LEDs roxos/rosa andando nas linhas e anel colorido nos botões apertados. Vibra a cada toque.
 - Botões de controle de Xbox: A, B, X, Y, LB, RB, LT, RT, View, Menu, LTS, RTS, direcional e os dois analógicos. Os analógicos **aparecem onde o dedo encosta** em cada metade da tela (ou ficam fixos, nas Opções).
 - Botão central: abre **Teclado** (com Shift/Ctrl/Alt e setas, dá para segurar teclas), **Mouse** (touchpad, cliques e rolagem) e **Personalizar**.
-- **Personalizar:** arraste para mover, use a pinça (ou − / +) para mudar o tamanho e oculte o que não usa. Em Opções: analógico fixo ou flutuante, transparência, vibração e LEDs.
+- **Personalizar:** arraste para mover, use a pinça (ou − / +) para mudar o tamanho e oculte o que não usa.
+  - **Função** de cada botão: várias funções juntas (controle, teclado ou mouse), cada uma com seu **atraso** e a opção **Só ao soltar**; "Mover a câmera enquanto segura"; "Liga o giroscópio enquanto segura".
+  - **Adicionar:** botão novo, cópia de um botão ou **área de câmera** (deslizar o dedo nela move a câmera como mouse, exato e parando na hora).
+- **Opções:** vibração (padrão 30 ms), transparência, analógico fixo ou flutuante, **temas dos LEDs** (roxo e rosa, azul, verde, vermelho, dourado, branco, arco-íris), **giroscópio** (mira pelo mouse ou pelo analógico direito, girando ou inclinando o celular; volante para corrida) e **importar/exportar** a configuração (arquivo ou copiar e colar).
 - **Conectar:** aba ⌃ embaixo › "Ficar visível" e parear pela TV (Configurações › Controles/Bluetooth), ou parear pelo celular e escolher a TV em "Conectar a uma TV ou aparelho". Depois, o app reconecta sozinho na última TV. O status aparece na aba de cima.
 - Funciona melhor em Android TV, Google TV, Fire TV, TV box e PC. Alguns celulares não permitem virar controle Bluetooth; nesse caso o app avisa. Deixe o app aberto enquanto joga.
 
