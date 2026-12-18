@@ -1,0 +1,980 @@
+--------- beginning of system
+12-18 04:17:53.988   448  2605 D OomAdjuster: Not killing cached processes
+12-18 04:17:54.005   448  2605 I ActivityManager: Force stopping io.github.pocoto1303.controlebt appid=10174 user=0: from pid 7743
+--------- beginning of main
+12-18 04:17:54.007   994  1333 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3280 bta_dm_eir_update_uuid: EIR Removing UUID=0x1124 from extended inquiry response
+12-18 04:17:54.007   994  1333 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:2975 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-18 04:17:54.008   994  1263 W bt_btif : packages/modules/Bluetooth/system/main/bte_logmsg.cc:194 LogMsg: disabling hid device service now
+12-18 04:17:54.008   994  1263 W bt_btif : packages/modules/Bluetooth/system/main/bte_logmsg.cc:194 LogMsg: registering hid host now
+12-18 04:17:54.008   994  1333 I bt_l2cap: packages/modules/Bluetooth/system/stack/l2cap/l2c_api.cc:168 L2CA_Register: L2CAP Registered service classic PSM: 0x0011
+12-18 04:17:54.008   994  1333 I bt_l2cap: packages/modules/Bluetooth/system/stack/l2cap/l2c_api.cc:168 L2CA_Register: L2CAP Registered service classic PSM: 0x0013
+12-18 04:17:54.008   994  1333 I bluetooth: packages/modules/Bluetooth/system/stack/gatt/gatt_api.cc:1125 GATT_Register: Allocated name:GattClient uuid:743dfbd8-82e1-df8f-f37d-c337af7b56e8 gatt_if:5 eatt_support:0
+12-18 04:17:54.009   994   994 I HidDeviceService: IBinder.unlinkToDeath() ok
+12-18 04:17:54.009   448  2605 I ActivityManager: Killing 7681:io.github.pocoto1303.controlebt/u0a174 (adj 0): stop io.github.pocoto1303.controlebt due to from pid 7743
+12-18 04:17:54.010   448  2605 W ActivityTaskManager: Force removing ActivityRecord{8e0732a u0 io.github.pocoto1303.controlebt/.MainActivity} t18 f}}: app died, no saved state
+12-18 04:17:54.015   448  2605 W InputManager-JNI: Input channel object '451f453 io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity (client)' was disposed without first being removed with the input manager!
+12-18 04:17:54.017   448  2605 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{8e0732a u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-18 04:17:54.018   448  2605 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{8e0732a u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-18 04:17:54.018   448  2605 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{8e0732a u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-18 04:17:54.018   448  2605 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{8e0732a u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-18 04:17:54.023   288   288 I Zygote  : Process 7681 exited due to signal 9 (Killed)
+--------- beginning of kernel
+12-18 04:17:54.295     0     0 I binder  : undelivered transaction 842105, process died.
+12-18 04:17:54.027   448   520 I libprocessgroup: Successfully killed process cgroup uid 10174 pid 7681 in 12ms
+12-18 04:17:54.029   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aa4d0
+12-18 04:17:54.029   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab250
+12-18 04:17:54.029   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aa170
+12-18 04:17:54.029   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aaa70
+12-18 04:17:54.029   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aa170
+12-18 04:17:54.029   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab250
+12-18 04:17:54.030   369   369 E ClientCache: failed to get buffer, invalid process token
+12-18 04:17:54.031   369   369 E BpTransactionCompletedListener: Failed to transact (-32)
+12-18 04:17:54.044   448  1626 V ActivityManager: Got obituary of 7681:io.github.pocoto1303.controlebt
+12-18 04:17:54.044   448   510 V WindowManager: Unknown focus tokens, dropping reportFocusChanged
+12-18 04:17:54.044   448   510 W ActivityManager: setHasOverlayUi called on unknown pid: 7681
+12-18 04:17:54.044  1058  1058 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-18 04:17:54.046   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aa3b0
+12-18 04:17:54.047   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a8190
+12-18 04:17:54.050   994  1304 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-18 04:17:54.052   448  1683 W AppSearchIcing: icing-search-engine.cc:217: Error: 5, Message: Document (com.google.android.googlequicksearchbox$OneSearchZeroStateGoogleSuggestions/default, zp) not found.
+12-18 04:17:54.053  1058  2092 D OneSearchSuggestProvider: Created the binder channel successfully for end point service =com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService , mChannel=Q0{delegate=L0{logId=45, target=directaddress:///AndroidComponentAddress%5BIntent%20%7B%20act=grpc.io.action.BIND%20cmp=com.google.android.googlequicksearchbox/com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService%20%7D%5D}} , mOneSearchConnection=y1.J@819f267
+12-18 04:17:54.055   994  1304 D BtGatt.ScanManager: uid 10119 isForeground true scanMode 1
+12-18 04:17:54.056   994  1304 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-18 04:17:54.060  1627  1956 I AiAiEcho: Predicting[0]: 
+12-18 04:17:54.060  1627  1956 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-18 04:17:54.077  1023  1023 D CarrierSvcBindHelper: onHandleForceStop: [io.github.pocoto1303.controlebt]
+12-18 04:17:54.083  1023  1023 D CarrierSvcBindHelper: No carrier app for: 0
+12-18 04:17:54.095  1627  1956 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-18 04:17:54.099  1627  1956 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-18 04:17:54.116  1802  1802 I A       : Created gRPC endpoint to "search" for service class com.google.android.apps.search.googleapp.search.suggest.plugins.onesearch.server.OneSearchSuggestService
+12-18 04:17:54.121  1058  1058 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARING
+12-18 04:17:54.121  1058  1058 D MainContentCaptureSession: Flushing 33 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARED
+12-18 04:17:54.137  1802  2225 I A       : group apa_head_suggest not present without account in *
+12-18 04:17:54.140  1802  2225 I A       : incrementApaDataDownloadStoreStatus(latency = PT0.011S, appVersion = 13.17.16.23, status = NOT_FOUND, locale = *, fileGroupnames = apa_head_suggest, accountScoped = false, localGroupsAvailable = false, timeSinceSearchBoot = Optional[PT2M34.512S] (ONE_TO_FIVE_MINUTES), timeSinceDataDownloadInit = PT1M16.103S (ONE_TO_FIVE_MINUTES))
+12-18 04:17:54.141  1802  2225 I A       : incrementApaDataDownloadStoreStatusNotFound(appVersion = 13.17.16.23, locale = *, groupName = apa_head_suggest, accountScoped = false, foundGroups = 0, status = 0, localGroupsAvailable = false)
+12-18 04:17:54.171   448  1626 D CompatibilityChangeReporter: Compat change id reported: 161252188; UID 10174; state: DISABLED
+12-18 04:17:54.171  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-18 04:17:54.171   448  1626 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pocoto1303.controlebt/.MainActivity (has extras)} from uid 2000
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 265464455; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 265452344; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 266124927; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 265451093; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 265456536; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 255940284; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 236283604; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 263959004; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 264304459; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 264301586; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 254631730; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 273509367; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 263259275; UID 10174; state: DISABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 194480991; UID 10174; state: ENABLED
+12-18 04:17:54.172   448  1626 D CompatibilityChangeReporter: Compat change id reported: 174042980; UID 10174; state: DISABLED
+12-18 04:17:54.173  1058  1058 D MainContentCaptureSession: Flushing 0 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_ROOT
+12-18 04:17:54.175   448  1626 D CompatibilityChangeReporter: Compat change id reported: 184838306; UID 10174; state: DISABLED
+12-18 04:17:54.175   448  1626 D CompatibilityChangeReporter: Compat change id reported: 185004937; UID 10174; state: DISABLED
+12-18 04:17:54.175   448  1626 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10174; state: DISABLED
+12-18 04:17:54.175   448  1626 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10174; state: DISABLED
+12-18 04:17:54.176  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-18 04:17:54.176  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, false)
+12-18 04:17:54.176  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-18 04:17:54.176  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-18 04:17:54.183   448  1626 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10174; state: ENABLED
+12-18 04:17:54.183   448  1626 D CompatibilityChangeReporter: Compat change id reported: 205907456; UID 10174; state: ENABLED
+12-18 04:17:54.185  1802  2262 I A       : Using proto config with mendel
+12-18 04:17:54.185  1802  2262 W A       : Queue length for executor EventBus is now 11. Perhaps some tasks are too long, or the pool is too small.
+12-18 04:17:54.193  1802  2262 I A       : Using proto config with mendel
+12-18 04:17:54.194  1627  1627 W ContentCaptureService: handleSendEvents() received empty list of events
+12-18 04:17:54.207   794   852 W Parcel  : Expecting binder but got null!
+12-18 04:17:54.211   448  2605 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10174; state: DISABLED
+12-18 04:17:54.211   448  2605 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10174; state: DISABLED
+12-18 04:17:54.212   448   788 D CoreBackPreview: Window{84b3027 u0 Splash Screen io.github.pocoto1303.controlebt}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@c584c7d, mPriority=0}
+12-18 04:17:54.213   794   842 D SplashScreenView: Build android.window.SplashScreenView{3f8cd41 V.E...... ......ID 0,0-0,0}
+12-18 04:17:54.213   794   842 D SplashScreenView: Icon: view: android.widget.ImageView{bf62e6 V.ED..... ......I. 0,0-0,0 #10204dd android:id/splashscreen_icon_view} drawable: com.android.wm.shell.startingsurface.SplashscreenIconDrawableFactory$ImmobileIconDrawable@5836027 size: 420
+12-18 04:17:54.213   794   842 D SplashScreenView: Branding: view: android.view.View{56602d4 G.ED..... ......I. 0,0-0,0 #10204dc android:id/splashscreen_branding_view} drawable: null size w: 0 h: 0
+12-18 04:17:54.213   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aa710
+12-18 04:17:54.214   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a8cd0
+12-18 04:17:54.263   448   510 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10174; state: DISABLED
+12-18 04:17:54.264   448   510 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10174; state: DISABLED
+12-18 04:17:54.264   448   510 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10174; state: DISABLED
+12-18 04:17:54.264   448   510 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10174; state: ENABLED
+12-18 04:17:54.265   448   519 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10174; state: ENABLED
+12-18 04:17:54.267  1058  1058 D MainContentCaptureSession: Flushing 1 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=FULL
+12-18 04:17:54.308   288   288 D Zygote  : Forked child process 7758
+12-18 04:17:54.311   448   519 I ActivityManager: Start proc 7758:io.github.pocoto1303.controlebt/u0a174 for next-top-activity {io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity}
+12-18 04:17:54.328   448   510 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.952 fontWeightAdjustment=0}
+12-18 04:17:54.364   448   510 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.952 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-18 04:17:54.371   448   510 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.952 fontWeightAdjustment=0} for displayId=0
+12-18 04:17:54.383  7758  7758 I 1303.controlebt: Late-enabling -Xcheck:jni
+12-18 04:17:54.508  7758  7758 I 1303.controlebt: Using CollectorTypeCC GC.
+12-18 04:17:54.536  1058  1058 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.952 fontWeightAdjustment=0}
+12-18 04:17:54.536  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:54.536  1058  1058 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-18 04:17:54.536  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:54.536  1058  1058 D b/254119092: destroyExistingTaskbar: null
+12-18 04:17:54.536  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:54.536  1058  1058 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-18 04:17:54.536  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:54.539   448   510 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.1023 fontWeightAdjustment=0}
+12-18 04:17:54.541  1058  1058 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.952 fontWeightAdjustment=0}
+12-18 04:17:54.549   794   831 V WindowManagerShell: Display changed: 0
+12-18 04:17:54.550  7758  7758 W 1303.controlebt: Unexpected CPU variant for x86: x86_64.
+12-18 04:17:54.550  7758  7758 W 1303.controlebt: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-18 04:17:54.563   448  1140 W system_server: Long monitor contention with owner android.display (510) at void com.android.server.display.DisplayManagerService.performTraversalInternal(android.view.SurfaceControl$Transaction)(DisplayManagerService.java:753) waiters=1 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 132ms
+12-18 04:17:54.574   448   899 W system_server: Long monitor contention with owner android.display (510) at void com.android.server.display.DisplayManagerService.performTraversalInternal(android.view.SurfaceControl$Transaction)(DisplayManagerService.java:753) waiters=7 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 184ms
+12-18 04:17:54.575   397   406 I adbd    : jdwp connection from 7758
+12-18 04:17:54.577   448  2020 W system_server: Long monitor contention with owner android.display (510) at void com.android.server.display.DisplayManagerService.performTraversalInternal(android.view.SurfaceControl$Transaction)(DisplayManagerService.java:753) waiters=9 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 187ms
+12-18 04:17:54.582   448  2601 W system_server: Long monitor contention with owner android.display (510) at void com.android.server.display.DisplayManagerService.performTraversalInternal(android.view.SurfaceControl$Transaction)(DisplayManagerService.java:753) waiters=14 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 187ms
+12-18 04:17:54.584   448  1936 W system_server: Long monitor contention with owner android.display (510) at void com.android.server.display.DisplayManagerService.performTraversalInternal(android.view.SurfaceControl$Transaction)(DisplayManagerService.java:753) waiters=17 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 188ms
+12-18 04:17:54.586   448  1935 W system_server: Long monitor contention with owner android.display (510) at void com.android.server.display.DisplayManagerService.performTraversalInternal(android.view.SurfaceControl$Transaction)(DisplayManagerService.java:753) waiters=18 in android.view.DisplayInfo com.android.server.display.DisplayManagerService.getDisplayInfoInternal(int, int) for 172ms
+12-18 04:17:54.593  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.595   448   519 W system_server: Long monitor contention with owner android.display (510) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1128) waiters=0 in void com.android.server.wm.ActivityTaskManagerService$LocalService.onProcessMapped(int, com.android.server.wm.WindowProcessController) for 284ms
+12-18 04:17:54.595   448   519 W ActivityManager: Slow operation: 332ms so far, now at startProcess: done updating pids map
+12-18 04:17:54.595   448  2606 W system_server: Long monitor contention with owner android.display (510) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1128) waiters=1 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow, android.view.SurfaceControl$Transaction, int) for 210ms
+12-18 04:17:54.595   448  2606 I WindowManager: finishDrawing of orientation change: Window{84b3027 u0 Splash Screen io.github.pocoto1303.controlebt} 1ms
+12-18 04:17:54.595   448   511 W system_server: Long monitor contention with owner android.display (510) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1128) waiters=2 in void com.android.server.wm.WindowAnimator.lambda$new$1(long) for 198ms
+12-18 04:17:54.602   448  1626 W system_server: Long monitor contention with owner ActivityManager:procStart (519) at void com.android.server.am.ProcessList.lambda$handleProcessStart$1(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, int, java.lang.String, java.lang.String, java.lang.String, long)(ProcessList.java:1979) waiters=0 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 288ms
+12-18 04:17:54.603   794   794 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.1021 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-18 04:17:54.604   448  1327 W system_server: Long monitor contention with owner ActivityManager:procStart (519) at void com.android.server.am.ProcessList.lambda$handleProcessStart$1(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, int, java.lang.String, java.lang.String, java.lang.String, long)(ProcessList.java:1979) waiters=1 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, java.lang.String, int) for 293ms
+12-18 04:17:54.605   448   510 I InputManager-JNI: Viewport [0] to add: local:4619827259835644672, isActive: true
+12-18 04:17:54.608  1513  1513 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.952 fontWeightAdjustment=0}
+12-18 04:17:54.609   794   794 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.1021 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.939 fontWeightAdjustment=0}
+12-18 04:17:54.609   369   377 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-18 04:17:54.610   794   794 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-18 04:17:54.624  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-18 04:17:54.632  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.632  1513  1513 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=true
+12-18 04:17:54.632  1513  1513 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-18 04:17:54.632  1513  1513 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=landscape_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-18 04:17:54.645  1513  1513 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-18 04:17:54.647  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.647  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.647  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.647  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.647  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.647  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_bottom4dp_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_port
+12-18 04:17:54.674  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.675  1513  1513 I InputMethodEntryManager: InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-18 04:17:54.718  1058  1058 D b/254119092: DisplayInfoChangeListener#CHANGE_ROTATION
+12-18 04:17:54.718  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:54.722   448   601 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO | 
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.723   448   601 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.724   448   601 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:54.729   794   794 V MotionLayout: .(MotionLayout.java:48) transitionToStart 
+12-18 04:17:54.747  7758  7758 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10174; state: ENABLED
+12-18 04:17:54.753   448   448 W Looper  : Slow dispatch took 135ms main h=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate c=null m=2
+12-18 04:17:54.761  1513  1513 I InputMethodEntryManager: InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():826 update loading task with resetImplicitlyEnabledEntries is false
+12-18 04:17:54.761  1513  1513 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-18 04:17:54.800  6671  7752 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-18 04:17:54.803  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:54.804  1513  1513 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-18 04:17:54.808  7758  7758 W ziparchive: Unable to open '/data/app/~~_I2yuw0VKSBO_vts-hPHlA==/io.github.pocoto1303.controlebt-WC4mZYPUfSrAuIKyQ2itow==/base.dm': No such file or directory
+12-18 04:17:54.808  7758  7758 W ziparchive: Unable to open '/data/app/~~_I2yuw0VKSBO_vts-hPHlA==/io.github.pocoto1303.controlebt-WC4mZYPUfSrAuIKyQ2itow==/base.dm': No such file or directory
+12-18 04:17:54.812  7758  7758 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~_I2yuw0VKSBO_vts-hPHlA==/io.github.pocoto1303.controlebt-WC4mZYPUfSrAuIKyQ2itow==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~_I2yuw0VKSBO_vts-hPHlA==/io.github.pocoto1303.controlebt-WC4mZYPUfSrAuIKyQ2itow==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.pocoto1303.controlebt
+12-18 04:17:54.823  1513  1513 W StyleResolver: StyleResolver.resolveValue():233 Invalid variable: color_silk_surface_background
+12-18 04:17:54.825  7758  7758 V GraphicsEnvironment: ANGLE Developer option for 'io.github.pocoto1303.controlebt' set to: 'default'
+12-18 04:17:54.827  7758  7758 V GraphicsEnvironment: ANGLE GameManagerService for io.github.pocoto1303.controlebt: false
+12-18 04:17:54.828  7758  7758 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-18 04:17:54.828   794   831 W Looper  : Slow dispatch took 94ms wmshell.main h=android.os.Handler c=com.android.wm.shell.bubbles.BubbleViewInfoTask$$ExternalSyntheticLambda0@2fed385 m=0
+12-18 04:17:54.837  7758  7758 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-18 04:17:54.838  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, true)
+12-18 04:17:54.838  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-18 04:17:54.838  7758  7758 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-18 04:17:54.842   448   510 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1024 fontWeightAdjustment=0}
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: No service published for: ethernet
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$136.createService(SystemServiceRegistry.java:1809)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1908)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1585)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2120)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:900)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1590)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2556)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2530)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:545)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Unknown Source:0)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1192)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0$android-app-LoadedApk$ReceiverDispatcher$Args(LoadedApk.java:1790)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:288)
+12-18 04:17:54.843   971   991 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-18 04:17:54.846   448   510 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.3 s.1024 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-18 04:17:54.848   448   510 I WindowManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1024 fontWeightAdjustment=0} for displayId=0
+12-18 04:17:54.849  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-18 04:17:54.849  1513  1513 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-18 04:17:54.880  1513  1513 I InputMethodEntryManager: InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-18 04:17:54.881  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 2400
+12-18 04:17:54.900  1513  1832 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: 2022081613
+12-18 04:17:54.901  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-18 04:17:54.906  6611  6688 I NearbySharing: Screen is already unlocked, skipping invalidate [CONTEXT service_id=194 ]
+12-18 04:17:54.922  7758  7777 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-18 04:17:54.923  7758  7777 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-18 04:17:54.924  7758  7777 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-18 04:17:54.941  1802  2225 W A       : Batch timed out; batchId=2 taskId=-1000007
+12-18 04:17:54.952  6671  7752 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-18 04:17:54.954   448   510 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1095 fontWeightAdjustment=0}
+12-18 04:17:54.957  6671  7752 I GmsDebugLogger: [73] 1801
+12-18 04:17:54.963  1513  1832 I SP      : Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false
+12-18 04:17:54.965   794   831 V WindowManagerShell: Display changed: 0
+12-18 04:17:54.998   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a7cb0
+12-18 04:17:55.001   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab190
+12-18 04:17:55.001   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab130
+12-18 04:17:55.001   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aa9b0
+12-18 04:17:55.010   448   510 I InputManager-JNI: Viewport [0] to add: local:4619827259835644672, isActive: true
+12-18 04:17:55.012   448   508 W Looper  : Slow dispatch took 116ms android.ui h=android.os.Handler c=android.database.ContentObserver$$ExternalSyntheticLambda0@c6e5b93 m=0
+12-18 04:17:55.020  6671  7752 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-18 04:17:55.024  1513  1513 I DictionarySuperpacksManager: DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():61 onEnabledInputMethodEntriesChanged
+12-18 04:17:55.025  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.026  1513  1513 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-18 04:17:55.026  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.026  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.026  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.026  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.026  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.026  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_bottom4dp_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_port
+12-18 04:17:55.079   448   601 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO | 
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.079   448   601 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-18 04:17:55.094  6671  7752 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-18 04:17:55.102  6611  6688 I NearbySharing: Screen is already unlocked, skipping invalidate [CONTEXT service_id=194 ]
+12-18 04:17:55.105  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.123  6671  6677 I gle.android.gms: Compiler allocated 4722KB to compile boolean zec.j(int, zdr, java.util.List, zeb)
+12-18 04:17:55.138  1058  1058 D b/254119092: TaskbarManager#mComponentCallbacks.onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1024 fontWeightAdjustment=0}
+12-18 04:17:55.138  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:55.138  1058  1058 D b/254119092: ComponentCallbacks#onConfigurationChanged() configDiffForRecreate={CONFIG_ORIENTATION, CONFIG_SCREEN_SIZE, CONFIG_WINDOW_CONFIGURATION}
+12-18 04:17:55.138  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:55.138  1058  1058 D b/254119092: destroyExistingTaskbar: null
+12-18 04:17:55.138  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:55.138  1058  1058 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-18 04:17:55.138  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:55.139  1058  1058 D b/254119092: DisplayController#onConfigurationChanged: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1024 fontWeightAdjustment=0}
+12-18 04:17:55.142  1513  1513 W GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1557 onConfigurationChanged() : NewConfig = {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.3 s.1024 fontWeightAdjustment=0}
+12-18 04:17:55.142  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onConfigurationChanged():1575 changedMask : 20000480
+12-18 04:17:55.142  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.142  1513  1513 I KeyboardModeManager: KeyboardModeManager.setInputView():364 setInputView() : supportsOneHandedMode=false
+12-18 04:17:55.143  1513  1513 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-18 04:17:55.143  1513  1513 I KeyboardModeManager: KeyboardModeManager.setInputView():356 setInputView() : entry=hwn{languageTag=en-US, variant=qwerty, hasLocalizedResources=true, conditionCacheKey=_device=phone_device_size=default_enable_adaptive_text_editing=true_enable_inline_suggestions_on_client_side=false_enable_large_tablet_batch_1=false_enable_large_tablet_batch_2=false_enable_more_candidates_view_for_multilingual=false_enable_nav_redesign=false_enable_number_row=false_enable_preemptive_decode=true_enable_secondary_symbols=false_expressions=normal_four_or_more_letter_rows=false_keyboard_mode=normal_language=en-US_orientation=portrait_physical_keyboard=qwerty_show_secondary_digits=true_show_suggestions=true_split_with_duplicate_keys=true_variant=qwerty, imeDef.stringId=ime_english_united_states, imeDef.className=com.google.android.apps.inputmethod.libs.latin5.LatinIme, imeDef.languageTag=en-US}
+12-18 04:17:55.144  1513  1513 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-18 04:17:55.144  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.144  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.152   794   794 I WallpaperService: Retry updateSurface because bounds changed from relayout: Rect(0, 0 - 1080, 2400) -> Rect(0, 0 - 2400, 1080)
+12-18 04:17:55.153   794   794 I Choreographer: Skipped 32 frames!  The application may be doing too much work on its main thread.
+12-18 04:17:55.158  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.158  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.159  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-18 04:17:55.172   794   794 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1093 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 128 - 1080, 2337) mMaxBounds=Rect(0, 0 - 1080, 2400) mDisplayRotation=ROTATION_0 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} as.4 s.1021 fontWeightAdjustment=0}
+12-18 04:17:55.175   369   399 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-18 04:17:55.195   448  1923 I WindowManager: finishDrawing of orientation change: Window{38bd25c u0 ScreenDecorOverlay} 193ms
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: No service published for: ethernet
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: android.os.ServiceManager$ServiceNotFoundException: No service published for: ethernet
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:166)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$136.createService(SystemServiceRegistry.java:1809)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry$CachedServiceFetcher.getService(SystemServiceRegistry.java:1908)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:1585)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.app.ContextImpl.getSystemService(ContextImpl.java:2120)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.content.ContextWrapper.getSystemService(ContextWrapper.java:900)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.isEthernetSupported(Tethering.java:1590)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.makeSupportedDownstreams(Tethering.java:2556)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateSupportedDownstreams(Tethering.java:2530)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.updateConfiguration(Tethering.java:545)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering.-$$Nest$mupdateConfiguration(Unknown Source:0)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at com.android.networkstack.tethering.Tethering$StateReceiver.onReceive(Tethering.java:1192)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args.lambda$getRunnable$0$android-app-LoadedApk$ReceiverDispatcher$Args(LoadedApk.java:1790)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.app.LoadedApk$ReceiverDispatcher$Args$$ExternalSyntheticLambda0.run(Unknown Source:2)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.os.Looper.loop(Looper.java:288)
+12-18 04:17:55.196   971   991 E SystemServiceRegistry: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-18 04:17:55.201  6671  7752 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-18 04:17:55.201  6671  7752 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-18 04:17:55.204  1058  1058 D b/254119092: DisplayInfoChangeListener#CHANGE_ROTATION
+12-18 04:17:55.204  1058  1058 D b/254119092: mActivity and mContext agree taskbarIsPresent=false
+12-18 04:17:55.204  1058  1058 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARING
+12-18 04:17:55.204  1058  1058 D MainContentCaptureSession: Flushing 2 event(s) for act:com.google.android.apps.nexuslauncher/.NexusLauncherActivity [state=2 (ACTIVE), disabled=false], reason=VIEW_TREE_APPEARED
+12-18 04:17:55.226  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.226  1513  1513 I InputMethodEntryManager: InputMethodEntryManager.startLoadingInputMethodEntrySettings():739 Start loading input method entry settings: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}]
+12-18 04:17:55.259  6671  7751 W Vision  : Request for optional module download of ocr failed. Request again.
+12-18 04:17:55.259  6671  7751 W Vision  : Would have logged:
+12-18 04:17:55.259  6671  7751 W Vision  : # dsae@37884fe7
+12-18 04:17:55.259  6671  7751 I Vision  : Schedule retrying download ocr at 238913 with backoff 20 seconds
+12-18 04:17:55.260  1513  1513 I InputMethodEntryManager: InputMethodEntryManager.updateInputMethodEntrySettingsLoadingTask():826 update loading task with resetImplicitlyEnabledEntries is false
+12-18 04:17:55.260  1513  1513 I NormalModeController: NormalModeController.getKeyboardBodyViewHolderPaddingBottom():116 currentPrimeKeyboardType:SOFT systemPaddingBottom:-1
+12-18 04:17:55.308  1513  1832 I SP      : Registering content_cache.2022112214, url: https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022112214, current: 2022112214
+12-18 04:17:55.316  1513  1513 I KeyboardViewUtil: KeyboardViewUtil.getKeyboardHeightRatio():189 systemKeyboardHeightRatio:1.000000; userKeyboardHeightRatio:1.000000.
+12-18 04:17:55.342   448  1923 I WindowManager: finishDrawing of orientation change: Window{90196e1 u0 ScreenDecorOverlayBottom} 340ms
+12-18 04:17:55.364  1513  1513 W StyleResolver: StyleResolver.resolveValue():233 Invalid variable: color_silk_surface_background
+12-18 04:17:55.383  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.google.android.apps.nexuslauncher fieldId=-1 fieldName=null extras=null}, true)
+12-18 04:17:55.383  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-18 04:17:55.402  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-18 04:17:55.402  1513  1513 W SessionManager: SessionManager.beginSession():53 Try to begin an already begun session [INPUT_SESSION], end it first
+12-18 04:17:55.404  1802  2158 D t       : Starting download: https://www.gstatic.com/assistant/appintegration/models/1/05a8f7c516a3ad6c26cc4161a3dd6ac6.binarypb
+12-18 04:17:55.404  1802  2158 V t       : Is http uri, downloading (uri: https://www.gstatic.com/assistant/appintegration/models/1/05a8f7c516a3ad6c26cc4161a3dd6ac6.binarypb)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: KeyboardDefManager$LoadKeyboardDefTask$1.onFailure():188 Task to load keyboard def was canceled.
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: java.util.concurrent.CancellationException: Task was cancelled.
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at mrp.s(PG:3)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at mrp.get(PG:4)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at mgr.Q(PG:1)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at mfu.V(PG:2)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at mtg.run(PG:4)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at android.os.Handler.handleCallback(Handler.java:942)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at android.os.Looper.loop(Looper.java:288)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at java.lang.reflect.Method.invoke(Native Method)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-18 04:17:55.404  1513  1513 I KeyboardDefManager: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-18 04:17:55.404  1513  1513 I InputMethodEntryManager: InputMethodEntryManager$5.onSuccess():845 Success load entries: [LanguageTagVariantTuple{languageTag=en-US, variant=qwerty}], resetImplicitlyEnabledEntries=false
+12-18 04:17:55.405  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.411  1513  1513 I StyledKeyboardTheme: StyledKeyboardTheme.<init>():87 Pref: [], themeName: [silk:], darkMode: [false], cacheKey: [overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c]
+12-18 04:17:55.411  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.411  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.411  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.411  1513  1513 I DeviceModeUtil: DeviceModeUtil.getDeviceMode():122 Get device mode phone by ui mode:1 and smallestScreenWidthDp:411
+12-18 04:17:55.411  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.initializeKeyboardTheme():1343 Apply keyboard theme: theme_border_stylesheet_noshadow_gsans_pillkey_silkpopup_refinedkp_materiallight_phone_400_overlay_builtin_dynamic_color_light_base.binarypb:dynamic-light-fff0f0f3-ff76d1ff-ce191c6173d879ea127e4e40bfd70d3c_land
+12-18 04:17:55.422  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1155 update screenHeightWithoutNaviBar to: 1080
+12-18 04:17:55.422  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.lambda$setDecorViewApplyWindowInsetsListener$10():1161 update max height when insets changes
+12-18 04:17:55.428  6611  6611 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.icing.LIGHTWEIGHT_INDEX_SERVICE dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-18 04:17:55.435  1802  2516 D t       : Starting download: https://www.gstatic.com/assistant/appintegration/models/1/662c5aa4617258c027708e2bb9323ead.binarypb
+12-18 04:17:55.435  1802  2516 V t       : Is http uri, downloading (uri: https://www.gstatic.com/assistant/appintegration/models/1/662c5aa4617258c027708e2bb9323ead.binarypb)
+12-18 04:17:55.438  1513  1513 I DictionarySuperpacksManager: DictionarySuperpacksManager$1.onEnabledInputMethodEntriesChanged():61 onEnabledInputMethodEntriesChanged
+12-18 04:17:55.438  1513  1832 I SP      : Registering emoticon_content_description.2022081613, url: https://www.gstatic.com/android/keyboard/emoticon_content_desc/202208161305/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022081613, current: 2022081613
+12-18 04:17:55.438  1513  1832 I SP      : Sync for emoticon_content_description succeeded in 512 ms: no changes
+12-18 04:17:55.457  1513  1743 I KeyboardDefManager: KeyboardDefManager.lambda$loadKeyboardDef$2():382 parsing keyboard def from xml failed or task was canceled.
+12-18 04:17:55.519   794   794 I NoBackGesture: NavbarController: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1093 fontWeightAdjustment=0} mTaskbarDelegate initialized=false willApplyConfigToNavbars=false navBarCount=1
+12-18 04:17:55.533  6671  6678 W gle.android.gms: Cleared Reference was only reachable from finalizer (only reported once)
+12-18 04:17:55.533  1802  2516 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393811
+12-18 04:17:55.540  1513  1832 I SP      : GC for 'emoticon_content_description' (10) with ttl of 0 ms took 1 ms (0/1/0)
+12-18 04:17:55.545  6671  6678 I gle.android.gms: Background concurrent copying GC freed 294804(12MB) AllocSpace objects, 97(3968KB) LOS objects, 49% free, 9319KB/18MB, paused 42us,13us total 282.734ms
+12-18 04:17:55.546   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a08d0
+12-18 04:17:55.551   794   820 I OpenGLRenderer: Davey! duration=933ms; Flags=0, FrameTimelineVsyncId=26470, IntendedVsync=238266110814, Vsync=238799444126, InputEventId=0, HandleInputStart=238807148297, AnimationStart=238807148727, PerformTraversalsStart=238807181673, DrawStart=239063999694, FrameDeadline=238282777480, FrameInterval=238807124983, FrameStartTime=16666666, SyncQueued=239075094928, SyncStart=239075258332, IssueDrawCommandsStart=239079107878, SwapBuffers=239147386038, FrameCompleted=239199597318, DequeueBufferDuration=3356660, QueueBufferDuration=117358, GpuCompleted=239199597318, SwapBuffersCompleted=239164210558, DisplayPresentTime=0, CommandSubmissionCompleted=239147386038, 
+12-18 04:17:55.562  1802  2158 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393812
+12-18 04:17:55.567  1513  1832 I SP      : Syncing content_cache (2022112214) with slices: [e9a5a2de48a4f8b9a658b411bcfb375d, 8722425f4121ffdea802b1066df73991, fa1da98da1212aad6fb9a8efaff48148], metadata: true
+12-18 04:17:55.568  1513  1832 I SP      : Registering content_cache.2022112214, url: https://www.gstatic.com/android/keyboard/modelpack/contentcache/202211221443/superpacks_manifest.json, constraints: W:*:*:*, flags: bg, requested: 2022112214, current: 2022112214
+12-18 04:17:55.572   794   794 I NoBackGesture: Config changed: newConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1093 fontWeightAdjustment=0} lastReportedConfig={1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h363dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(128, 0 - 2400, 1017) mMaxBounds=Rect(0, 0 - 2400, 1080) mDisplayRotation=ROTATION_90 mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} as.4 s.1093 fontWeightAdjustment=0}
+12-18 04:17:55.572   794   794 D CentralSurfaces: Received new disable state: enaihbcrso.qingr (unchanged)
+12-18 04:17:55.577  1802  2513 D t       : Starting download: https://dl.google.com/assistant/nga/1/4bce3720332aff95260f75ee29bbe97bd379e868.mddz
+12-18 04:17:55.577  1802  2513 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/4bce3720332aff95260f75ee29bbe97bd379e868.mddz)
+12-18 04:17:55.592   794   794 V MotionLayout: .(MotionLayout.java:48) transitionToStart 
+12-18 04:17:55.612  1513  1522 W SP      : File ref is being finalized but wasn't closed, file: main_en_us_2022101700_1[6]
+12-18 04:17:55.612  1513  1522 W SP      : File ref is being finalized but wasn't closed, file: main_en_840_2022102600_1[2]
+12-18 04:17:55.622  7758  7758 D BluetoothHidDevice: Binding service...
+12-18 04:17:55.625  1802  2516 D t       : Starting download: https://dl.google.com/assistant/nga/1/17d453d07f334b7d810f8e6e05dbd6001dc45eea.mddz
+12-18 04:17:55.625  1802  2516 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/17d453d07f334b7d810f8e6e05dbd6001dc45eea.mddz)
+12-18 04:17:55.657  7758  7758 D CompatibilityChangeReporter: Compat change id reported: 237531167; UID 10174; state: DISABLED
+12-18 04:17:55.707  1513  1832 I SP      : Syncing emoticon_content_description (2022081613) with slices: [7a635888cb828dfa2fc744b7b9b50f04], metadata: false
+12-18 04:17:55.710  7758  7776 W Parcel  : Expecting binder but got null!
+12-18 04:17:55.723  7758  7773 D BluetoothHidDevice: Proxy object connected
+12-18 04:17:55.724   448   475 I system_server: Background concurrent copying GC freed 806953(22MB) AllocSpace objects, 7(204KB) LOS objects, 50% free, 22MB/44MB, paused 94us,43us total 646.707ms
+12-18 04:17:55.742  1513  1832 I SP      : Syncing content_cache (2022112214) with slices: [e9a5a2de48a4f8b9a658b411bcfb375d, 8722425f4121ffdea802b1066df73991, fa1da98da1212aad6fb9a8efaff48148], metadata: true
+12-18 04:17:55.742  1513  1832 I SP      : Sync for content_cache succeeded in 304 ms: no changes
+12-18 04:17:55.799   448  2606 D CoreBackPreview: Window{e3ef500 u0 io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@510937e, mPriority=0}
+12-18 04:17:55.800  1802  2513 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393814_1d48ae4b292cd15bc945ae5ddedb9565d268f7e2
+12-18 04:17:55.842  7758  7758 D CompatibilityChangeReporter: Compat change id reported: 147798919; UID 10174; state: ENABLED
+12-18 04:17:55.859  1802  2516 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393815_a64a3f98d26fa7e7180cd6d29bf44fced216fc32
+12-18 04:17:55.882  1802  2158 D t       : Starting download: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz
+12-18 04:17:55.882  1802  2158 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/c11ffd9ddd4f0c6433a5cb07a437812b735fa547.mddz)
+12-18 04:17:55.893  1513  1832 I SP      : GC for 'content_cache' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-18 04:17:55.903  1513  1832 I SP      : Sync for emoticon_content_description succeeded in 197 ms: no changes
+12-18 04:17:55.906   794   852 W Parcel  : Expecting binder but got null!
+12-18 04:17:55.909   794   852 E OpenGLRenderer: Unable to match the desired swap behavior.
+12-18 04:17:55.959  1513  1832 I SP      : GC for 'emoticon_content_description' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-18 04:17:55.960  1513  1832 I SP      : Sync for content_cache succeeded in 218 ms: no changes
+12-18 04:17:55.960  1513  1832 I SP      : GC for 'content_cache' (10) with ttl of 0 ms took 0 ms (0/0/0)
+12-18 04:17:55.977   994  1333 I bt_stack: [INFO:gatt_api.cc(1147)] GATT_Deregister gatt_if=5
+12-18 04:17:55.977   994  1333 I bt_l2cap: packages/modules/Bluetooth/system/stack/l2cap/l2c_api.cc:168 L2CA_Register: L2CAP Registered service classic PSM: 0x0011
+12-18 04:17:55.977   994  1333 I bt_l2cap: packages/modules/Bluetooth/system/stack/l2cap/l2c_api.cc:168 L2CA_Register: L2CAP Registered service classic PSM: 0x0013
+12-18 04:17:55.978   994  1333 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:3276 bta_dm_eir_update_uuid: EIR Adding UUID=0x1124 into extended inquiry response
+12-18 04:17:55.978   994  1333 I bt_bta_dm: packages/modules/Bluetooth/system/bta/dm/bta_dm_act.cc:2975 bta_dm_set_eir: Generating extended inquiry response packet EIR
+12-18 04:17:55.978   994  1263 I BTIF_HD : packages/modules/Bluetooth/system/btif/src/btif_hd.cc:187 btif_hd_upstreams_evt: Registering HID device app
+12-18 04:17:55.996   994   994 D HidDeviceService: App registered, set device to: null
+12-18 04:17:56.004   994   994 I HidDeviceService: IBinder.linkToDeath() ok
+12-18 04:17:56.004   794   852 W Parcel  : Expecting binder but got null!
+12-18 04:17:56.011   448  2606 D CompatibilityChangeReporter: Compat change id reported: 197654537; UID 10174; state: ENABLED
+12-18 04:17:56.033  1802  2158 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393816_5e9da2701f510020f2592c1e5b468922569445d7
+12-18 04:17:56.040  1802  2516 D t       : Starting download: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz
+12-18 04:17:56.041  1802  2516 V t       : Is http uri, downloading (uri: https://dl.google.com/assistant/nga/1/1658155c551c182a9c9cbdff0bc6cd4293920bc3.mddz)
+12-18 04:17:56.046   448  2606 D CoreBackPreview: Window{f9a9fe2 u0 Toast}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@f799e30, mPriority=0}
+12-18 04:17:56.064  1802  2516 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393817_b56351a773b9354cf1ebcacf86f309b6489173ac
+12-18 04:17:56.074  7758  7776 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 04:17:56.076  7758  7776 W OpenGLRenderer: Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-18 04:17:56.085  7758  7776 D EGL_emulation: eglCreateContext: 0x75ed3a15d710: maj 3 min 0 rcv 3
+12-18 04:17:56.086   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aaef0
+12-18 04:17:56.087   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab010
+12-18 04:17:56.087  7758  7776 D EGL_emulation: eglMakeCurrent: 0x75ed3a15d710: ver 3 0 (tinfo 0x75ef569f2080) (first time)
+12-18 04:17:56.128   122   122 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-18 04:17:56.128  7758  7776 I Gralloc4: mapper 4.x is not supported
+12-18 04:17:56.141   122   122 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-18 04:17:56.142   121   121 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-18 04:17:56.144  7758  7776 W Gralloc4: allocator 4.x is not supported
+12-18 04:17:56.156  7758  7776 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 04:17:56.217   794   814 I ndroid.systemui: Background concurrent copying GC freed 167925(8064KB) AllocSpace objects, 8(160KB) LOS objects, 50% free, 16MB/32MB, paused 75us,25us total 459.053ms
+12-18 04:17:56.225   369   778 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-18 04:17:56.334  1802  6663 E SingleDataFileGroupPop: Failed to add file group 
+12-18 04:17:56.334  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.334  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.334  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.334  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.334  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.335  1802  6663 E d       : RuntimeException while executing runnable cb{com.google.apps.tiktok.tracing.ej@18e5e91} with executor MoreExecutors.directExecutor()
+12-18 04:17:56.335  1802  6663 E d       : java.lang.NullPointerException: Attempt to read from field 'java.lang.String com.google.android.libraries.mdi.download.ae.b' on a null object reference in method 'void com.google.android.libraries.mdi.download.h.bq.gH(java.lang.Object)'
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.mdi.download.h.bq.gH(PG:2)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.apps.tiktok.tracing.ej.gH(PG:2)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.cb.run(PG:7)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.bf.execute(PG:1)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.d.i(PG:1)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.d.iq(PG:5)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.ci.t(PG:1)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.mdi.download.h.bu.b(PG:26)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.mdi.download.gs.p(PG:3)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.mdi.download.gf.apply(Unknown Source:4)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.apps.tiktok.tracing.eo.apply(PG:2)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.h.e(PG:2)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.j.run(PG:9)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.common.util.concurrent.do.run(PG:4)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.i.ae.run(PG:1)
+12-18 04:17:56.335  1802  6663 E d       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-18 04:17:56.335  1802  6663 E d       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.i.i.run(PG:2)
+12-18 04:17:56.335  1802  6663 E d       : 	at com.google.android.libraries.i.p.run(PG:4)
+12-18 04:17:56.335  1802  6663 E d       : 	at java.lang.Thread.run(Thread.java:1012)
+12-18 04:17:56.335  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.335  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.335  1802  6663 E PhFileGroupPop: Failed to add file group 
+12-18 04:17:56.336  1802  2516 I A       : Starting new batch; batchId=4 corpus=1004
+12-18 04:17:56.344  1802  2158 I A       : Joining existing batch; batchId=4 corpus=1008
+12-18 04:17:56.345  1802  2513 I A       : Joining existing batch; batchId=4 corpus=1014
+12-18 04:17:56.345  1802  2156 I A       : Joining existing batch; batchId=4 corpus=1015
+12-18 04:17:56.345  1802  6663 I A       : Download file group for language pack: en-US
+12-18 04:17:56.345  1802  6663 W A       : Locale en-US is not compatible, please check manifest exists
+12-18 04:17:56.345  1802  6663 I A       : Using proto config with mendel
+12-18 04:17:56.345  1802  6663 I A       : Using proto config with mendel
+12-18 04:17:56.346  1802  6663 I A       : Using proto config with mendel
+12-18 04:17:56.346  1802  6663 I A       : Merging legacy hotword config map with new proto.
+12-18 04:17:56.346  1802  6663 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-18 04:17:56.346  1802  6663 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-18 04:17:56.346  1802  6663 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-18 04:17:56.346  1802  6663 I A       : Skipping. Expected model: 2 Found: 1
+12-18 04:17:56.346  1802  6663 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-18 04:17:56.346  1802  6663 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-18 04:17:56.347  1802  6663 I A       : Using proto config with mendel
+12-18 04:17:56.347  1802  6663 I A       : Using proto config with mendel
+12-18 04:17:56.347  1802  6663 I A       : Merging legacy hotword config map with new proto.
+12-18 04:17:56.347  1802  6663 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-18 04:17:56.347  1802  6663 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-18 04:17:56.347  1802  6663 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-18 04:17:56.347  1802  6663 I A       : Skipping. Expected model: 2 Found: 1
+12-18 04:17:56.347  1802  6663 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-18 04:17:56.349  1802  6663 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-18 04:17:56.350  1802  6663 I A       : Using proto config with mendel
+12-18 04:17:56.350  1802  6663 I A       : Merging legacy hotword config map with new proto.
+12-18 04:17:56.350  1802  6663 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-18 04:17:56.350  1802  6663 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-18 04:17:56.350  1802  6663 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-18 04:17:56.350  1802  6663 I A       : Skipping. Expected model: 2 Found: 1
+12-18 04:17:56.350  1802  6663 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-18 04:17:56.351  1802  6663 I HotwordModelPopulator: #updateHotwordFileGroup group name: hotword_model_en-US_okhey, raw locale: en-US, locale: en-US
+12-18 04:17:56.351  1802  6663 D PhFileGroupPop: Added file groups assistant_appintegration_appactions_config
+12-18 04:17:56.352  1802  6663 D PhFileGroupPop: Added file groups fedass_policy_config_group
+12-18 04:17:56.352  1802  6663 D PhFileGroupPop: Added file groups tapas_cortex
+12-18 04:17:56.357  1802  2178 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393810]
+12-18 04:17:56.357  1802  2177 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393810]
+12-18 04:17:56.358  1802  2177 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-18 04:17:56.358  1802  2178 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-18 04:17:56.359  1802  2177 I MicroModelsUtil: #getHotwordModelFromMobstore [mobstoreUri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393810]
+12-18 04:17:56.359  1802  2177 I HotwordModelPopulator: Updated file group for locale 'hotword_model_en-US_okhey' from location: https://www.gstatic.com/android-search/hotword/x_google/975058821313279e27b2c3f04de0beef/hotword.data. Download already finished.
+12-18 04:17:56.621  1533  5973 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.624  1533  1533 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCompleted:118 discarding deferred status [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.626  1533  1533 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.prepareStop:371 no more tasks, stopping service if no task are added in 5000 millis [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.629  1533  1533 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_AUTO_RETRY_ACTIVATION
+12-18 04:17:56.629  1533  1533 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:68 task received [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.629  1533  1533 I DialerTaskReceiver: com.android.voicemail.impl.scheduling.TaskReceiver.onReceive:73 TaskExecutor already running [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.629  1533  1533 I DialerTasks: com.android.voicemail.impl.scheduling.Tasks.createTask:59 Task.createTask create task:com.android.voicemail.impl.ActivationTask [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.631  1533  1533 I DialerRetryPolicy: com.android.voicemail.impl.scheduling.RetryPolicy.onCreate:81 retry #2 for com.android.voicemail.impl.ActivationTask@91f2916 queued, executing in 5000 [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.636  1533  1533 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.addTask:299 com.android.voicemail.impl.ActivationTask@91f2916 added [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.636  1533  1533 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.runNextTask:345 minimal wait time:4995 [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.636  1533  1533 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor.sleep:355 sleep for 4995 millis [CONTEXT enable_persistent_logger=true ]
+12-18 04:17:56.643  6611  6611 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.phenotype.service.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.PersistentApiService }
+12-18 04:17:56.868   448   886 D WifiNl80211Manager: Scan result ready event
+12-18 04:17:56.868   448   886 D WifiNative: Scan result ready event
+12-18 04:17:56.983  6671  6671 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.chimera.container.moduleinstall.ModuleInstallService.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsApiService }
+12-18 04:17:56.990  6671  6671 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.ocr.service.internal.START dat=chimera-action:/... cmp=com.google.android.gms/.chimera.GmsInternalApiService }
+12-18 04:17:57.051   287   936 I netd    : tetherGetStats() -> {[]} <1.26ms>
+12-18 04:17:57.056   287   936 I netd    : bandwidthSetGlobalAlert(2097152) <0.15ms>
+12-18 04:17:57.341  1802  6663 I A       : Scheduled one-off task for batch; batchId=4 taskId=-1000010 corpora=[1004,1008,1014,1015]
+12-18 04:17:57.342  1802  6663 I A       : Pending callbacks: 2
+12-18 04:17:57.344   448  1923 W JobScheduler: Job didn't exist in JobStore: 6c8cb63 #u0a120/-1000010 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-18 04:17:58.018  7758  7758 I Choreographer: Skipped 118 frames!  The application may be doing too much work on its main thread.
+12-18 04:17:58.019   448   507 W ziparchive: Unable to open '/data/app/~~_I2yuw0VKSBO_vts-hPHlA==/io.github.pocoto1303.controlebt-WC4mZYPUfSrAuIKyQ2itow==/base.dm': No such file or directory
+12-18 04:17:58.021   448   507 I ActivityTaskManager: Displayed io.github.pocoto1303.controlebt/.MainActivity: +3s849ms
+12-18 04:17:58.090  7758  7772 I OpenGLRenderer: Davey! duration=2250ms; Flags=1, FrameTimelineVsyncId=27014, IntendedVsync=239432777434, Vsync=239649444092, InputEventId=0, HandleInputStart=239651775101, AnimationStart=239651825736, PerformTraversalsStart=239651827144, DrawStart=239811652984, FrameDeadline=239449444100, FrameInterval=239651743168, FrameStartTime=16666666, SyncQueued=239818359518, SyncStart=239818579873, IssueDrawCommandsStart=239818635264, SwapBuffers=241580125776, FrameCompleted=241683978052, DequeueBufferDuration=5797, QueueBufferDuration=2386107, GpuCompleted=241683978052, SwapBuffersCompleted=241667089656, DisplayPresentTime=0, CommandSubmissionCompleted=241580125776, 
+12-18 04:17:58.101   448  2091 D CoreBackPreview: Window{84b3027 u0 Splash Screen io.github.pocoto1303.controlebt EXITING}: Setting back callback null
+12-18 04:17:58.101   448  2606 W InputManager-JNI: Input channel object '84b3027 Splash Screen io.github.pocoto1303.controlebt (client)' was disposed without first being removed with the input manager!
+12-18 04:17:58.182   369   378 W TransactionTracing: Could not find layer handle 0x72aec52aae30
+12-18 04:17:58.182   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab430
+12-18 04:17:58.182   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab430
+12-18 04:17:58.182   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab430
+12-18 04:17:58.189  1058  2092 D OneSearchSuggestProvider: Shut down the binder channel
+12-18 04:17:58.190  1058  6053 I s.nexuslauncher: oneway function results for code 2 on binder at 0x75ecca1bcc10 will be dropped but finished with status UNKNOWN_TRANSACTION
+12-18 04:17:58.191  7758  7772 I OpenGLRenderer: Davey! duration=2051ms; Flags=0, FrameTimelineVsyncId=27060, IntendedVsync=239699444090, Vsync=241666110678, InputEventId=0, HandleInputStart=241672658021, AnimationStart=241672660679, PerformTraversalsStart=241672661572, DrawStart=241672834131, FrameDeadline=241716110676, FrameInterval=241672089261, FrameStartTime=16666666, SyncQueued=241676122329, SyncStart=241676162731, IssueDrawCommandsStart=241676346918, SwapBuffers=241681040176, FrameCompleted=241751032543, DequeueBufferDuration=4307, QueueBufferDuration=810910, GpuCompleted=241751032543, SwapBuffersCompleted=241745984590, DisplayPresentTime=0, CommandSubmissionCompleted=241681040176, 
+12-18 04:17:58.197   994  1304 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-18 04:17:58.199   994  1304 D BtGatt.ScanManager: uid 10119 isForeground true scanMode 1
+12-18 04:17:58.199   994  1304 D BtGatt.ScanManager: uid 10119 isForeground true scanMode -1
+12-18 04:17:58.239  1802  5584 I PBSessionCacheImpl: Deleted sessionId[7927077380331744] from persistence.
+12-18 04:17:58.242  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:17:58.242  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:17:58.242  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:17:58.243  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:17:58.243  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:17:58.244   448   886 D CompatibilityChangeReporter: Compat change id reported: 214016041; UID 10174; state: ENABLED
+12-18 04:17:58.245   448  2606 D CompatibilityChangeReporter: Compat change id reported: 181136395; UID 10174; state: DISABLED
+12-18 04:17:58.245   448  2606 D CompatibilityChangeReporter: Compat change id reported: 174042936; UID 10174; state: DISABLED
+12-18 04:17:58.246   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a8f70
+12-18 04:17:58.246   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a8f10
+12-18 04:17:58.247   448  2606 D CoreBackPreview: Window{f9a9fe2 u0 Toast}: Setting back callback null
+12-18 04:17:58.260  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3227 
+12-18 04:17:58.266  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 0, unlocked = true
+12-18 04:17:58.266  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pocoto1303.controlebt fieldId=-1 fieldName=null extras=null}, false)
+12-18 04:17:58.266  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-18 04:17:58.266  1513  1513 I GoogleInputMethodService: GoogleInputMethodService.updateDeviceLockedStatus():2087 repeatCheckTimes = 2, unlocked = true
+12-18 04:17:58.268   448   886 W InputManager-JNI: Input channel object 'f9a9fe2 Toast (client)' was disposed without first being removed with the input manager!
+12-18 04:17:58.269   448   886 W NotificationService: Toast already killed. pkg=io.github.pocoto1303.controlebt token=android.os.BinderProxy@d513866
+12-18 04:17:58.280   369   378 W TransactionTracing: Could not find layer handle 0x72aec52ab010
+12-18 04:17:58.280   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a8af0
+12-18 04:17:58.280   369   378 W TransactionTracing: Could not find layer handle 0x72aec52a7cb0
+12-18 04:17:58.523  1802  1802 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-18 04:17:58.534  1802  5584 W LocationOracle: getBestLocation(): no location is available
+12-18 04:17:58.536  1802  6663 I NetworkRecognitionRnr: Using pair HTTP connection
+12-18 04:17:58.541  1802  2352 I A       : [Upload] Connected
+12-18 04:17:58.542  1802  2171 W LocationOracle: No location returned by GMS core getLastLocation()
+12-18 04:17:58.545  1802  2352 I NetworkRecognitionRnr: Using pair HTTP connection
+12-18 04:17:58.545  1802  5584 I A       : [Upload] Connected
+12-18 04:17:58.545  6671  6777 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-18 04:17:58.545  1802  1802 E A       : onError
+12-18 04:17:58.545  1802  1802 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-18 04:17:58.545  1802  1802 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:463)
+12-18 04:17:58.545  1802  1802 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-18 04:17:58.545  1802  1802 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-18 04:17:58.545  1802  1802 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-18 04:17:58.545  1802  1802 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-18 04:17:58.545  1802  1802 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-18 04:17:58.545  1802  1802 E A       : 	... 15 more
+12-18 04:17:58.545  1802  1802 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-18 04:17:58.545  1802  1802 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-18 04:17:58.545  1802  1802 E A       : 	... 12 more
+12-18 04:17:58.550  1802  1802 W A       : Failed to sync device settings.
+12-18 04:17:58.550  1802  1802 I A       : Retrying to sync device settings.
+12-18 04:17:58.555   448  1923 W JobScheduler: Job didn't exist in JobStore: 68cb34e #u0a120/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-18 04:17:58.555  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:17:58.555  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:18:00.004  1627  1956 I AiAiEcho: Predicting[0]: 
+12-18 04:18:00.004  1627  1956 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-18 04:18:00.005  1627  1956 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0
+12-18 04:18:00.005  1627  1956 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface home with targets# 0
+12-18 04:18:00.017   794   852 D EGL_emulation: app_time_stats: avg=2249.93ms min=158.46ms max=4341.40ms count=2
+12-18 04:18:00.551   448  1923 D ConnectivityService: requestNetwork for uid/pid:10120/1802 activeRequest: null callbackRequest: 149 [NetworkRequest [ REQUEST id=149, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10120 RequestorUid: 10120 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-18 04:18:00.553   287   936 I netd    : networkSetPermissionForNetwork(101, 0) <1.10ms>
+12-18 04:18:00.564   448   733 D ConnectivityService: NetReassign [149 : null → 101] [c 0] [a 12] [i 1]
+12-18 04:18:00.567   448   733 D ConnectivityService: reportNetworkConnectivity(100, false) by 10120
+12-18 04:18:00.568   971  2101 D NetworkMonitor/100: Forcing reevaluation for UID 10120. Dns signal count: 0
+12-18 04:18:00.570   971  7793 D TrafficStats: tagSocket(69) with statsTag=0xffffff81, statsUid=-1
+12-18 04:18:00.571   971  7794 D TrafficStats: tagSocket(100) with statsTag=0xffffff81, statsUid=-1
+12-18 04:18:00.572   971  7793 D TrafficStats: tagSocket(69) with statsTag=0xffffff81, statsUid=-1
+12-18 04:18:00.572   971  7794 D TrafficStats: tagSocket(100) with statsTag=0xffffff81, statsUid=-1
+12-18 04:18:00.577   287  7795 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-18 04:18:00.577   287  7796 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-18 04:18:00.577   287  7797 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-18 04:18:00.577   287  7798 I resolv  : ResNSendHandler::run: 0 / {100 983140 100 983140 1073 1}
+12-18 04:18:00.578   287  7795 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8eca0e7d0
+12-18 04:18:00.578   287  7797 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8cca06250
+12-18 04:18:00.578   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.579   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.579   287  7798 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8bca12510
+12-18 04:18:00.579   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.579   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.579   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.579   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.580   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.580   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.580   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.581   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.581   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.581   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.582   287  7796 I resolv  : res_nsend: used send_dg 75 terrno: 0
+12-18 04:18:00.582   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.582   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.582   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.583   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.583   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.583   971  7793 D NetworkMonitor/100: PROBE_DNS www.google.com 12ms OK 142.251.150.119,142.251.157.119,142.251.151.119,142.251.152.119,142.251.153.119,142.251.155.119,142.251.156.119,142.251.154.119,2001:4860:482d:7700::,2001:4860:4829:7700::,2001:4860:4827:7700::,2001:4860:482c:7700::,2001:4860:4826:7700::,2001:4860:4828:7700::,2001:4860:482b:7700::,2001:4860:482a:7700::
+12-18 04:18:00.584   971   971 D TrafficStats: tagSocket(69) with statsTag=0xffffffff, statsUid=-1
+12-18 04:18:00.584   971  7794 D NetworkMonitor/100: PROBE_DNS connectivitycheck.gstatic.com 13ms OK 142.251.150.120,2001:4860:4826:7800::
+12-18 04:18:00.586   287  7799 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-18 04:18:00.586   287  7800 I resolv  : GetAddrInfoHandler::run: {100 983140 100 983140 1073 1}
+12-18 04:18:00.586   287  7801 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-18 04:18:00.586   287  7801 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8eca0e7d0
+12-18 04:18:00.586   287  7801 I resolv  : doQuery: rcode=0, ancount=8, return value=256
+12-18 04:18:00.586   287  7802 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-18 04:18:00.586   287  7802 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8cca06250
+12-18 04:18:00.586   287  7802 I resolv  : doQuery: rcode=0, ancount=8, return value=160
+12-18 04:18:00.586   287  7803 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-18 04:18:00.587   287  7803 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8bca110f0
+12-18 04:18:00.587   287  7803 I resolv  : doQuery: rcode=0, ancount=1, return value=75
+12-18 04:18:00.587   971  7793 D TrafficStats: tagSocket(69) with statsTag=0xffffff81, statsUid=-1
+12-18 04:18:00.588   287  7804 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-18 04:18:00.588   287  7804 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8bca12510
+12-18 04:18:00.588   287  7804 I resolv  : doQuery: rcode=0, ancount=1, return value=63
+12-18 04:18:00.589   971  7794 D TrafficStats: tagSocket(77) with statsTag=0xffffff81, statsUid=-1
+12-18 04:18:00.618   971  7794 D NetworkMonitor/100: PROBE_HTTP http://connectivitycheck.gstatic.com/generate_204 time=33ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Fri, 18 Dec 2026 04:18:00 GMT], X-Android-Received-Millis=[1797567480618], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1797567480604]}
+12-18 04:18:00.625   971  7793 D NetworkMonitor/100: PROBE_HTTPS https://www.google.com/generate_204 time=40ms ret=204 request={Connection=[close], User-Agent=[Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/60.0.3112.32 Safari/537.36]} headers={null=[HTTP/1.1 204 No Content], Alt-Svc=[h3=":443"; ma=2592000,h3-29=":443"; ma=2592000], Connection=[close], Content-Length=[0], Cross-Origin-Resource-Policy=[cross-origin], Date=[Fri, 18 Dec 2026 04:18:00 GMT], X-Android-Received-Millis=[1797567480624], X-Android-Response-Source=[NETWORK 204], X-Android-Selected-Protocol=[http/1.1], X-Android-Sent-Millis=[1797567480616]}
+12-18 04:18:00.625   971  7792 D NetworkMonitor/100: isCaptivePortal: isSuccessful()=true isPortal()=false RedirectUrl=null isPartialConnectivity()=false Time=55ms
+12-18 04:18:00.627   448   733 D ConnectivityService: [100 WIFI] validation passed
+12-18 04:18:00.815   287   936 I netd    : setProcSysNet(4, 2, wlan0, retrans_time_ms, 750) <0.14ms>
+12-18 04:18:00.816   287   936 I netd    : setProcSysNet(4, 2, wlan0, ucast_solicit, 10) <0.02ms>
+12-18 04:18:00.816   287   936 I netd    : setProcSysNet(6, 2, wlan0, retrans_time_ms, 750) <0.04ms>
+12-18 04:18:00.816   287   936 I netd    : setProcSysNet(6, 2, wlan0, ucast_solicit, 10) <0.01ms>
+12-18 04:18:01.636  1533  5973 I DialerTaskExecutor: com.android.voicemail.impl.scheduling.TaskExecutor$WorkerThreadHandler.handleMessage:221 executing task com.android.voicemail.impl.ActivationTask@91f2916 [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.636  1533  1533 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:41 Impression: VVM_ACTIVATION_STARTED
+12-18 04:18:01.638  1533  5973 I DialerPreOMigrationHandler: com.android.voicemail.impl.PreOMigrationHandler.migrate:76 ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} already migrated [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.641  1533  5973 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.isCarrierAppInstalled:637 carrier app not installed in this device [CONTEXT ratelimit_period="1 MINUTES [skipped: 4]" ]
+12-18 04:18:01.641  1533  5973 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-18 04:18:01.642  1533  5973 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-18 04:18:01.652  1533  1738 I DialerRestVoicemailEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.rest.RestVoicemailEnabledFn.isEnabled:51 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 23]" ]
+12-18 04:18:01.652  1533  1738 I DialerCvvmEnabledFn: com.android.dialer.voicemail.service.impl.vvmclients.omtp.protocol.cvvm.CvvmEnabledFn.isEnabled:37 disabled by flag [CONTEXT ratelimit_period="1 MINUTES [skipped: 11]" ]
+12-18 04:18:01.660  1533  1738 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-18 04:18:01.660  1533  1738 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-18 04:18:01.661  1533  5973 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:292 VVM content provider configured - vvm_type_cvvm PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.661  1533  5973 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.updateVoicemailsWithIccId:477 conversion disabled [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.662  1533  5973 I DialerOmtpVvmCarrierConfigHelper: com.android.voicemail.impl.OmtpVvmCarrierConfigHelper.handleEvent:527 OmtpEvent:CONFIG_ACTIVATING PhoneAccountHandle: [ComponentName: com.android.phone/com.android.services.telephony.TelephonyConnectionService subId: 1] [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.662  1533  5973 I DialerVoicemailStatus: com.android.voicemail.impl.VoicemailStatus$Editor.apply:112 enter
+12-18 04:18:01.662  1533  5973 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.insertOrUpdateVoicemailStatus:196 enter
+12-18 04:18:01.670  1533  1738 W Settings: Setting airplane_mode_on has moved from android.provider.Settings.System to android.provider.Settings.Global, returning read-only value.
+12-18 04:18:01.670  1533  1738 I DialerVoicemailStatusDataServiceImpl: com.android.dialer.voicemailstatus.dataservice.impl.VoicemailStatusDataServiceImpl.lambda$insertOrUpdateVoicemailStatus$5:213 merged status: # kee@6600c263
+12-18 04:18:01.672  1533  5973 I DialerActivationTask: com.android.voicemail.impl.ActivationTask.onExecuteInBackgroundThread:339 sending an activation request [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.676  1023  1052 D SmsNumberUtils: enter filterDestAddr. destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-18 04:18:01.677  1023  1052 D SmsNumberUtils: destAddr is not formatted.
+12-18 04:18:01.677  1023  1052 D SmsNumberUtils: leave filterDestAddr, new destAddr="[BajqU4K5_YhSYbs-7QUn0dOwcmI]"
+12-18 04:18:01.681   448  1923 D OomAdjuster: Not killing cached processes
+12-18 04:18:01.682  1533  5973 I DialerLogcatLoggingBindings: com.android.dialer.logging.logcat.LogcatLoggingBindings.logImpression:46 Impression: CVVM_SEND_VVM_SMS
+12-18 04:18:01.693  1533  1533 I DialerStatusSmsFetcher: com.android.voicemail.impl.sms.StatusSmsFetcher.onReceive:106 Request SMS successfully sent [CONTEXT enable_persistent_logger=true ]
+12-18 04:18:01.884  7807  7807 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-18 04:18:01.892   122   122 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-18 04:18:01.892  7807  7808 I Gralloc4: mapper 4.x is not supported
+12-18 04:18:01.921  7807  7808 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_multi_configs ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-18 04:18:02.113  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1977.0, y[0]=442.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=245766, downTime=245766, deviceId=-1, source=0x1002, displayId=0, eventId=-811056506 }
+12-18 04:18:02.117  7758  7758 D CtrlTeste: 6998 pad 010000000000000008
+12-18 04:18:02.200  1802  2746 W A       : [Download] response code: 400
+12-18 04:18:02.219  7758  7758 D CtrlTeste: 7100 teclado 00001a0000000000
+12-18 04:18:02.228  7758  7776 D EGL_emulation: app_time_stats: avg=1405.18ms min=78.89ms max=3994.17ms count=3
+12-18 04:18:02.761  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1977.0, y[0]=442.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=246415, downTime=246415, deviceId=-1, source=0x1002, displayId=0, eventId=-40484079 }
+12-18 04:18:02.762  7758  7758 D CtrlTeste: 7643 pad 000000000000000008
+12-18 04:18:02.862  7758  7758 D CtrlTeste: 7743 teclado 0000000000000000
+12-18 04:18:03.217  1657  1698 D StrictMode: StrictMode policy violation: android.os.strictmode.SqliteObjectLeakedViolation: Finalizing a Cursor that has not been deactivated or closed. database = /data/user/0/com.android.providers.contacts/databases/contacts2.db, table = raw_contacts, query = SELECT contacts_view._id AS _id, contacts_view.display_name AS display_name, contacts_view.photo_thumb_uri AS photo_thumb_uri, data1 AS number, data2 AS type, data3 AS label, contacts_view.lookup AS lookup FROM raw_contacts JOIN view_contacts as contacts_view ON (contacts_view._id = raw_contacts.contact_id) JOIN (SELECT data_id,normalized_number FROM phone_lookup WHERE (phone_lookup.min_match = '7654321')) AS lookup ON lookup.data_id=data._id JOIN data ON data.raw_contact_id=raw_contacts._id WHERE (PHONE_NUMBERS_EQUAL(data.data1, '+15551234567', 0, 7)) ORDER BY  length(lookup.normalized_number) DESC
+12-18 04:18:03.217  1657  1698 D StrictMode: 	at android.os.StrictMode.onSqliteObjectLeaked(StrictMode.java:2185)
+12-18 04:18:03.217  1657  1698 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:282)
+12-18 04:18:03.217  1657  1698 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
+12-18 04:18:03.217  1657  1698 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
+12-18 04:18:03.217  1657  1698 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-18 04:18:03.217  1657  1698 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-18 04:18:03.219  1657  1698 D StrictMode: StrictMode policy violation: android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks.
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:1986)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:336)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.AbstractCursor.finalize(AbstractCursor.java:531)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.sqlite.SQLiteCursor.finalize(SQLiteCursor.java:291)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:319)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:306)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at java.lang.Daemons$Daemon.run(Daemons.java:140)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at java.lang.Thread.run(Thread.java:1012)
+12-18 04:18:03.219  1657  1698 D StrictMode: Caused by: java.lang.Throwable: Explicit termination method 'AbstractCursor.close' not called
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at dalvik.system.CloseGuard.openWithCallSite(CloseGuard.java:288)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at dalvik.system.CloseGuard.open(CloseGuard.java:257)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.AbstractCursor.<init>(AbstractCursor.java:227)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.AbstractWindowedCursor.<init>(AbstractWindowedCursor.java:39)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.sqlite.SQLiteCursor.<init>(SQLiteCursor.java:98)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:52)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1712)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:592)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.doQuery(ContactsProvider2.java:7249)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:6955)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryCorpLookupIfNecessary(ContactsProvider2.java:7419)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLookupEnterprise(ContactsProvider2.java:7558)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryPhoneLookupEnterprise(ContactsProvider2.java:7529)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryLocal(ContactsProvider2.java:6878)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryDirectoryIfNecessary(ContactsProvider2.java:5667)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.queryInternal(ContactsProvider2.java:5609)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at com.android.providers.contacts.ContactsProvider2.query(ContactsProvider2.java:5559)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.content.ContentProvider.query(ContentProvider.java:1551)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.content.ContentProvider$Transport.query(ContentProvider.java:285)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.content.ContentProviderNative.onTransact(ContentProviderNative.java:107)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.os.Binder.execTransactInternal(Binder.java:1280)
+12-18 04:18:03.219  1657  1698 D StrictMode: 	at android.os.Binder.execTransact(Binder.java:1244)
+12-18 04:18:03.303  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=2097.0, y[0]=319.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=246957, downTime=246957, deviceId=-1, source=0x1002, displayId=0, eventId=-880352887 }
+12-18 04:18:03.363  7758  7776 D EGL_emulation: app_time_stats: avg=283.58ms min=72.20ms max=531.86ms count=4
+12-18 04:18:03.844  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=2097.0, y[0]=319.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=247498, downTime=247498, deviceId=-1, source=0x1002, displayId=0, eventId=-527772767 }
+12-18 04:18:03.844  7758  7758 D CtrlTeste: 8725 pad 020000000000000008
+12-18 04:18:03.996  7758  7758 D CtrlTeste: 8877 pad 000000000000000008
+12-18 04:18:04.387  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1104.0, y[0]=626.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=248040, downTime=248040, deviceId=-1, source=0x1002, displayId=0, eventId=-708870935 }
+12-18 04:18:04.429  7758  7758 D CtrlTeste: 9310 mouse 0 25 11 0
+12-18 04:18:04.479  7758  7758 D CtrlTeste: 9360 mouse 0 26 11 0
+12-18 04:18:04.515  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1200.0, y[0]=669.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=248169, downTime=248169, deviceId=-1, source=0x1002, displayId=0, eventId=-139582648 }
+12-18 04:18:04.578  7758  7776 D EGL_emulation: app_time_stats: avg=405.25ms min=166.07ms max=533.15ms count=3
+12-18 04:18:05.056  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=1855.0, y[0]=319.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=248709, downTime=248709, deviceId=-1, source=0x1002, displayId=0, eventId=-914029136 }
+12-18 04:18:05.056  7758  7758 D CtrlTeste: 9937 pad 080000000000000008
+12-18 04:18:05.131  7758  7758 D CtrlTeste: 10012 mouse 0 21 7 0
+12-18 04:18:05.195  7758  7758 D CtrlTeste: 10076 mouse 0 26 6 0
+12-18 04:18:05.231  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=1944.0, y[0]=345.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=248885, downTime=248885, deviceId=-1, source=0x1002, displayId=0, eventId=-543850299 }
+12-18 04:18:05.231  7758  7758 D CtrlTeste: 10112 pad 000000000000000008
+12-18 04:18:05.774  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=840.0, y[0]=669.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=249427, downTime=249427, deviceId=-1, source=0x1002, displayId=0, eventId=-1050077628 }
+12-18 04:18:05.774  7758  7758 D CtrlTeste: 10655 teclado 00001a0000000000
+12-18 04:18:05.824  7758  7758 D CtrlTeste: 10705 mouse 1 0 0 0
+12-18 04:18:05.828  7758  7776 D EGL_emulation: app_time_stats: avg=416.42ms min=166.75ms max=547.77ms count=3
+12-18 04:18:06.215  7758  7758 D CtrlTeste: 11096 teclado 0000000000000000
+12-18 04:18:06.216  1058  1058 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=840.0, y[0]=669.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=249868, downTime=249868, deviceId=-1, source=0x1002, displayId=0, eventId=-697907920 }
+12-18 04:18:06.266  7758  7758 D CtrlTeste: 11147 mouse 0 0 0 0
+12-18 04:18:06.737  7758  7758 D CtrlTeste: 11618 mouse 0 0 10 0
+12-18 04:18:06.747  7758  7758 D CtrlTeste: 11628 mouse 0 0 10 0
+12-18 04:18:06.757  7758  7758 D CtrlTeste: 11638 mouse 0 0 10 0
+12-18 04:18:06.767  7758  7758 D CtrlTeste: 11648 mouse 0 0 11 0
+12-18 04:18:06.777  7758  7758 D CtrlTeste: 11658 mouse 0 0 10 0
+12-18 04:18:06.787  7758  7758 D CtrlTeste: 11668 mouse 0 0 10 0
+12-18 04:18:06.797  7758  7758 D CtrlTeste: 11678 mouse 0 0 11 0
+12-18 04:18:06.807  7758  7758 D CtrlTeste: 11688 mouse 0 0 10 0
+12-18 04:18:06.817  7758  7758 D CtrlTeste: 11698 mouse 0 0 10 0
+12-18 04:18:06.827  7758  7758 D CtrlTeste: 11708 mouse 0 0 11 0
+12-18 04:18:06.837  7758  7758 D CtrlTeste: 11718 mouse 0 0 10 0
+12-18 04:18:06.847  7758  7758 D CtrlTeste: 11728 mouse 0 0 10 0
+12-18 04:18:06.848   448   975 D OomAdjuster: Not killing cached processes
+12-18 04:18:06.857  7758  7758 D CtrlTeste: 11738 mouse 0 0 11 0
+12-18 04:18:06.867  7758  7758 D CtrlTeste: 11748 mouse 0 0 10 0
+12-18 04:18:06.877  7758  7758 D CtrlTeste: 11758 mouse 0 0 10 0
+12-18 04:18:06.885  1802  2230 W NamedFutures: Timeout future task has been cancelled: 60000 milliseconds
+12-18 04:18:06.885  1802  2156 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-18 04:18:06.886  1802  1802 E A       : Task 255 failed or timed out. Client 7927077380331634 disconnecting from SearchService!
+12-18 04:18:06.886  1802  1802 E A       : java.util.concurrent.CancellationException: Task was cancelled.
+12-18 04:18:06.886  1802  1802 E A       : 	at com.google.common.util.concurrent.d.s(PG:3)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.google.common.util.concurrent.d.get(PG:4)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.ba.run(PG:1)
+12-18 04:18:06.886  1802  1802 E A       : 	at android.os.Handler.handleCallback(Handler.java:942)
+12-18 04:18:06.886  1802  1802 E A       : 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-18 04:18:06.886  1802  1802 E A       : 	at android.os.Looper.loopOnce(Looper.java:201)
+12-18 04:18:06.886  1802  1802 E A       : 	at android.os.Looper.loop(Looper.java:288)
+12-18 04:18:06.886  1802  1802 E A       : 	at android.app.ActivityThread.main(ActivityThread.java:7924)
+12-18 04:18:06.886  1802  1802 E A       : 	at java.lang.reflect.Method.invoke(Native Method)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+12-18 04:18:06.886  1802  1802 E A       : 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)
+12-18 04:18:06.886  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:18:06.887  7758  7758 D CtrlTeste: 11768 mouse 0 0 11 0
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: PERIODIC background task MDD_CELLULAR_CHARGING_TASK was cancelled.
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: java.util.concurrent.CancellationException: Task was cancelled.
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.s(PG:3)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.d.get(PG:4)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.eb.a(PG:1)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.ci.r(PG:2)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.common.util.concurrent.cb.run(PG:4)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.cf.b(PG:1)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.android.apps.gsa.shared.util.c.a.ci.run(PG:1)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.ae.run(PG:1)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1137)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:637)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.i.run(PG:2)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at com.google.android.libraries.i.p.run(PG:4)
+12-18 04:18:06.894  1802  6663 E BgTaskExecutorImpl: 	at java.lang.Thread.run(Thread.java:1012)
+12-18 04:18:06.897  7758  7758 D CtrlTeste: 11778 mouse 0 0 10 0
+12-18 04:18:06.899  1802  2179 I A       : Starting batch sync for corpora: [1015]
+12-18 04:18:06.900  1802  2177 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-18 04:18:06.907  7758  7758 D CtrlTeste: 11788 mouse 0 0 10 0
+12-18 04:18:06.908  1802  2178 I A       : Starting batch sync for corpora: [1014]
+12-18 04:18:06.909  1802  2171 I A       : Starting batch sync for corpora: [1004]
+12-18 04:18:06.917  7758  7758 D CtrlTeste: 11798 mouse 0 0 11 0
+12-18 04:18:06.927  1802  2179 I A       : Setting isLegacySQLite mode to false.
+12-18 04:18:06.927  7758  7758 D CtrlTeste: 11808 mouse 0 0 10 0
+12-18 04:18:06.937  7758  7758 D CtrlTeste: 11818 mouse 0 0 10 0
+12-18 04:18:06.947  7758  7758 D CtrlTeste: 11828 mouse 0 0 11 0
+12-18 04:18:06.956  1802  2516 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:06.957  7758  7758 D CtrlTeste: 11838 mouse 0 0 10 0
+12-18 04:18:06.958  1802  2158 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:06.959  1802  6663 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:06.967  7758  7758 D CtrlTeste: 11848 mouse 0 0 10 0
+12-18 04:18:06.977  7758  7758 D CtrlTeste: 11858 mouse 0 0 11 0
+12-18 04:18:06.983  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-18 04:18:06.983  1802  2230 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-18 04:18:06.983  1802  2230 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-18 04:18:06.983  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-18 04:18:06.984  1802  2225 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-18 04:18:06.984  1802  2225 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-18 04:18:06.984  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-18 04:18:06.984  1802  2230 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-18 04:18:06.984  1802  2230 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-18 04:18:06.984  1802  2158 I A       : No previous syncToken for corpus GDD_APA_BISTO found.
+12-18 04:18:06.984  1802  6663 I A       : No previous syncToken for corpus GDD_APA_SMART_ACTION_MODELS found.
+12-18 04:18:06.984  1802  2156 I A       : No previous syncToken for corpus GDD_APA_HEAD_SUGGEST found.
+12-18 04:18:06.986   287  7889 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10120 0}
+12-18 04:18:06.987   287  7892 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-18 04:18:06.987   287  7891 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10120 0}
+12-18 04:18:06.987  7758  7758 D CtrlTeste: 11868 mouse 0 0 10 0
+12-18 04:18:06.987   287  7893 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-18 04:18:06.987   287  7890 I resolv  : GetAddrInfoHandler::run: {100 262244 100 983140 10120 0}
+12-18 04:18:06.987   287  7895 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-18 04:18:06.987   287  7895 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-18 04:18:06.988   287  7894 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-18 04:18:06.988   287  7894 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-18 04:18:06.988   287  7896 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-18 04:18:06.988   287  7896 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-18 04:18:06.988   287  7897 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-18 04:18:06.988   287  7897 I resolv  : resolv_cache_lookup: Waiting for previous request
+12-18 04:18:06.989   287  7892 I resolv  : res_nsend: used send_dg 266 terrno: 0
+12-18 04:18:06.989   287  7892 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-18 04:18:06.990   287  7894 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8eca0d110
+12-18 04:18:06.990   287  7894 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-18 04:18:06.990   287  7896 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8eca0d110
+12-18 04:18:06.990   287  7896 I resolv  : doQuery: rcode=0, ancount=8, return value=266
+12-18 04:18:06.991   287  7893 I resolv  : res_nsend: used send_dg 170 terrno: 0
+12-18 04:18:06.991   287  7893 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-18 04:18:06.991   287  7895 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8dca0add0
+12-18 04:18:06.991   287  7895 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-18 04:18:06.994   287  7897 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0x76a8dca0add0
+12-18 04:18:06.994   287  7897 I resolv  : doQuery: rcode=0, ancount=8, return value=170
+12-18 04:18:06.994  1802  2156 D TrafficStats: tagSocket(172) with statsTag=0x0, statsUid=-1
+12-18 04:18:06.995  1802  6663 D TrafficStats: tagSocket(181) with statsTag=0x0, statsUid=-1
+12-18 04:18:06.996  1802  2158 D TrafficStats: tagSocket(174) with statsTag=0x0, statsUid=-1
+12-18 04:18:06.997  7758  7758 D CtrlTeste: 11878 mouse 0 0 10 0
+12-18 04:18:07.007  7758  7758 D CtrlTeste: 11888 mouse 0 0 11 0
+12-18 04:18:07.017  7758  7758 D CtrlTeste: 11898 mouse 0 0 10 0
+12-18 04:18:07.027  7758  7758 D CtrlTeste: 11908 mouse 0 0 10 0
+12-18 04:18:07.037  7758  7758 D CtrlTeste: 11918 mouse 0 0 11 0
+12-18 04:18:07.047  7758  7758 D CtrlTeste: 11928 mouse 0 0 10 0
+12-18 04:18:07.057  7758  7758 D CtrlTeste: 11938 mouse 0 0 10 0
+12-18 04:18:07.067  7758  7758 D CtrlTeste: 11948 mouse 0 0 11 0
+12-18 04:18:07.076  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-18 04:18:07.076  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-18 04:18:07.077  7758  7758 D CtrlTeste: 11958 mouse 0 0 10 0
+12-18 04:18:07.080  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.080  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.087  7758  7758 D CtrlTeste: 11968 mouse 0 0 10 0
+12-18 04:18:07.088  1802  2513 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.089  1802  2513 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.090  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:18:07.090  1802  2225 W A       : onTaskDone() callback not found; batchId=2
+12-18 04:18:07.090  1802  2368 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-18 04:18:07.094  1802  2177 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-18 04:18:07.094  1802  2177 I A       : Scheduling a pending sync for corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.095  1802  2179 I A       : Scheduling a pending sync for corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.095  1802  2225 I A       : Starting batch sync for corpora: [1014]
+12-18 04:18:07.096  1802  2230 I A       : Starting batch sync for corpora: [1015]
+12-18 04:18:07.096  1802  2171 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-18 04:18:07.097  7758  7758 D CtrlTeste: 11978 mouse 0 0 11 0
+12-18 04:18:07.097  1802  2225 I A       : Starting batch sync for corpora: [1004]
+12-18 04:18:07.107  7758  7758 D CtrlTeste: 11988 mouse 0 0 10 0
+12-18 04:18:07.116  1802  2513 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:07.116  1802  2368 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:07.117  7758  7758 D CtrlTeste: 11998 mouse 0 0 10 0
+12-18 04:18:07.119  1802  2368 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-18 04:18:07.119  1802  2225 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-18 04:18:07.119  1802  2225 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-18 04:18:07.119  1802  2368 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-18 04:18:07.119  1802  2230 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-18 04:18:07.119  1802  2230 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-18 04:18:07.120  1802  6663 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4I27er3IzcmAPiPiIKIDliN2FlM2NhNzU1MTk2YzBiZmYzZGIyMTA5YTI2MmM5.
+12-18 04:18:07.120  1802  2513 I A       : The syncToken for corpus GDD_APA_SMART_ACTION_MODELS is EgkIteCr3IzcmAM=.
+12-18 04:18:07.121  1802  2513 D TrafficStats: tagSocket(172) with statsTag=0x0, statsUid=-1
+12-18 04:18:07.121  1802  6663 D TrafficStats: tagSocket(179) with statsTag=0x0, statsUid=-1
+12-18 04:18:07.127  7758  7758 D CtrlTeste: 12008 mouse 0 0 11 0
+12-18 04:18:07.129  1802  2516 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:07.132  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-18 04:18:07.133  1802  2225 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-18 04:18:07.133  1802  2225 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-18 04:18:07.133  1802  2368 I A       : The syncToken for corpus GDD_APA_HEAD_SUGGEST is EgkIg92r3IzcmAM=.
+12-18 04:18:07.133  1802  2368 D TrafficStats: tagSocket(185) with statsTag=0x0, statsUid=-1
+12-18 04:18:07.179  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.181  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.182  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-18 04:18:07.183  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-18 04:18:07.211  1802  2513 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.212  1802  2513 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.213  1802  2230 W A       : onTaskDone() callback not found; batchId=1
+12-18 04:18:07.214  1802  6663 I BgTaskExecutorImpl: Starting NONEXCLUSIVE background task MDD_CELLULAR_CHARGING_TASK.
+12-18 04:18:07.214  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:18:07.216  1802  2178 W A       : Corpus: GDD_APA_LIGHTWEIGHT_TOKENS is disabled
+12-18 04:18:07.216  1802  2179 I A       : Scheduling a pending sync for corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.216  1802  2178 I A       : Scheduling a pending sync for corpus: GDD_APA_BISTO
+12-18 04:18:07.216  1802  2230 I A       : Starting batch sync for corpora: [1015]
+12-18 04:18:07.216  1802  2230 I A       : Starting batch sync for corpora: [1004]
+12-18 04:18:07.216  1802  2171 I A       : Scheduling a pending sync for corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.217  1802  2230 I A       : Starting batch sync for corpora: [1014]
+12-18 04:18:07.233  1802  2516 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:07.233  1802  6663 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:07.234  1802  2513 I DeviceCapHelper: Adding surface identity to the device capabilities for surface OPA_AGSA.
+12-18 04:18:07.236  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_SMART_ACTION_MODELS to true.
+12-18 04:18:07.236  1802  2225 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-18 04:18:07.236  1802  2225 I A       : There are 0 elements to delete from the server for corpus GDD_APA_SMART_ACTION_MODELS.
+12-18 04:18:07.236  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_BISTO to true.
+12-18 04:18:07.237  1802  2230 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_BISTO.
+12-18 04:18:07.237  1802  2230 I A       : There are 0 elements to delete from the server for corpus GDD_APA_BISTO.
+12-18 04:18:07.237  1802  2516 I A       : The GellerConfig is not present, defaulting isUploadEnabled for corpus GDD_APA_HEAD_SUGGEST to true.
+12-18 04:18:07.237  1802  6663 I A       : The syncToken for corpus GDD_APA_BISTO is Ei4IsP6x3IzcmAPiPiIKIDI1MDA0YjAwM2ZiYWUwMWQzZDQ4YjcyMDBjMzJiYjhk.
+12-18 04:18:07.237  1802  2225 I A       : There are 0 elements to be updated on the server for corpus GDD_APA_HEAD_SUGGEST.
+12-18 04:18:07.237  1802  2225 I A       : There are 0 elements to delete from the server for corpus GDD_APA_HEAD_SUGGEST.
+12-18 04:18:07.238  1802  2513 I A       : The syncToken for corpus GDD_APA_SMART_ACTION_MODELS is EgkIlpOy3IzcmAM=.
+12-18 04:18:07.238  1802  6663 D TrafficStats: tagSocket(172) with statsTag=0x0, statsUid=-1
+12-18 04:18:07.238  1802  2513 D TrafficStats: tagSocket(174) with statsTag=0x0, statsUid=-1
+12-18 04:18:07.238  1802  2516 I A       : The syncToken for corpus GDD_APA_HEAD_SUGGEST is EgkI5o203IzcmAM=.
+12-18 04:18:07.240  1802  2516 D TrafficStats: tagSocket(179) with statsTag=0x0, statsUid=-1
+12-18 04:18:07.298  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_BISTO
+12-18 04:18:07.300  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_BISTO
+12-18 04:18:07.301  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.302  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_SMART_ACTION_MODELS
+12-18 04:18:07.303  1802  2368 I A       : Writing metadata key: _sync_timestamp_micros, corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.305  1802  2368 I A       : Writing metadata key: _sync_token, corpus: GDD_APA_HEAD_SUGGEST
+12-18 04:18:07.306  1802  2230 I A       : Batch succeeded; batchId=3 taskId=-1000009
+12-18 04:18:07.306  1802  2262 W SearchServiceCore: Abort, client detached.
+12-18 04:18:07.311   448   975 W JobScheduler: Job didn't exist in JobStore: 51a759f #u0a120/-1000009 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-18 04:18:07.315  1802  6663 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/ed62ea940f5a5958c55577276e8511a01a19ea87
+12-18 04:18:07.315  1802  6663 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/ed62ea940f5a5958c55577276e8511a01a19ea87)
+12-18 04:18:07.316  1802  2516 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/9ddd15509ef1423e75c283efb4659f475c74ee60
+12-18 04:18:07.316  1802  2516 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-bisto-hotword-models/20023/9ddd15509ef1423e75c283efb4659f475c74ee60)
+12-18 04:18:07.335  1802  6663 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393818
+12-18 04:18:07.337  1802  2368 D t       : Starting download: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/4a4841d2932d2e54913c9bdb2c19268dda35e6ed
+12-18 04:18:07.337  1802  2368 V t       : Is http uri, downloading (uri: https://dl.google.com/mdi-serving/agsa-apa-head-suggest/13542/4a4841d2932d2e54913c9bdb2c19268dda35e6ed)
+12-18 04:18:07.339  1802  2516 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393819
+12-18 04:18:07.356  1802  2368 E MDD     : DownloadProgressMonitor: Can't find file group for uri: android://com.google.android.googlequicksearchbox/files/datadownload/shared/public/datadownloadfile_1797567393820
+12-18 04:18:07.725     0     0 I logd    : logdr: UID=2000 GID=2000 PID=7902 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-18 04:18:07.456  1802  2225 I A       : NGA Sync: MDD Task: MDD.CELLULAR.CHARGING.PERIODIC.TASK done.
+12-18 04:18:07.456  1802  2225 I A       : NGA Sync: isNgaSyncEnabled: false; enableFileGroupPopulator: false; requiresMddAssets: false
+12-18 04:18:07.456  1802  2178 I A       : Refresh account policy.
