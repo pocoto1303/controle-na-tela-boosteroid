@@ -17,6 +17,16 @@ O jogo recebe um controle de Xbox de verdade (e, na câmera por deslize, um mous
 2. Entre na sua conta do Boosteroid com **e-mail e senha**. Login com Google não funciona dentro de apps desse tipo; se a sua conta é pelo Google, crie uma senha em "esqueci a senha" no site.
 3. Abra o jogo: os botões aparecem sozinhos, em tela cheia, já cobrindo a área da câmera frontal, e a tela não apaga.
 
+## Controle Bluetooth (jogar na TV)
+
+App separado que transforma o celular num **controle Bluetooth** comum. A TV, o TV box ou o PC veem o celular como qualquer controle sem fio, então ele funciona com o **app oficial do Boosteroid na TV**, sem depender do sistema do Boosteroid Gamepad.
+
+- [Baixar o controle-bluetooth.apk](https://github.com/pocoto1303/controle-na-tela-boosteroid/releases/latest/download/controle-bluetooth.apk) (Android 9 ou mais novo).
+- Botões de controle de Xbox: A, B, X, Y, LB, RB, LT, RT, View, Menu, Home, L3, R3, direcional e os dois analógicos.
+- Engrenagem › **Editar botões**: arraste para mover, use a pinça (ou − / +) para mudar o tamanho, oculte o que não usa. Também dá para ajustar a transparência e a vibração.
+- **Conectar:** engrenagem › "Ficar visível" e parear pela TV (Configurações › Controles/Bluetooth), ou parear pelo celular e escolher a TV em "Conectar a uma TV ou aparelho". Depois, o app reconecta sozinho na última TV.
+- Funciona melhor em Android TV, Google TV, Fire TV, TV box e PC. Alguns celulares não permitem virar controle Bluetooth; nesse caso o app avisa. Deixe o app aberto enquanto joga.
+
 ## Atualização automática
 
 Tudo sai deste repositório. Quando o arquivo `dist/boosteroid-controle.user.js` muda na branch `main`:
@@ -45,7 +55,9 @@ Um APK novo só é necessário quando o próprio app muda. A cada envio, o GitHu
 - `web/src/boosteroid-controle.user.js`: o controle (é o único código que precisa mudar na maioria das atualizações).
 - `web/build.js`: gera `dist/` e a cópia que vai dentro do app (`cd web && npm install && node build.js`).
 - `web/test/`: testes com Playwright (toques simulados).
-- `android/`: o app (um navegador embutido em tela cheia que injeta o controle antes de a página carregar).
+- `android/app/`: o app Controle na Tela (um navegador embutido em tela cheia que injeta o controle antes de a página carregar).
+- `android/bt/`: o app Controle Bluetooth (o celular vira controle HID para a TV).
+- `.github/workflows/bt-teste.yml`: abre o Controle Bluetooth num emulador e guarda prints no branch `prints-teste`.
 - `.github/workflows/apk.yml`: monta o APK e publica em Releases.
 
 A chave `android/app/controle.keystore` assina o APK sempre com a mesma assinatura, para uma versão nova instalar por cima da antiga sem perder o login. Ela é pública neste repositório: instale APKs só daqui.
