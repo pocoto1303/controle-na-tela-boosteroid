@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.4.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.5.0';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.4.0
+// @version      2.5.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,8 +30,10 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.4.0';
+const VER = '2.5.0';
 const MANUAL = !!W.__BPAD_MANUAL;
+// rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
+const HOST = W.__BPAD_HOST || null;
 const AUTO = !W.__BPAD_FORCE && !MANUAL;   // carregado pela extensão/userscript (não pelo favorito)
 const cmpVer = (a, b) => { const p = v => String(v).split('.').map(n => +n || 0), x = p(a), y = p(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 if (W.__bpad && W.__bpad.ver) {
@@ -169,7 +171,7 @@ const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
-  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true };
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, theme: 'classic' };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -226,6 +228,7 @@ function load() {
     const M = DB.s.gyroMap; if (M && !(Array.isArray(M.x) && Array.isArray(M.y))) DB.s.gyroMap = null;
     if (d.s && d.s.gyroRoll === true && d.s.gyroHz === undefined) DB.s.gyroHz = 'both';
     if (!['yaw', 'roll', 'both'].includes(DB.s.gyroHz)) DB.s.gyroHz = 'yaw';
+    if (!['classic', 'boost'].includes(DB.s.theme)) DB.s.theme = 'classic';
     if (!DB.s.gyroBias || typeof DB.s.gyroBias !== 'object') DB.s.gyroBias = { alpha: 0, beta: 0, gamma: 0 };
     if (d.prof && typeof d.prof === 'object') {
       const pr = {};
@@ -233,6 +236,8 @@ function load() {
       if (Object.keys(pr).length) { DB.prof = pr; DB.cur = pr[d.cur] ? d.cur : Object.keys(pr)[0]; }
     }
   }
+  // no app, tocar onde não há botão não chega ao jogo: deslizar ali vira a câmera (dá para mudar em Ajustes › Câmera)
+  if (HOST && !(d && d.s)) DB.s.swipe = true;
   S = DB.s;
 }
 let svT = 0;
@@ -382,7 +387,7 @@ function shape(vx, vy, c, noDz) {
 
 /* ================= interface ================= */
 let hasHover = false, bgTarget = null, numTarget = null, hudEl = null, drawEl = null;
-let host = null, root, layerEl, panelEl, barEl, dlgEl, testerEl, toastEl;
+let host = null, root, layerEl, panelEl, barEl, dlgEl, testerEl, toastEl, wheelEl = null, hostOpen = false;
 let geoms = [], els = new Map(), edit = false, sel = null, pmode = null, hist = [];
 const minDim = () => Math.min(W.innerWidth, W.innerHeight);
 const CSS = `
@@ -403,7 +408,7 @@ const CSS = `
 .btn,.gear,.stick{background-color:var(--bg,transparent)}
 .bgc{fill:var(--bg,transparent)}
 .lt .t{color:#15161c;text-shadow:none}.lt.btn svg{filter:invert(1)}.lt .knob .t{color:#15161c}
-.t{font-weight:500;line-height:1;text-shadow:0 0 2px rgba(0,0,0,.35);white-space:nowrap}
+.t{font-weight:500;line-height:1;text-shadow:0 0 2px rgba(0,0,0,.35);white-space:nowrap;position:relative;top:.07em}
 .c svg{display:block;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.5))}
 .c::before{content:"";position:absolute;inset:calc(var(--sl,0px) * -1);border-radius:inherit}
 .c.off{opacity:.55!important}
@@ -477,6 +482,36 @@ textarea.in{height:130px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .tester{left:50%;top:15%;transform:translateX(-50%);pointer-events:none;background:rgba(0,0,0,.62);font:12px/1.45 ui-monospace,monospace;padding:6px 10px;border-radius:8px;white-space:pre}
 .toast{left:50%;bottom:7%;transform:translateX(-50%);pointer-events:none;background:rgba(17,18,26,.94);padding:10px 14px;border-radius:10px;max-width:80vw;text-align:center;transition:opacity .25s}
 [hidden]{display:none!important}
+.tz{display:none}
+.tb .btn,.tb .gear{border:calc(var(--bw) * 3) solid transparent;background:radial-gradient(circle at 45% 28%,#4a4a4a,#1c1c1c 52%,#090909) padding-box,linear-gradient(#707070,#262626 45%,#040404) border-box;box-shadow:0 3px 9px rgba(0,0,0,.6)}
+.tb .btn::after,.tb .gear::after{content:"";position:absolute;left:16%;right:16%;top:5%;height:44%;border-radius:50%;background:linear-gradient(rgba(255,255,255,.24),rgba(255,255,255,0));pointer-events:none}
+.tb .t{font-weight:800;color:#c9c9c9;text-shadow:0 2px 2px rgba(0,0,0,.7)}
+.tb .k0 .t,.tb .k1 .t,.tb .k2 .t,.tb .k3 .t{color:transparent;-webkit-background-clip:text;background-clip:text;text-shadow:none;transform:scale(1.55);top:.2em;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.85))}
+.tb .k0 .t{background-image:linear-gradient(#9be84a,#3e9e12)}.tb .k1 .t{background-image:linear-gradient(#ff4a3e,#c0101a)}
+.tb .k2 .t{background-image:linear-gradient(#4ccbff,#0a86e0)}.tb .k3 .t{background-image:linear-gradient(#fff23a,#d2b800)}
+.layer.tb .btn.on,.layer.tb .gear.on{background:radial-gradient(circle at 45% 28%,#4a4a4a,#1c1c1c 52%,#090909) padding-box,linear-gradient(135deg,#c41fe8,#e41db0 50%,#ff1f6b) border-box;transform:none;box-shadow:0 0 10px rgba(228,29,176,.55)}
+.layer.tb .btn.trig,.layer.tb .btn.trig.on{background:none;border-color:transparent;box-shadow:none;border-radius:0!important}
+.tb .trig::after{display:none}
+.tb .tz{display:block;position:absolute;inset:0;background:linear-gradient(#7c7c7c,#555 50%,#383838);clip-path:polygon(0 0,100% 3%,63% 100%,3% 100%)}
+.tb .trig.bb .tz{background:linear-gradient(#535353,#333 50%,#242424);clip-path:polygon(0 0,66% 1%,100% 100%,2% 84%)}
+.tb .trig.rside .tz{transform:scaleX(-1)}
+.tb .trig .t{position:relative;color:#d4d4d4}
+.layer.tb .trig.on{filter:drop-shadow(0 0 1.5px #ff1f6b) drop-shadow(0 0 2.5px #c41fe8)}
+.tb .trig.on .tz{background:linear-gradient(#8f8f8f,#616161 50%,#444)}
+.tb .dpad{border-radius:50%;background:radial-gradient(circle closest-side,#d6d6d6 0,#a4a4a4 55%,#737373 86%,transparent 87%),conic-gradient(#efefef,#8a8a8a,#f4f4f4,#7c7c7c,#dadada,#8a8a8a,#efefef);box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.tb .dpad .bgc,.tb .dpad circle.st{display:none}
+.tb .dpad path.st{fill:#171717;stroke:#050505;stroke-width:1.5px}
+.tb .dpad .ar{fill:#c4c4c4}
+.tb .dpad .h.on{fill:#ff1f6b;opacity:.55}
+.tb .stick{border:none;background:radial-gradient(circle closest-side,rgba(10,10,10,.28),rgba(10,10,10,.12) 91%,rgba(70,70,70,.85) 92%,rgba(70,70,70,.85) 97%,transparent 98%)}
+.layer.tb .stick.on{box-shadow:inset 0 0 0 calc(var(--bw) * 3.5) #e41db0}
+.tb .knob{border:none;background:radial-gradient(circle at 40% 32%,#5a5a5a,#363636 55%,#1d1d1d);box-shadow:0 4px 10px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
+.tb .knob .t{color:#8f8f8f}
+.wheel{inset:0;touch-action:none}
+.wheel .fan{position:absolute;border-radius:50%;background:radial-gradient(circle closest-side,rgba(16,16,20,.95) 62%,rgba(16,16,20,.6) 82%,rgba(16,16,20,0));pointer-events:none}
+.wheel .wi{position:absolute;width:76px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;font-size:12px;color:#d0d2e6}
+.wheel .wi:active{background:rgba(255,255,255,.12)}
+.wheel .wi svg{width:26px;height:26px}
 `;
 const XSVG = '<svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
 
@@ -485,8 +520,8 @@ function mount() {
   host = D.createElement('bpad-overlay');
   host.style.cssText = 'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important';
   root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${CSS}</style><div class="layer"></div><div class="tester ui" hidden></div><div class="bar ui" hidden></div><div class="panel ui" hidden></div><div class="dlg ui" data-a="dlgclose" hidden></div><div class="toast ui" hidden></div><div class="hud ui" hidden></div><div class="drawov ui" hidden><span>Arraste o dedo para desenhar a área de deslize</span><div class="rect" hidden></div></div>`;
-  [layerEl, testerEl, barEl, panelEl, dlgEl, toastEl, hudEl, drawEl] = ['.layer', '.tester', '.bar', '.panel', '.dlg', '.toast', '.hud', '.drawov'].map(s => root.querySelector(s));
+  root.innerHTML = `<style>${CSS}</style><div class="layer"></div><div class="tester ui" hidden></div><div class="bar ui" hidden></div><div class="panel ui" hidden></div><div class="dlg ui" data-a="dlgclose" hidden></div><div class="toast ui" hidden></div><div class="hud ui" hidden></div><div class="drawov ui" hidden><span>Arraste o dedo para desenhar a área de deslize</span><div class="rect" hidden></div></div><div class="wheel ui" data-a="wheelclose" hidden></div>`;
+  [layerEl, testerEl, barEl, panelEl, dlgEl, toastEl, hudEl, drawEl, wheelEl] = ['.layer', '.tester', '.bar', '.panel', '.dlg', '.toast', '.hud', '.drawov', '.wheel'].map(s => root.querySelector(s));
   barEl.innerHTML = [['Concluir', 'done', 'pri'], ['Adicionar', 'add'], ['Desfazer', 'undo'], ['Ajustes', 'global']].map(b => btn(...b)).join('');
   placeHost();
 }
@@ -526,6 +561,7 @@ function render() {
   const hide = !edit && (!S.visible || !S.enabled);
   layerEl.classList.toggle('hide', hide);
   layerEl.classList.remove('pf', 'pg', 'ps'); layerEl.classList.add('p' + (S.press || 'f')[0]);
+  layerEl.classList.toggle('tb', S.theme === 'boost');   // tema "Boosteroid": botões pretos brilhantes
   if (S.swipe && S.enabled && (S.visible || edit)) {
     const sw = D.createElement('div'); sw.className = 'swp';
     const R = S.swRect;
@@ -552,6 +588,11 @@ function render() {
     if (keep && c.type === 'button' && !S.visible && !edit) el.classList.add('off');
     if (c.type === 'button' || c.type === 'gear') {
       el.innerHTML = labelHTML(c, d);
+      // tema Boosteroid: gatilhos em trapézio e letras A/B/X/Y coloridas
+      if (c.type === 'button' && !c.kb && !c.icon && !c.img) {
+        if (c.btn >= 4 && c.btn <= 7) { el.classList.add('trig', c.x > .5 ? 'rside' : 'lside', c.btn >= 6 ? 'tt' : 'bb'); el.insertAdjacentHTML('afterbegin', '<i class="tz"></i>'); }
+        else if (c.btn <= 3 && !c.label) el.classList.add('k' + c.btn);
+      }
       const s = el.querySelector('svg'); if (s) { s.style.width = s.style.height = (d * (c.icon ? .54 : .46)) + 'px'; }
       const cv = el.querySelector('canvas'); if (cv) drawImg(cv, c, d - 2 * bw);
     } else if (c.type === 'dpad') el.innerHTML = dpadSVG();
@@ -979,13 +1020,65 @@ function checkGame() {
   if (p && DB.prof[p] && DB.cur !== p) { DB.cur = p; sel = null; hist = []; releaseAll(); render(); save(); toast('Perfil "' + p + '" para ' + gi.name); }
 }
 
-function startDraw() { closePanel(); drawEl.hidden = false; drawEl.querySelector('.rect').hidden = true; }
+// ---------- roda do botão central (no app) ----------
+const WI = {
+  perfis: SV('<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M8 13.5h8M8 16.5h5"/>'),
+  giro: SV('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M3.5 11.5l6-.5M14.5 11l6 .5M12 14.5v6"/>'),
+  teclado: SV('<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.5h1M9.5 9.5h1M13 9.5h1M16.5 9.5h1M6 12.5h1M9.5 12.5h1M13 12.5h1M16.5 12.5h1M8 15.5h8"/>'),
+  mouse: SV('<path d="M6 3.5v14l3.8-3.4 2.6 6 2.6-1.2-2.6-5.8H17z"/>'),
+  minimizar: SV('<path d="M5 19h14M12 4v10M7.5 9.5L12 14l4.5-4.5"/>'),
+};
+function wheelItems() {
+  const it = [['edit', 'Personalizar', ICON.gear], ['perfis', 'Perfis', WI.perfis], ['giro', 'Giroscópio', WI.giro]];
+  if (HOST && HOST.keyboard) it.push(['teclado', 'Teclado', WI.teclado]);
+  if (HOST && HOST.mouse) it.push(['mouse', 'Mouse', WI.mouse]);
+  it.push(['minimizar', HOST && HOST.minimize ? 'Minimizar' : S.visible ? 'Ocultar' : 'Mostrar', WI.minimizar]);
+  ((HOST && HOST.extra) || []).forEach((x, i) => it.push(['x' + i, x[0], WI.perfis]));
+  return it;
+}
+function openWheel(g) {
+  if (!wheelEl) return;
+  const it = wheelItems(), n = it.length, Ht = W.innerHeight;
+  const R = Math.max(130, Math.min(210, minDim() * .42)), up = g.cy > Ht * .55;
+  let h = `<div class="fan" style="left:${g.cx - R - 60}px;top:${g.cy - R - 60}px;width:${2 * R + 120}px;height:${2 * R + 120}px"></div>`;
+  it.forEach(([k, t, ic], i) => {
+    const a = (172 - i * (164 / Math.max(1, n - 1))) * Math.PI / 180 * (up ? -1 : 1);
+    const x = g.cx + Math.cos(a) * R, y = g.cy + Math.sin(a) * R;
+    h += `<div class="wi" data-a="wheel" data-v="${k}" style="left:${x - 38}px;top:${y - 32}px">${ic}<span>${esc(t)}</span></div>`;
+  });
+  wheelEl.innerHTML = h;
+  wheelEl.hidden = false;
+  hostUI();
+}
+function closeWheel() { if (wheelEl) { wheelEl.hidden = true; wheelEl.innerHTML = ''; } hostUI(); }
+function wheelAction(v, el) {
+  closeWheel();
+  if (v === 'edit') return doAction('edit', el);
+  if (v === 'perfis') { ptab.g = 'perfis'; return openPanel('g'); }
+  if (v === 'giro') {
+    ptab.g = 'cam'; openPanel('g');
+    const sc = Array.from(panelEl.querySelectorAll('.sec')).find(e => e.textContent === 'Giroscópio');
+    if (sc) panelEl.scrollTop = sc.offsetTop - 70;
+    return;
+  }
+  if (v === 'teclado') return HOST.keyboard();
+  if (v === 'mouse') return HOST.mouse();
+  if (v === 'minimizar') { if (HOST && HOST.minimize) return HOST.minimize(); S.visible = !S.visible; save(); render(); return; }
+  if (v[0] === 'x' && HOST && HOST.extra) { const x = HOST.extra[+v.slice(1)]; if (x) x[1](); }
+}
+/** Avisa o app quando um painel/edição está aberto (lá a janela precisa pegar o teclado para digitar). */
+function hostUI() {
+  if (!HOST || !HOST.ui) return;
+  const o = !!(pmode || edit || (dlgEl && !dlgEl.hidden) || (drawEl && !drawEl.hidden));
+  if (o !== hostOpen) { hostOpen = o; try { HOST.ui(o); } catch (e) {} }
+}
+function startDraw() { closePanel(); drawEl.hidden = false; drawEl.querySelector('.rect').hidden = true; hostUI(); }
 function drawRect(x0, y0, x1, y1) {
   const r = drawEl.querySelector('.rect'); r.hidden = false;
   r.style.left = Math.min(x0, x1) + 'px'; r.style.top = Math.min(y0, y1) + 'px'; r.style.width = Math.abs(x1 - x0) + 'px'; r.style.height = Math.abs(y1 - y0) + 'px';
 }
 function finishDraw(x0, y0, x1, y1, cancel) {
-  drawEl.hidden = true;
+  drawEl.hidden = true; hostUI();
   const Wd = W.innerWidth, Ht = W.innerHeight, w = Math.abs(x1 - x0) / Wd, h = Math.abs(y1 - y0) / Ht;
   if (cancel || w < .08 || h < .08) { toast('Área pequena demais. Tente de novo.'); openPanel('g'); return; }
   S.swRect = { x: rd(Math.min(x0, x1) / Wd), y: rd(Math.min(y0, y1) / Ht), w: rd(w), h: rd(h) }; S.swArea = 'custom'; S.swipe = true;
@@ -998,6 +1091,7 @@ function engage(g, pid, x, y) {
   if (c.type === 'button') {
     buzz();
     if (!c.kb && c.btn === HIDE_BTN) {   // mostra/oculta os botões; escondidos, os toques vão direto para o jogo
+      if (HOST && !edit) { openWheel(g); return { move() {}, up() { pressVis(id, -1); } }; }   // no app: abre a roda de opções
       if (!edit) { S.visible = !S.visible; save(); render(); }
       return { move() {}, up() { pressVis(id, -1); } };
     }
@@ -1302,7 +1396,8 @@ function panelControl(c) {
   return h;
 }
 function panelGlobal() {
-  const tabs = [['geral', 'Geral'], ['cam', 'Câmera'], ['tela', 'Tela'], ['perfis', 'Perfis']];
+  const tabs = [['geral', 'Geral'], ['cam', 'Câmera'], ['tela', 'Tela'], ['perfis', 'Perfis']].filter(t => !HOST || t[0] !== 'tela');
+  if (HOST && ptab.g === 'tela') ptab.g = 'geral';
   const T = ptab.g;
   let h = head('Controle na tela', tabsHTML(tabs, T));
   if (T === 'geral') {
@@ -1313,6 +1408,8 @@ function panelGlobal() {
     h += sl('s', 'scale', 'Tamanho geral', .5, 1.6, .01, S.scale, 'pct');
     h += sl('s', 'bgOp', 'Fundo dos botões', 0, 1, .01, S.bgOp, 'pct', 'Preenche o interior dos botões. Cada botão também pode ter o seu (Editar layout).');
     h += row('Cor do fundo', colorChips('s', 'bgColor', S.bgColor, false));
+    h += row('Tema dos botões', seg('s', 'theme', [['classic', 'Controle na Tela'], ['boost', 'Boosteroid']], S.theme),
+      'Controle na Tela: o visual do controle de tela do Boosteroid no navegador. Boosteroid: botões pretos brilhantes, gatilhos em trapézio e direcional metálico, como no app Boosteroid Gamepad. O layout e as opções não mudam.');
     h += row('Efeito ao tocar', seg('s', 'press', [['fill', 'Boosteroid'], ['glow', 'Brilho'], ['scale', 'Afundar']], S.press));
     h += sl('s', 'vibms', 'Vibração ao tocar', 0, 80, 1, S.vibms, 'ms', '0 desliga. Se não vibrar, veja se o celular não está no silencioso.');
     h += tog('s', 'vibrel', 'Vibrar também ao soltar', S.vibrel);
@@ -1327,7 +1424,8 @@ function panelGlobal() {
       h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda'], ['custom', 'Desenhada']], S.swArea) + `<div class="bts" style="margin-top:8px">${btn('Desenhar a área', 'swdraw')}</div>`, 'Desenhada: toque em "Desenhar a área" e arraste o dedo na tela para marcar o retângulo onde deslizar vira a câmera.');
       const b = bst();
       h += row('Funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
-        'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
+        HOST ? 'Analógico: a câmera gira com o analógico direito (Automático faz o mesmo aqui). Mouse: a câmera gira o quanto o dedo anda e para junto, mas só em jogos que aceitam mouse, e o Android pode mostrar a setinha do mouse na tela.'
+        : 'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
         + (b ? (bstRelative(b) ? 'usando mouse.' : 'jogo sem capturar o mouse (usando analógico).') : 'cliente do Boosteroid não detectado (usando analógico).'));
       if (S.camMode !== 'stick') h += sl('s', 'msSens', 'Sensibilidade (mouse)', .1, 40, .01, S.msSens, 'x', '', true);
       if (S.camMode !== 'mouse') h += sl('s', 'swSens', 'Sensibilidade (analógico)', .2, 40, .01, S.swSens, 'x', '', true);
@@ -1384,7 +1482,7 @@ function panelGlobal() {
   if (T === 'perfis') {
     h += row('Perfil', `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(96px,1fr))">${Object.keys(DB.prof).map(n => `<div class="chip ${n === DB.cur ? 'on' : ''}" data-a="prof" data-v="${esc(n)}">${esc(n)}</div>`).join('')}</div><div class="bts" style="margin-top:8px">${btn('Novo', 'pnew')}${btn('Renomear', 'pren')}${btn('Excluir', 'pdel')}</div>`);
     const gi = gameInfo(), linked = gi && S.autoProf[gi.id];
-    h += row('Jogo aberto', gi ? `<div class="gm">${esc(gi.name)}</div><div class="bts" style="margin-top:8px">${linked ? btn('Desvincular "' + linked + '"', 'autolink') : btn('Usar "' + DB.cur + '" sempre neste jogo', 'autolink', 'pri')}</div>` : '<div class="empty">Nenhum jogo identificado</div>',
+    if (!HOST) h += row('Jogo aberto', gi ? `<div class="gm">${esc(gi.name)}</div><div class="bts" style="margin-top:8px">${linked ? btn('Desvincular "' + linked + '"', 'autolink') : btn('Usar "' + DB.cur + '" sempre neste jogo', 'autolink', 'pri')}</div>` : '<div class="empty">Nenhum jogo identificado</div>',
       'Com um perfil vinculado, ele é escolhido sozinho sempre que esse jogo abrir.');
     h += row('Modelos prontos', `<div class="bts">${Object.keys(TPL).map(n => btn(n, 'tpl', '', n)).join('')}</div>`, 'Cria um perfil novo com o modelo. Os outros perfis não mudam.');
     h += row('Backup', `<div class="bts">${btn('Exportar', 'exp')}${btn('Importar', 'imp')}</div>`);
@@ -1415,6 +1513,7 @@ function closePanel() { pmode = null; if (panelEl) { panelEl.hidden = true; pane
 function placeUI() {
   if (!barEl) return;
   barEl.hidden = !edit;
+  hostUI();
   const Wd = W.innerWidth; let left = Wd / 2;
   if (pmode && panelEl) { const pw = panelEl.offsetWidth + 16; left = panelEl.classList.contains('l') ? pw + (Wd - pw) / 2 : (Wd - pw) / 2; }
   if (toastEl) toastEl.style.left = left + 'px';
@@ -1470,12 +1569,13 @@ function pushHist() { hist.push(JSON.stringify(L())); if (hist.length > 80) hist
 function dlg(title, body, buttons) {
   dlgEl.innerHTML = `<div class="box" data-a="noop"><h3>${esc(title)}</h3>${body}<div class="bts">${buttons.map(b => btn(...b)).join('')}</div></div>`;
   dlgEl.hidden = false;
+  hostUI();
 }
 const dlgIn = () => dlgEl.querySelector('.in');
 function comboDlg() {
   dlg('Apertar junto', `<div class="seg" style="margin-bottom:10px">${KINDS.map(([k, t]) => `<span data-a="ckind" data-v="${k}" class="${ckind === k ? 'on' : ''}">${t}</span>`).join('')}</div>${fnGrid(ckind, '', 'caddx')}<div style="height:12px"></div>`, [['Cancelar', 'dlgclose']]);
 }
-function closeDlg() { dlgEl.hidden = true; dlgEl.innerHTML = ''; }
+function closeDlg() { dlgEl.hidden = true; dlgEl.innerHTML = ''; hostUI(); }
 function exportText() { return JSON.stringify({ bpad: 1, nome: DB.cur, controles: L() }); }
 function doImport(txt) {
   let d; try { d = JSON.parse(txt); } catch (e) { toast('Texto inválido. Cole o código exportado inteiro.'); return false; }
@@ -1507,6 +1607,8 @@ function doAction(a, el) {
     case 'noop': return;
     case 'close': return closePanel();
     case 'dlgclose': return closeDlg();
+    case 'wheelclose': return closeWheel();
+    case 'wheel': return wheelAction(v, el);
     case 'set': if (el.dataset.s === 'c') pushHist(); return setVal(el.dataset.s, el.dataset.k, num(v));
     case 'tog': {
       if (el.dataset.s === 'c') pushHist();

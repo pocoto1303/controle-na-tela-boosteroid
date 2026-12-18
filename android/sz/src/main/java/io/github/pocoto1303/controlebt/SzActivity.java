@@ -8,18 +8,27 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.ViewGroup;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import rikka.shizuku.Shizuku;
 
 /**
- * Controle Sobreposto (experimental): a mesma tela do Controle Bluetooth, mas em vez de Bluetooth
- * cria um controle virtual no próprio celular (pelo Shizuku) e desenha os botões por cima do app
- * oficial do Boosteroid. Esta tela serve para ligar, personalizar e testar.
+ * Controle Sobreposto (experimental): o controle do primeiro projeto (o script da extensão), com o
+ * fundo do Controle Bluetooth. Cria um controle virtual no próprio celular (pelo Shizuku) e desenha
+ * os botões por cima do app oficial do Boosteroid. Esta tela serve para ligar, personalizar e testar.
  */
 public class SzActivity extends MainActivity {
-    private static final int REQ_SHIZUKU = 77;
+    private static final int REQ_SHIZUKU = 77, REQ_FILE = 78;
     private AlertDialog setup;
+    private WebPad web;
+    private ValueCallback<Uri[]> fileCb;
 
     private final Shizuku.OnRequestPermissionResultListener permListener = (code, result) -> runOnUiThread(() -> {
         setStatus();
@@ -34,6 +43,33 @@ public class SzActivity extends MainActivity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // o fundo (com os LEDs) embaixo e o controle do script por cima
+        PadView frame = pad();
+        frame.frameOnly = true;
+        ((ViewGroup) frame.getParent()).removeView(frame);
+        Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        web = new WebPad(this, new WebPad.Out() {
+            @Override public void pad(byte[] r) { }
+            @Override public void keyboard(byte[] r) { }
+            @Override public void mouse(byte[] r) { }
+            @Override public void vibrate(int ms) {
+                if (vib != null && ms > 0) try { vib.vibrate(VibrationEffect.createOneShot(Math.min(ms, 1500), VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }
+            }
+            @Override public void extra(int i) { showSetup(); }
+        }, false, "Ligar sobreposto");
+        web.view.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try { startActivityForResult(p.createIntent(), REQ_FILE); } catch (Exception e) { fileCb = null; return false; }
+                return true;
+            }
+        });
+        FrameLayout root = new FrameLayout(this);
+        root.addView(frame, new FrameLayout.LayoutParams(-1, -1));
+        root.addView(web.view, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
         try {
             Shizuku.addRequestPermissionResultListener(permListener);
             Shizuku.addBinderReceivedListenerSticky(binderListener);
@@ -56,8 +92,22 @@ public class SzActivity extends MainActivity {
     }
 
     @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        if (code == REQ_FILE) {
+            if (fileCb != null) fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(code, result, data);
+    }
+
+    private boolean firstResume = true;
+
+    @Override
     protected void onResume() {
         super.onResume();
+        if (!firstResume && web != null) web.reload();   // pega o que foi personalizado no controle sobreposto
+        firstResume = false;
         // enquanto esta tela está aberta, o controle sobreposto some (senão ficaria por cima dela)
         if (OverlayService.running) startService(new Intent(this, OverlayService.class).setAction(OverlayService.ACTION_PAUSE));
         setStatus();

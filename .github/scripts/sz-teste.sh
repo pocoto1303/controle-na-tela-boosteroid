@@ -81,18 +81,27 @@ tapBubble; sleep 2
 shot 05b-aberto-pela-bolinha
 echo "===== controle virtual no Android ====="
 adb shell dumpsys input | grep -A12 "^    [0-9]*: Controle na Tela" | head -40
-echo "===== toques no controle sobreposto ====="
-ev DOWN "W*.824" "H*.41"; sleep 0.4; ev UP "W*.824" "H*.41"; sleep 0.4                       # A
-ev DOWN "W*.9425" "H*.192"; sleep 0.4; ev UP "W*.9425" "H*.192"; sleep 0.4                   # RT
-ev DOWN "W*.183" "H*.306+H*.12"; sleep 0.4; ev UP "W*.183" "H*.306+H*.12"; sleep 0.4         # direcional baixo
-ev DOWN "W*.75" "H*.75"; ev MOVE "W*.75+90" "H*.75-60"; sleep 0.4; ev UP "W*.75+90" "H*.75-60"; sleep 0.4   # analógico direito
+echo "===== toques no controle sobreposto (o controle da extensão) ====="
+ev DOWN "W*.9065" "H*.664"; sleep 0.4; ev UP "W*.9065" "H*.664"; sleep 0.4                    # A
+ev DOWN "W*.9235" "H*.0956"; sleep 0.4; ev UP "W*.9235" "H*.0956"; sleep 0.4                  # RT
+ev DOWN "W*.0785" "H*.552+H*.09"; sleep 0.4; ev UP "W*.0785" "H*.552+H*.09"; sleep 0.4        # direcional baixo
+ev DOWN "W*.803" "H*.793"; ev MOVE "W*.803+90" "H*.793-60"; sleep 0.4; ev UP "W*.803+90" "H*.793-60"; sleep 0.4   # analógico direito
+ev DOWN "W*.70" "H*.45"; ev MOVE "W*.70+120" "H*.45"; sleep 0.3; ev UP "W*.70+120" "H*.45"; sleep 0.4             # deslizar na metade direita = câmera
 shot 06-depois-dos-toques
-# teclado pelo botão central
-adb shell input tap $(px "W*.502") $(px "H*.366"); sleep 1
-adb shell input tap $(px "W*.502+math.cos(math.radians(131))*H*.0765*2.1") $(px "H*.366+math.sin(math.radians(131))*H*.0765*2.1"); sleep 1.5
+# roda do botão em forma de controle (topo, no meio)
+wheel() { A=$(python3 -c "print(172-$1*164/5)"); adb shell input tap $(px "W*.5") $(px "H*.0956"); sleep 1.2
+  R=$(python3 -c "print(max(130,min(210,($H/$DP)*.42))*$DP)")
+  adb shell input tap $(px "W*.5+math.cos(math.radians($A))*$R") $(px "H*.0956+math.sin(math.radians($A))*$R"); }
+adb shell input tap $(px "W*.5") $(px "H*.0956"); sleep 1.2
+shot 06b-roda
+adb shell input tap $(px "W*.5") $(px "H*.6"); sleep 1   # toca fora: fecha a roda
+wheel 3; sleep 1.5
 shot 07-teclado
 ev DOWN "W*.5" "H*.55"; sleep 0.3; ev UP "W*.5" "H*.55"; sleep 0.5
-adb shell input keyevent KEYCODE_BACK; sleep 1
+adb shell input tap $(px "W*.98-30*DP") $(px "H*.27+25*DP"); sleep 1   # fecha o teclado (X)
+wheel 5; sleep 1.5
+shot 07b-minimizado-pela-roda
+tapBubble; sleep 2
 echo "===== minimizar e mostrar sozinho ====="
 adb shell input keyevent KEYCODE_HOME; sleep 3
 shot 08-inicio-minimizado

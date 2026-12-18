@@ -39,6 +39,9 @@ const URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boost
   // app Android
   const assets = path.join(ROOT, 'android/app/src/main/assets'); fs.mkdirSync(assets, { recursive: true });
   fs.writeFileSync(path.join(assets, 'boosteroid-controle.user.js'), src);
+  // o Controle Sobreposto (app com Shizuku) usa o mesmo controle
+  const szAssets = path.join(ROOT, 'android/sz/src/main/assets'); fs.mkdirSync(szAssets, { recursive: true });
+  fs.writeFileSync(path.join(szAssets, 'boosteroid-controle.user.js'), src);
   // página de instalação
   const tpl = fs.readFileSync(SRC('install.html'), 'utf8');
   const html = tpl.replace('%%CORE%%', () => src).replace('%%BM%%', () => JSON.stringify({ fav: 'javascript:' + loader, inst: 'javascript:' + inst, instGh: 'javascript:' + instGh, code }).replace(/</g, '\\u003c')).replace(/%%VER%%/g, ver);

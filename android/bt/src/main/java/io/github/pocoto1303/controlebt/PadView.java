@@ -102,10 +102,14 @@ final class PadView extends View {
         void buzz(int strength);     // vibração (1 = leve, 2 = normal)
         /** Item do botão central (0 = personalizar ... 4 = jogadores). true = o host cuidou. */
         default boolean onMenuItem(int i) { return false; }
+        /** Trocou de modo (jogo, personalizar, teclado, mouse). */
+        default void onModeChanged(int mode) { }
     }
 
     /** Desenhado por cima de outro app: sem fundo, sem aba de cima e sem LEDs. */
     boolean overlay;
+    /** Só o fundo (aba de cima, LEDs): os botões são desenhados por outra coisa por cima. */
+    boolean frameOnly;
 
     static final int PLAY = 0, EDIT = 1, KEYS = 2, MOUSE = 3;
 
@@ -332,6 +336,7 @@ final class PadView extends View {
     void setMode(int m) {
         mode = m; menuOpen = false; sel = null; dragId = -1; pinch = false;
         releaseAll();
+        host.onModeChanged(m);
     }
 
     int mode() { return mode; }
@@ -511,6 +516,7 @@ final class PadView extends View {
 
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
+        if (frameOnly) return false;
         if (mode == EDIT) { editTouch(ev); return true; }
         int a = ev.getActionMasked();
         switch (a) {
@@ -938,7 +944,10 @@ final class PadView extends View {
     @Override
     protected void onDraw(Canvas c) {
         float W = W(), H = H();
-        if (overlay) drawOverlayTab(c); else drawFrame(c, W, H);
+        if (frameOnly) { drawFrame(c, W, H); if (cfg.ledAnim) postInvalidateDelayed(33); return; }
+        // sobreposto: teclado ou mouse sozinhos, por cima do controle do script
+        if (overlay && (mode == KEYS || mode == MOUSE)) { if (mode == KEYS) drawKeyboard(c); else drawMouse(c); return; }
+        if (overlay) { if (mode == PLAY) drawOverlayTab(c); } else drawFrame(c, W, H);
         boolean dim = cfg.opacity < .99f && mode == PLAY;
         if (dim) c.saveLayerAlpha(0, 0, W, H, Math.round(cfg.opacity * 255));
         for (El e : els) if (e.kind == El.AREA && (!e.hidden || mode == EDIT)) drawArea(c, e);
@@ -1012,6 +1021,8 @@ final class PadView extends View {
         fill.setShader(null);
         line.setColor(0xFF0B0B0B); line.setStrokeWidth(5 * dp);
         c.drawPath(ledNotch, line);
+        // só o fundo: sem o texto de status e sem a aba de baixo (o controle fica por cima)
+        if (frameOnly) { drawLed(c, ledNotch, "ln", 0f, 4200); drawLed(c, ledL, "ll", .3f, 2600); drawLed(c, ledR, "lr", .6f, 2600); return; }
         text.setTypeface(regular);
         text.setLetterSpacing(.22f);
         text.setTextSize(H * .042f);
@@ -1242,7 +1253,7 @@ final class PadView extends View {
             line.setShader(null);
         }
         fill.setPathEffect(null); line.setPathEffect(null);
-        float lx = (e.id.startsWith("r") ? 1 : -1) * w * (top ? .1f : .12f);
+        float lx = 0;   // nome centralizado no gatilho
         String lab = e.label.isEmpty() && !e.outs.isEmpty() ? Outs.shortLabel(e.outs.get(0).o) : e.label;
         text.setTypeface(bold);
         text.setTextSize(h * (lab.length() <= 2 ? .26f : .2f));

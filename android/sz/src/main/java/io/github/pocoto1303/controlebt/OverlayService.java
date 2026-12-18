@@ -34,12 +34,12 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
 
-import org.json.JSONArray;
 
 /**
- * Controle sobreposto: desenha o controle por cima de qualquer app (o app oficial do Boosteroid) e
- * manda os toques para o controle virtual. A janela não pega o "foco", então o jogo continua
- * recebendo os botões do controle normalmente.
+ * Controle sobreposto: o controle do primeiro projeto (o script da extensão) desenhado por cima de
+ * qualquer app (o app oficial do Boosteroid), mandando tudo para o controle virtual. A janela não pega
+ * o "foco", então o jogo continua recebendo os botões do controle normalmente (só pega enquanto um
+ * painel de ajustes está aberto, para dar para digitar).
  */
 public class OverlayService extends Service implements PadView.Host {
     static final String ACTION_STOP = "parar", ACTION_PAUSE = "pausar", ACTION_RESUME = "continuar";
@@ -49,12 +49,12 @@ public class OverlayService extends Service implements PadView.Host {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private WindowManager wm;
     private SharedPreferences prefs;
-    private PadView pad;
-    private View bubble;
-    private WindowManager.LayoutParams padLp, bubbleLp;
+    private WebPad web;
+    private View padView, bubble;
+    private PadView kb;                     // teclado e mouse na tela (abertos pela roda)
+    private WindowManager.LayoutParams padLp, bubbleLp, kbLp;
+    private boolean kbShown;
     private final VirtualPad vp = new VirtualPad();
-    private final Cfg cfg = new Cfg();
-    private Gyro gyro;
     private Vibrator vib;
     // começa minimizado (só a bolinha)
     private boolean hidden = true, paused, padShown, bubbleShown;
@@ -63,9 +63,6 @@ public class OverlayService extends Service implements PadView.Host {
     private boolean armed, landscape;
     private UsageStatsManager usm;
     private long lastQuery;
-    private String lastLayout;
-
-    private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener = (p, key) -> ui.post(this::reload);
 
     @Override
     public IBinder onBind(Intent i) { return null; }
@@ -78,11 +75,19 @@ public class OverlayService extends Service implements PadView.Host {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
         vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         prefs = getSharedPreferences("controle", MODE_PRIVATE);
-        pad = new PadView(this, this);
-        pad.overlay = true;
-        pad.cfg = cfg;
-        reload();
-        prefs.registerOnSharedPreferenceChangeListener(prefsListener);
+        web = new WebPad(this, new WebPad.Out() {
+            @Override public void pad(byte[] r) { vp.pad(r); }
+            @Override public void keyboard(byte[] r) { vp.keyboard(r); }
+            @Override public void mouse(byte[] r) { vp.mouse(r); }
+            @Override public void vibrate(int ms) { vibrateMs(ms); }
+            @Override public void keyboardUi() { openKb(PadView.KEYS); }
+            @Override public void mouseUi() { openKb(PadView.MOUSE); }
+            @Override public void minimize() { armed = false; OverlayService.this.minimize("roda: Minimizar"); }
+            @Override public void ui(boolean open) { setFocusable(open); }
+        }, true);
+        padView = web.view;
+        kb = new PadView(this, this);
+        kb.overlay = true;
 
         padLp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
@@ -92,6 +97,9 @@ public class OverlayService extends Service implements PadView.Host {
                 PixelFormat.TRANSLUCENT);
         padLp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         padLp.setTitle("Controle Sobreposto");
+        padLp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        kbLp = new WindowManager.LayoutParams();
+        kbLp.copyFrom(padLp);
 
         bubble = new Bubble(this);
         int sz = Math.round(52 * getResources().getDisplayMetrics().density);
@@ -110,7 +118,6 @@ public class OverlayService extends Service implements PadView.Host {
             stopSelf();
             return;
         }
-        gyro = new Gyro(this, pad, this::rotation, (b, x, y) -> onMouse(b, x, y, 0));
         showViews();
         startWatching();
         toast("Controle sobreposto ligado (minimizado). Abra o Boosteroid e toque na bolinha.");
@@ -124,7 +131,7 @@ public class OverlayService extends Service implements PadView.Host {
         String a = i == null ? null : i.getAction();
         if (ACTION_STOP.equals(a)) stopSelf();
         else if (ACTION_PAUSE.equals(a)) { paused = true; showViews(); }
-        else if (ACTION_RESUME.equals(a)) { paused = false; showViews(); }
+        else if (ACTION_RESUME.equals(a)) { paused = false; web.reload(); showViews(); }   // relê o que foi personalizado
         return START_NOT_STICKY;
     }
 
@@ -229,11 +236,10 @@ public class OverlayService extends Service implements PadView.Host {
         running = false;
         ui.removeCallbacks(watch);
         try { unregisterReceiver(systemKeys); } catch (Exception ignored) { }
-        try { prefs.unregisterOnSharedPreferenceChangeListener(prefsListener); } catch (Exception ignored) { }
-        if (gyro != null) gyro.stop();
-        if (pad != null) pad.releaseAll();
         paused = true;
+        closeKb();
         showViews();
+        if (web != null) web.destroy();
         vp.stop();
         super.onDestroy();
     }
@@ -242,26 +248,44 @@ public class OverlayService extends Service implements PadView.Host {
     private void showViews() {
         boolean wantPad = !paused && !hidden, wantBubble = !paused && hidden;
         if (padShown != wantPad) {
-            try { if (wantPad) wm.addView(pad, padLp); else { pad.releaseAll(); wm.removeView(pad); } padShown = wantPad; }
-            catch (Exception ignored) { }
+            try {
+                if (wantPad) wm.addView(padView, padLp);
+                else { wm.removeView(padView); vp.pad(new Hid().report()); }   // nada fica apertado
+                padShown = wantPad;
+            } catch (Exception ignored) { }
         }
+        if (!wantPad) closeKb();
         if (bubbleShown != wantBubble) {
             try { if (wantBubble) wm.addView(bubble, bubbleLp); else wm.removeView(bubble); bubbleShown = wantBubble; }
             catch (Exception ignored) { }
         }
-        if (gyro != null) { if (wantPad) gyro.update(); else gyro.stop(); }
     }
 
-    /** Lê o layout e as opções salvos (muda na hora quando você personaliza). */
-    private void reload() {
-        cfg.load(prefs);
-        String l = prefs.getString("layout", "[]");
-        if (!l.equals(lastLayout)) {
-            lastLayout = l;
-            try { pad.fromJson(new JSONArray(l)); } catch (Exception ignored) { }
-        }
-        pad.invalidate();
-        if (gyro != null && padShown) gyro.update();
+    /** Enquanto um painel de ajustes está aberto, a janela pega o foco (para dar para digitar). */
+    private void setFocusable(boolean on) {
+        if (on) padLp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        else padLp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+        if (padShown) try { wm.updateViewLayout(padView, padLp); } catch (Exception ignored) { }
+    }
+
+    /** Teclado ou mouse na tela (mesmos do Controle Bluetooth), por cima do controle. */
+    private void openKb(int mode) {
+        if (!padShown) return;
+        closeKb();
+        kb.setMode(mode);
+        try { wm.addView(kb, kbLp); kbShown = true; } catch (Exception ignored) { }
+    }
+
+    private void closeKb() {
+        if (!kbShown) return;
+        kbShown = false;
+        try { wm.removeView(kb); } catch (Exception ignored) { }
+        kb.setMode(PadView.PLAY);
+    }
+
+    private void vibrateMs(int ms) {
+        if (vib == null || ms <= 0) return;
+        try { vib.vibrate(VibrationEffect.createOneShot(Math.min(ms, 1500), VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }
     }
 
     private void startForegroundNotice() {
@@ -290,9 +314,9 @@ public class OverlayService extends Service implements PadView.Host {
 
     private void toast(String s) { ui.post(() -> Toast.makeText(this, s, Toast.LENGTH_LONG).show()); }
 
-    // ---------- PadView.Host ----------
+    // ---------- PadView.Host (só o teclado e o mouse na tela) ----------
 
-    @Override public void onPad(Hid state) { vp.pad(state.report()); }
+    @Override public void onPad(Hid state) { }   // o controle vem do script, não daqui
 
     @Override public void onKeyboard(int mods, int[] keys) { vp.keyboard(Hid.keyboard(mods, keys)); }
 
@@ -305,17 +329,10 @@ public class OverlayService extends Service implements PadView.Host {
         } while (dx != 0 || dy != 0);
     }
 
-    /** A abinha de baixo esconde o controle (fica só uma bolinha para trazer de volta). */
-    @Override public void onConnect() { armed = false; minimize("Ocultar"); }
+    /** O teclado/mouse na tela foi fechado (botão X). */
+    @Override public void onModeChanged(int mode) { if (mode == PadView.PLAY && kbShown) ui.post(this::closeKb); }
 
-    @Override
-    public boolean onMenuItem(int i) {
-        if (i == 0) { openApp("editar"); return true; }
-        if (i == 3) { openApp("giroscopio"); return true; }
-        if (i == 4) { openApp("sobreposto"); return true; }
-        return false;   // teclado e mouse funcionam aqui mesmo
-    }
-
+    @Override public void onConnect() { }
     @Override public void onOptions() { openApp("opcoes"); }
     @Override public void onFunction(PadView.El e) { openApp("editar"); }
     @Override public void onGyroMenu() { openApp("giroscopio"); }
@@ -328,9 +345,7 @@ public class OverlayService extends Service implements PadView.Host {
 
     @Override
     public void buzz(int strength) {
-        int ms = strength >= 2 ? cfg.vibMs : cfg.vibMs / 2;
-        if (vib == null || ms <= 0) return;
-        try { vib.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE)); } catch (Exception ignored) { }
+        vibrateMs(strength >= 2 ? 30 : 15);
     }
 
     /** Bolinha que aparece com o controle escondido: tocar traz o controle de volta; dá para arrastar. */
