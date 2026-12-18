@@ -21,6 +21,8 @@ adb install -r android/bt/build/outputs/apk/debug/bt-debug.apk
 adb shell pm grant $P android.permission.BLUETOOTH_CONNECT
 adb shell pm grant $P android.permission.BLUETOOTH_ADVERTISE
 adb shell svc bluetooth enable
+# o aviso "Viewing full screen" do Android (só aparece na 1ª vez) cobriria a tela
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 adb shell am start -n $P/.MainActivity
