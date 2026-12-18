@@ -37,6 +37,30 @@ menuItem() { A=$(python3 -c "print([165,118,62][$1])"); adb shell input tap $(px
 
 start
 shot 01-inicio
+CFG=$(python3 - <<'PY'
+import json, base64
+c = {"app": "controle-bluetooth", "v": 2, "cfg": {"vibMs": 30, "theme": 1, "gyro": 1},
+     "layout": [
+        {"id": "a", "x": .824, "y": .41, "s": .134, "label": "A", "outs": [{"o": "p:0", "d": 0}, {"o": "k:26", "d": 100}]},
+        {"id": "b", "x": .874, "y": .296, "s": .134, "label": "B", "relMs": 150, "outs": [{"o": "p:1", "d": 0, "r": True}]},
+        {"id": "x", "x": .773, "y": .296, "s": .134, "label": "X", "cam": True, "outs": [{"o": "p:3", "d": 0}]},
+        {"id": "areaT", "custom": True, "kind": 5, "x": .5, "y": .62, "s": .3, "aspect": 2.2, "sens": 1},
+        {"id": "cT", "custom": True, "kind": 0, "x": .35, "y": .62, "s": .134, "label": "W+M1",
+         "outs": [{"o": "k:26", "d": 0}, {"o": "m:1", "d": 50}]}]}
+print(base64.urlsafe_b64encode(json.dumps(c).encode()).decode())
+PY
+)
+start --ez semleds true --es config "$CFG" --es abrir editar; shot 16-personalizar-com-area
+start --ez semleds true --es config "$CFG" --es abrir funcao; shot 17-funcao
+adb shell input swipe $(px "W*.5") $(px "H*.75") $(px "W*.5") $(px "H*.25") 400; shot 18-funcao-rolada
+start --ez semleds true --es config "$CFG" --es abrir opcoes; shot 19-opcoes
+adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 20-opcoes-rolada
+adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 21-opcoes-fim
+timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
+grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
+grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt
+cat prints/bluetooth.txt
+true
 # A, RT, direcional para baixo e analógico direito apertados (igual à 3ª print)
 start --ez demo true
 shot 02-apertados
@@ -67,19 +91,6 @@ adb shell input keyevent KEYCODE_BACK
 start; shot 14-reaberto
 
 # ---- configuração de teste: várias funções, atraso, "só ao soltar", área de câmera, câmera segurando, giroscópio ----
-CFG=$(python3 - <<'PY'
-import json, base64
-c = {"app": "controle-bluetooth", "v": 2, "cfg": {"vibMs": 30, "theme": 1, "gyro": 1},
-     "layout": [
-        {"id": "a", "x": .824, "y": .41, "s": .134, "label": "A", "outs": [{"o": "p:0", "d": 0}, {"o": "k:26", "d": 100}]},
-        {"id": "b", "x": .874, "y": .296, "s": .134, "label": "B", "relMs": 150, "outs": [{"o": "p:1", "d": 0, "r": True}]},
-        {"id": "x", "x": .773, "y": .296, "s": .134, "label": "X", "cam": True, "outs": [{"o": "p:3", "d": 0}]},
-        {"id": "areaT", "custom": True, "kind": 5, "x": .5, "y": .62, "s": .3, "aspect": 2.2, "sens": 1},
-        {"id": "cT", "custom": True, "kind": 0, "x": .35, "y": .62, "s": .134, "label": "W+M1",
-         "outs": [{"o": "k:26", "d": 0}, {"o": "m:1", "d": 50}]}]}
-print(base64.urlsafe_b64encode(json.dumps(c).encode()).decode())
-PY
-)
 adb logcat -c
 start --es config "$CFG" --ez log true
 shot 15-config
@@ -92,14 +103,3 @@ echo "== botão novo W+M1"; ev DOWN "W*.35" "H*.62"; sleep 0.4; ev UP "W*.35" "H
 echo "== giroscópio"; adb emu sensor set gyroscope 0:1.5:0; sleep 0.4; adb emu sensor set gyroscope 0:0:0; sleep 0.3
 timeout 30 adb logcat -d -s CtrlTeste:D > prints/registro.txt
 cat prints/registro.txt
-start --ez semleds true --es abrir editar; shot 16-personalizar-com-area
-start --ez semleds true --es abrir funcao; shot 17-funcao
-adb shell input swipe $(px "W*.5") $(px "H*.75") $(px "W*.5") $(px "H*.25") 400; shot 18-funcao-rolada
-start --ez semleds true --es abrir opcoes; shot 19-opcoes
-adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 20-opcoes-rolada
-adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 21-opcoes-fim
-timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
-grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
-grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt
-cat prints/bluetooth.txt
-true
