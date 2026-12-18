@@ -19,6 +19,9 @@ PY
 adb shell settings put secure immersive_mode_confirmations confirmed
 # o emulador do GitHub trava com o efeito de desfoque de janelas
 adb shell wm disable-blur true
+# esconde janelas de "app não está respondendo" do próprio emulador (ele fica lento logo depois de ligar)
+adb shell settings put global hide_error_dialogs 1
+sleep 20
 adb shell settings put global disable_window_blurs 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
@@ -48,6 +51,7 @@ adb shell am start -n $P/$A.SzActivity --ez semleds true --es abrir sobreposto; 
 shot 01-tela-de-ligar
 adb shell am start -n $P/$A.SzActivity --ez semleds true --ez pedirshizuku true; sleep 4
 shot 02-pedido-shizuku
+tapText "wait"; sleep 1
 tapText "allow all"; sleep 2
 shot 03-depois-de-permitir
 adb shell am start -n $P/$A.SzActivity --ez semleds true --es abrir sobreposto; sleep 4

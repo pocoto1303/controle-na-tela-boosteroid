@@ -25,6 +25,9 @@ adb shell svc bluetooth enable
 adb shell settings put secure immersive_mode_confirmations confirmed
 # o emulador do GitHub trava com o efeito de desfoque de janelas
 adb shell wm disable-blur true
+# esconde janelas de "app não está respondendo" do próprio emulador (ele fica lento logo depois de ligar)
+adb shell settings put global hide_error_dialogs 1
+sleep 20
 adb shell settings put global disable_window_blurs 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
