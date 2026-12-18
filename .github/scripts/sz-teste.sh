@@ -17,6 +17,9 @@ PY
   read X Y < /tmp/xy; [ -n "$X" ] && adb shell input tap $X $Y
 }
 adb shell settings put secure immersive_mode_confirmations confirmed
+# o emulador do GitHub trava com o efeito de desfoque de janelas
+adb shell wm disable-blur true
+adb shell settings put global disable_window_blurs 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 read W H <<< "$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | python3 -c 'import sys; a,b=map(int,sys.stdin.read().split("x")); print(max(a,b), min(a,b))')"
@@ -41,16 +44,16 @@ adb install -r android/sz/build/outputs/apk/debug/sz-debug.apk
 adb shell appops set $P SYSTEM_ALERT_WINDOW allow
 adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
-adb shell am start -n $P/$A.SzActivity --es abrir sobreposto; sleep 5
+adb shell am start -n $P/$A.SzActivity --ez semleds true --es abrir sobreposto; sleep 5
 shot 01-tela-de-ligar
-adb shell am start -n $P/$A.SzActivity --ez pedirshizuku true; sleep 4
+adb shell am start -n $P/$A.SzActivity --ez semleds true --ez pedirshizuku true; sleep 4
 shot 02-pedido-shizuku
 tapText "allow"; sleep 2
 shot 03-depois-de-permitir
-adb shell am start -n $P/$A.SzActivity --es abrir sobreposto; sleep 4
+adb shell am start -n $P/$A.SzActivity --ez semleds true --es abrir sobreposto; sleep 4
 shot 04-tudo-pronto
 adb shell input keyevent KEYCODE_BACK
-adb shell am start -n $P/$A.SzActivity --ez iniciar true; sleep 5
+adb shell am start -n $P/$A.SzActivity --ez semleds true --ez iniciar true; sleep 5
 adb shell am start -n $P/$A.TesteActivity; sleep 4
 shot 05-sobreposto-sobre-teste
 echo "===== controle virtual no Android ====="

@@ -23,6 +23,9 @@ adb shell pm grant $P android.permission.BLUETOOTH_ADVERTISE
 adb shell svc bluetooth enable
 # o aviso "Viewing full screen" do Android (só aparece na 1ª vez) cobriria a tela
 adb shell settings put secure immersive_mode_confirmations confirmed
+# o emulador do GitHub trava com o efeito de desfoque de janelas
+adb shell wm disable-blur true
+adb shell settings put global disable_window_blurs 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 # o app fica deitado: largura = o lado maior da tela
