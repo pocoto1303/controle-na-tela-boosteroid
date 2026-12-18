@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.8.1
+// @version      2.9.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.8.1';
+const VER = '2.9.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -153,7 +153,7 @@ const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].m
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
-  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swEnd: 1000, swMax: .85,
+  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swRing: .35, swSpin: 1, swShow: true,
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
@@ -417,6 +417,10 @@ const CSS = `
 .layer.hide .c:not(.gear):not(.keep){display:none}
 .swp{position:absolute;pointer-events:auto;touch-action:none}
 .fzn{position:absolute;pointer-events:auto;touch-action:none}
+.cring{position:absolute;left:0;top:0;box-sizing:border-box;border-radius:50%;pointer-events:none;border:2px solid rgba(255,255,255,.28);background:radial-gradient(circle,rgba(255,255,255,.05),rgba(255,255,255,0) 70%);--sp:0}
+.cring.spin{border-color:rgba(139,123,255,calc(.45 + var(--sp) * .55));box-shadow:0 0 calc(6px + var(--sp) * 16px) rgba(139,123,255,calc(.3 + var(--sp) * .5))}
+.cring i{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgba(255,255,255,.5)}
+.cring.spin i{background:#8b7bff}
 .c.fzh{opacity:0!important}
 .drawov{inset:0;background:rgba(0,0,0,.45);touch-action:none;display:grid;place-items:center;color:#fff;font-size:15px}
 .drawov .rect{position:absolute;border:2px dashed #8b7bff;background:rgba(139,123,255,.2);border-radius:6px}
@@ -815,7 +819,7 @@ function tick() {
   const now = performance.now(), m = minDim();
   for (const s of drags) {
     const k = camCfg(s), V = 1.5 * m / k.sens, q = s.q;   // V: px/s do dedo que valem o analógico no máximo
-    if (s.sw && !s.raw) { trackTick(s, k, V, now); continue; }   // dedo: como mouse; giroscópio: pela velocidade (para junto com o celular)
+    if (s.sw && !s.raw) { camTick(s, k, now); continue; }   // dedo: mira + anel; giroscópio: pela velocidade (para junto com o celular)
     while (q.length > 2 && q[1].t < now - k.win - 120) q.shift();
     // velocidade na janela que termina no último toque recebido; sem toque novo há 50 ms = dedo parado
     const b = q[q.length - 1];
@@ -837,57 +841,74 @@ function tick() {
   }
   requestAnimationFrame(tick);
 }
-// ---------- câmera pelo deslize como mouse, usando o analógico ----------
-// Em vez de olhar a velocidade do dedo, acompanha a POSIÇÃO: soma quanto o dedo andou (D) e quanto o
-// analógico já girou a câmera (E) e empurra o analógico na direção da diferença até alcançar.
-// Assim o mesmo tanto de dedo dá o mesmo tanto de câmera, devagar ou rápido: num movimento rápido
-// demais o analógico vai ao máximo e a câmera termina de alcançar o dedo logo depois (enquanto o
-// dedo está na tela; ao soltar, termina o giro, ou no máximo "swEnd" ms se for escolhido um limite).
-function trackTick(s, k, V, now) {
+// ---------- câmera pelo deslize, usando o analógico: "mira + anel" ----------
+// Feita para ser simples de entender (não imita o mouse):
+// - Encostou o dedo: aparece um anel em volta dele.
+// - Dentro do anel, a câmera anda junto com o dedo: dedo andando = câmera girando, dedo parado = câmera
+//   parada. O anel vai atrás do dedo devagar, então mirar devagar nunca sai do anel.
+// - Um puxão grande deixa o dedo fora do anel: aí a câmera continua girando para aquele lado enquanto o
+//   dedo fica lá (como empurrar um analógico); quanto mais longe, mais rápido. Voltar para o anel para.
+// - Soltar o dedo para tudo na hora.
+const RING_LAG = .3;      // segundos que o anel leva para alcançar o dedo (dentro dele)
+const RING_RAMP = .2;     // distância (fração da tela) entre a borda do anel e o giro máximo
+const AIM_MAX = .85;      // mirando, o analógico vai no máximo até aqui (empurrado todo, GTA/Battlefield aceleram o giro)
+function camTick(s, k, now) {
   const dt = Math.min(.05, Math.max(0, (now - s.last) / 1000)); s.last = now;
-  const b = s.q[s.q.length - 1];
-  if (!s.rel) { s.Dx += (b.x - s.px) / V; s.Dy += (b.y - s.py) / V; s.px = b.x; s.py = b.y; }
-  const tau = Math.max(.012, S.swSmooth * 1.5 / 1000);   // tempo para alcançar o dedo
-  const ox = s.Dx - s.Ex, oy = s.Dy - s.Ey, owed = Math.hypot(ox, oy);
-  // o analógico vai no máximo até swMax: com ele todo empurrado, jogos como GTA e Battlefield aceleram o giro
-  // aos poucos e o deslize rápido giraria menos. Abaixo disso o jogo responde sempre igual e a conta fecha.
-  const cmax = Math.pow(Math.max(.05, (S.swMax - k.anti) / (1 - k.anti)), k.curve);
-  let cx = 0, cy = 0;
-  if (owed > .0015) {
-    cx = ox / tau; cy = oy / tau;
-    const mg = Math.hypot(cx, cy); if (mg > cmax) { cx *= cmax / mg; cy *= cmax / mg; }
+  const m = minDim(), q = s.q, b = q[q.length - 1];
+  const R = S.swRing * m, Rs = RING_RAMP * m;
+  let dx = b.x - s.ax, dy = b.y - s.ay, d = Math.hypot(dx, dy);
+  if (d <= R) { const f = 1 - Math.exp(-dt / RING_LAG); s.ax += dx * f; s.ay += dy * f; }
+  else if (d > R + Rs) { const f = (d - R - Rs) / d; s.ax += dx * f; s.ay += dy * f; }   // longe demais: o anel vem junto (voltar o dedo já freia)
+  dx = b.x - s.ax; dy = b.y - s.ay; d = Math.hypot(dx, dy);
+  const spin = S.swSpin > 0 && d > 1 ? clamp((d - R) / Rs, 0, 1) : 0;
+  // mira: velocidade do dedo nos últimos ~40 ms (sem toque novo há 50 ms = dedo parado)
+  const V = 1.5 * m / k.sens;
+  let rx = 0, ry = 0;
+  while (q.length > 2 && q[1].t < now - 250) q.shift();
+  if (now - b.t <= 50 && q.length > 1) {
+    const span = Math.max(16, Math.min(40, b.t - s.t0)), a = posAt(q, b.t - span), w = span / 1000;
+    rx = (b.x - a.x) / w / V; ry = (b.y - a.y) / w / V;
   }
-  s.Ex += cx * dt; s.Ey += cy * dt;
-  if (s.rel && (owed <= .0015 || (S.swEnd < 1000 && now - s.rel > S.swEnd))) { drags.delete(s); setStick(s.i, s.tok, null); return; }
-  const om = Math.hypot(cx, cy);
+  if (spin) { rx += dx / d * spin * S.swSpin; ry += dy / d * spin * S.swSpin; }
+  ry *= S.swSensY * (S.swInvY ? -1 : 1);
+  const om = Math.hypot(rx, ry);
   let vx = 0, vy = 0;
-  if (om > .004) {
+  if (om > .004 && isFinite(om)) {
     let o = Math.pow(Math.min(1, om), 1 / k.curve);   // desfaz a curva de resposta do jogo
     o = k.anti + (1 - k.anti) * o;                    // pula a zona morta do jogo
-    vx = rd(cx / om * o); vy = rd(cy / om * o);
+    o = Math.min(o, spin ? Math.max(AIM_MAX, S.swSpin) : AIM_MAX);
+    vx = rd(rx / om * o); vy = rd(ry / om * o);
   }
   setStick(s.i, s.tok, vx, vy);
+  camRing(s, R, spin, b);
 }
-let tailSeq = 0;
+// o anel na tela (Ajustes › Câmera › Mostrar o anel)
+function camRing(s, R, spin, b) {
+  if (!S.swShow || !layerEl) { camRingDel(s); return; }
+  if (!s.ring) {
+    s.ring = D.createElement('div'); s.ring.className = 'cring';
+    s.ring.innerHTML = '<i></i>';
+  }
+  if (!s.ring.isConnected) layerEl.appendChild(s.ring);
+  const st = s.ring.style;
+  st.width = st.height = (2 * R) + 'px';
+  st.transform = `translate(${s.ax - R}px,${s.ay - R}px)`;
+  st.setProperty('--sp', spin.toFixed(3));
+  s.ring.classList.toggle('spin', spin > .02);
+  const dot = s.ring.firstChild.style; dot.left = (b.x - s.ax + R) + 'px'; dot.top = (b.y - s.ay + R) + 'px';
+}
+function camRingDel(s) { if (s.ring) { s.ring.remove(); s.ring = null; } }
 function engageDrag(g, i, tok, x, y, sw, raw) {
-  const t0 = performance.now(), s = { i, tok, g, sw, t0, q: [{ t: t0, x, y }], ly: y, vy: y, px: x, py: y, Dx: 0, Dy: 0, Ex: 0, Ey: 0, last: t0, rel: 0, raw: !!raw };
+  const t0 = performance.now(), s = { i, tok, g, sw, t0, q: [{ t: t0, x, y }], ax: x, ay: y, last: t0, raw: !!raw };
   drags.add(s);
   if (!ticking) { ticking = true; requestAnimationFrame(tick); }
   return {
     g,
     move(x, y) {
-      const fy = sw && !raw ? S.swSensY * (S.swInvY ? -1 : 1) : 1;
-      s.vy += (y - s.ly) * fy; s.ly = y;
-      s.q.push({ t: performance.now(), x, y: s.vy });
+      s.q.push({ t: performance.now(), x, y });
       if (s.q.length > 120) s.q.splice(0, s.q.length - 120);
     },
-    up() {
-      // câmera pelo deslize: termina de alcançar o dedo (até o fim, ou no máximo swEnd ms) com outra "ficha", para um toque novo não se misturar
-      if (sw && !raw && S.swEnd > 0 && Math.hypot(s.Dx - s.Ex, s.Dy - s.Ey) > .0015) {
-        setStick(i, tok, null); s.tok = tok + ':fim' + (++tailSeq); s.rel = performance.now(); return;
-      }
-      drags.delete(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0, true);
-    },
+    up() { drags.delete(s); camRingDel(s); setStick(i, tok, null); if (g) setKnob(g, 0, 0, true); },   // soltou: para na hora
   };
 }
 function inSwipe(x, y) {
@@ -1609,7 +1630,7 @@ function panelGlobal() {
   }
   if (T === 'cam') {
     h += sec('Deslizar na tela');
-    h += tog('s', 'swipe', 'Deslizar vira a câmera', S.swipe, 'Como nos jogos 3D de celular: deslize onde não há botão para girar a câmera.');
+    h += tog('s', 'swipe', 'Deslizar vira a câmera', S.swipe, 'Deslize onde não há botão para girar a câmera. Com o analógico: aparece um anel em volta do dedo. Dentro dele a câmera anda junto com o dedo e para quando o dedo para. Para virar muito, dê um puxão até fora do anel e segure: a câmera continua girando para aquele lado, mais rápido quanto mais longe. Soltar para na hora.');
     if (S.swipe) {
       h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda'], ['custom', 'Desenhada']], S.swArea) + `<div class="bts" style="margin-top:8px">${btn('Desenhar a área', 'swdraw')}</div>`, 'Desenhada: toque em "Desenhar a área" e arraste o dedo na tela para marcar o retângulo onde deslizar vira a câmera.');
       const b = bst(), cm = HOST ? (S.camMode === 'mouse' ? 'mouse' : 'stick') : S.camMode;
@@ -1625,9 +1646,9 @@ function panelGlobal() {
       if (cm !== 'mouse') {
         h += sl('s', 'swAnti', 'Compensar zona morta do jogo', 0, .4, .01, S.swAnti, 'pct', 'Se deslizes pequenos não mexem a câmera, aumente. Se a mira anda sozinha, diminua.');
         h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Sem essa opção no jogo, aumente se os movimentos lentos parecerem fracos.');
-        h += sl('s', 'swSmooth', 'Suavização', 8, 60, 1, S.swSmooth, 'ms', 'Menos: mais imediato. Mais: mais liso, com um pouco de atraso.');
-        h += sl('s', 'swMax', 'Limite do analógico', .5, 1, .01, S.swMax, 'pct', 'O deslize empurra o analógico no máximo até aqui. Com o analógico todo empurrado, muitos jogos (GTA, Battlefield) aceleram o giro aos poucos, e deslizes rápidos giravam menos. Se o seu jogo não tem essa aceleração, pode subir para 100% (a câmera alcança o dedo mais rápido).');
-        h += sl('s', 'swEnd', 'Depois de soltar, terminar o giro', 0, 1000, 10, S.swEnd, 'end', 'Num deslize rápido, o analógico chega ao máximo (o jogo não gira mais rápido que isso) e a câmera fica um pouco atrás do dedo. "Até o fim": ela sempre completa o giro, então o mesmo tanto de dedo dá o mesmo tanto de câmera em qualquer velocidade. Com um limite, ela para depois desse tempo (0: para na hora em que você solta, mas deslizes rápidos giram menos). Para a câmera alcançar o dedo mais rápido, aumente a sensibilidade do analógico no jogo e diminua a daqui.');
+        h += sl('s', 'swRing', 'Tamanho do anel', .12, .5, .01, S.swRing, 'pct', 'Dentro do anel a câmera anda junto com o dedo e para quando ele para. Anel maior: mais espaço para mirar antes de começar a girar sem parar.');
+        h += sl('s', 'swSpin', 'Giro fora do anel', 0, 1, .01, S.swSpin, 'pct', 'Velocidade máxima do giro contínuo quando o dedo fica fora do anel (100% = analógico todo empurrado). 0 desliga: aí o dedo fora do anel só mira, como dentro.');
+        h += tog('s', 'swShow', 'Mostrar o anel', S.swShow, 'Desenha o anel em volta do dedo. Ele fica roxo quando a câmera está girando sozinha.');
       }
     }
     h += sec('Giroscópio');
