@@ -32,8 +32,8 @@ D=$(adb shell wm density | tail -1 | tr -dc '0-9'); DP=$(python3 -c "print($D/16
 px() { python3 -c "import math; W=$W; H=$H; print(int($1))"; }
 start() { adb shell am force-stop $P; adb shell am start -n $P/.MainActivity "$@"; sleep 6; }
 # item do menu central: 0 = personalizar, 1 = teclado, 2 = mouse
-menuItem() { A=$(python3 -c "print([165,118,62][$1])"); adb shell input tap $(px "W*.502") $(px "H*.366"); sleep 1
-  adb shell input tap $(px "W*.502+math.cos(math.radians($A))*H*.0765*1.95") $(px "H*.366+math.sin(math.radians($A))*H*.0765*1.95"); }
+menuItem() { A=$(python3 -c "print([172,131,90,49,8][$1])"); adb shell input tap $(px "W*.502") $(px "H*.366"); sleep 1
+  adb shell input tap $(px "W*.502+math.cos(math.radians($A))*H*.0765*2.1") $(px "H*.366+math.sin(math.radians($A))*H*.0765*2.1"); }
 
 start
 shot 01-inicio
@@ -53,6 +53,8 @@ PY
 start --ez semleds true --es config "$CFG" --es abrir editar; shot 16-personalizar-com-area
 start --ez semleds true --es config "$CFG" --es abrir funcao; shot 17-funcao
 adb shell input swipe $(px "W*.5") $(px "H*.75") $(px "W*.5") $(px "H*.25") 400; shot 18-funcao-rolada
+start --ez semleds true --es config "$CFG" --es abrir giroscopio; shot 22-giroscopio
+start --ez semleds true --es abrir jogadores; shot 23-jogadores
 start --ez semleds true --es config "$CFG" --es abrir opcoes; shot 19-opcoes
 adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 20-opcoes-rolada
 adb shell input swipe $(px "W*.5") $(px "H*.8") $(px "W*.5") $(px "H*.15") 400; shot 21-opcoes-fim

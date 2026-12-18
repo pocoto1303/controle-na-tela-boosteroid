@@ -374,6 +374,30 @@ public class MainActivity extends Activity implements PadView.Host {
 
     Cfg cfg() { return cfg; }
 
+    @Override
+    public void onGyroMenu() { GyroDialog.show(this); }
+
+    @Override
+    public void onPlayers() { PlayersDialog.show(this); }
+
+    String hostName() { return host != null ? name(host) : null; }
+
+    void disconnectNow() {
+        if (host == null) { toast("Já está desconectado."); return; }
+        disconnect();
+        toast("Desconectado.");
+    }
+
+    /** Conecta de novo na última TV usada (para escolher a ordem dos jogadores). */
+    void reconnectNow() {
+        if (hid == null || !registered) { toast(error != null ? error : "O Bluetooth ainda está preparando, tente de novo."); return; }
+        if (prefs.getString(P_LAST, null) == null) { pickDevice(); return; }
+        toast("Conectando…");
+        reconnect();
+    }
+
+    void openBtSettingsNow() { openBtSettings(); }
+
     Gyro gyro() { return gyro; }
 
     /** Salva as opções e aplica na hora. */
@@ -441,6 +465,8 @@ public class MainActivity extends Activity implements PadView.Host {
         String open = it.getStringExtra("abrir");
         if ("opcoes".equals(open)) pad.postDelayed(this::onOptions, 1200);
         if ("funcao".equals(open)) pad.postDelayed(() -> { pad.setMode(PadView.EDIT); PadView.El e = pad.el("a"); if (e != null) onFunction(e); }, 1200);
+        if ("giroscopio".equals(open)) pad.postDelayed(this::onGyroMenu, 1200);
+        if ("jogadores".equals(open)) pad.postDelayed(this::onPlayers, 1200);
         if ("editar".equals(open)) pad.postDelayed(() -> pad.setMode(PadView.EDIT), 1200);
     }
 

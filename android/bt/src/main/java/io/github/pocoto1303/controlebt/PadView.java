@@ -92,6 +92,8 @@ final class PadView extends View {
         void onConnect();            // tocou na aba de baixo
         void onOptions();            // opções (no modo personalizar)
         void onFunction(El e);       // configurar o botão escolhido
+        void onGyroMenu();           // item "Giroscópio" do botão central
+        void onPlayers();            // item "Jogadores" do botão central
         void onAdd(El selected);     // adicionar botão / área
         void onDeleteAsk(El e);
         void onEditChanged();
@@ -471,11 +473,12 @@ final class PadView extends View {
         r.set(W() / 2 - w / 2, top, W() / 2 + w / 2, H() + 20 * dp);
     }
 
-    /** Itens do menu do botão central: 0 = personalizar, 1 = teclado, 2 = mouse. */
-    private static final float[] MENU_ANG = { 165, 118, 62 };
+    /** Itens do menu do botão central: 0 = personalizar, 1 = teclado, 2 = mouse, 3 = giroscópio, 4 = jogadores. */
+    private static final float[] MENU_ANG = { 172, 131, 90, 49, 8 };
+    private static final float MENU_R = 2.1f;
 
-    private float menuItemX(int i) { return cx(menuEl) + (float) Math.cos(Math.toRadians(MENU_ANG[i])) * rad(menuEl) * 1.95f; }
-    private float menuItemY(int i) { return cy(menuEl) + (float) Math.sin(Math.toRadians(MENU_ANG[i])) * rad(menuEl) * 1.95f; }
+    private float menuItemX(int i) { return cx(menuEl) + (float) Math.cos(Math.toRadians(MENU_ANG[i])) * rad(menuEl) * MENU_R; }
+    private float menuItemY(int i) { return cy(menuEl) + (float) Math.sin(Math.toRadians(MENU_ANG[i])) * rad(menuEl) * MENU_R; }
 
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
@@ -539,10 +542,16 @@ final class PadView extends View {
         if (mode == KEYS) { keyDown(id, x, y); return; }
         if (mode == MOUSE) { mouseDown(id, x, y); return; }
         if (menuOpen) {
-            for (int i = 0; i < 3; i++)
-                if (Math.hypot(x - menuItemX(i), y - menuItemY(i)) < rad(menuEl) * .75f) {
+            for (int i = 0; i < MENU_ANG.length; i++)
+                if (Math.hypot(x - menuItemX(i), y - menuItemY(i)) < rad(menuEl) * .72f) {
                     menuOpen = false; host.buzz(2);
-                    if (i == 0) setMode(EDIT); else if (i == 1) setMode(KEYS); else setMode(MOUSE);
+                    switch (i) {
+                        case 0: setMode(EDIT); break;
+                        case 1: setMode(KEYS); break;
+                        case 2: setMode(MOUSE); break;
+                        case 3: host.onGyroMenu(); break;
+                        default: host.onPlayers();
+                    }
                     invalidate(); return;
                 }
             menuOpen = false; host.buzz(1); invalidate();
@@ -1313,26 +1322,51 @@ final class PadView extends View {
     }
 
     private void drawFan(Canvas c) {
-        float x = cx(menuEl), y = cy(menuEl), r = rad(menuEl), R = r * 2.75f;
+        float x = cx(menuEl), y = cy(menuEl), r = rad(menuEl), R = r * 3.05f;
         rf.set(x - R, y - R, x + R, y + R);
         fill.setShader(sh("fan" + x + "," + y, R, () -> new RadialGradient(x, y, R, new int[] { 0xF0141414, 0xE0181818, 0x00181818 },
                 new float[] { 0, .85f, 1 }, Shader.TileMode.CLAMP)));
-        c.drawArc(rf, 0, 190, true, fill);
+        c.drawArc(rf, -14, 208, true, fill);
         fill.setShader(null);
         line.setColor(0x40000000); line.setStrokeWidth(2 * dp);
-        for (float a : new float[] { 141, 90 }) {
+        for (float a : new float[] { 151.5f, 110.5f, 69.5f, 28.5f }) {
             double rad = Math.toRadians(a);
             c.drawLine(x + (float) Math.cos(rad) * r * 1.1f, y + (float) Math.sin(rad) * r * 1.1f,
                     x + (float) Math.cos(rad) * R * .92f, y + (float) Math.sin(rad) * R * .92f, line);
         }
-        String[] lab = { "Personalizar", "Teclado", "Mouse" };
-        for (int i = 0; i < 3; i++) {
+        String[] lab = { "Personalizar", "Teclado", "Mouse", "Giroscópio", "Jogadores" };
+        for (int i = 0; i < MENU_ANG.length; i++) {
             float ix = menuItemX(i), iy = menuItemY(i), u = r * .26f;
             if (i == 0) drawSliders(c, ix, iy, u);
             else if (i == 1) drawKbIcon(c, ix, iy, u);
-            else drawCursor(c, ix, iy, u, 0xFFF0F0F0);
-            text.setTypeface(regular); text.setTextSize(Math.max(10 * dp, r * .2f)); text.setColor(0xFFBDBDBD);
-            c.drawText(lab[i], ix, iy + u * 2.2f, text);
+            else if (i == 2) drawCursor(c, ix, iy, u, 0xFFF0F0F0);
+            else if (i == 3) drawWheel(c, ix, iy, u, cfg.gyro != 0 ? led(2) : 0xFFF0F0F0);
+            else drawPlayers(c, ix, iy, u);
+            text.setTypeface(regular); text.setTextSize(Math.max(10 * dp, r * .19f));
+            text.setColor(i == 3 && cfg.gyro != 0 ? led(2) : 0xFFBDBDBD);
+            c.drawText(i == 3 && cfg.gyro != 0 ? lab[i] + " ●" : lab[i], ix, iy + u * 2.2f, text);
+        }
+    }
+
+    /** Ícone de volante (giroscópio). */
+    private void drawWheel(Canvas c, float x, float y, float u, int col) {
+        line.setColor(col); line.setStrokeWidth(Math.max(1.8f * dp, u * .16f));
+        c.drawCircle(x, y, u, line);
+        c.drawCircle(x, y, u * .28f, line);
+        c.drawLine(x - u, y - u * .05f, x - u * .28f, y, line);
+        c.drawLine(x + u * .28f, y, x + u, y - u * .05f, line);
+        c.drawLine(x, y + u * .28f, x, y + u, line);
+    }
+
+    /** Ícone de duas pessoas (jogadores). */
+    private void drawPlayers(Canvas c, float x, float y, float u) {
+        fill.setColor(0xFFF0F0F0);
+        line.setColor(0xFFF0F0F0); line.setStrokeWidth(Math.max(1.8f * dp, u * .16f));
+        for (int k = -1; k <= 1; k += 2) {
+            float px = x + k * u * .5f;
+            c.drawCircle(px, y - u * .45f, u * .3f, fill);
+            rf.set(px - u * .55f, y - u * .05f, px + u * .55f, y + u * 1.05f);
+            c.drawArc(rf, 180, 180, true, fill);
         }
     }
 
