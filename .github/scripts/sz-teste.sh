@@ -48,7 +48,7 @@ adb shell am start -n $P/$A.SzActivity --ez semleds true --es abrir sobreposto; 
 shot 01-tela-de-ligar
 adb shell am start -n $P/$A.SzActivity --ez semleds true --ez pedirshizuku true; sleep 4
 shot 02-pedido-shizuku
-tapText "allow"; sleep 2
+tapText "allow all"; sleep 2
 shot 03-depois-de-permitir
 adb shell am start -n $P/$A.SzActivity --ez semleds true --es abrir sobreposto; sleep 4
 shot 04-tudo-pronto
