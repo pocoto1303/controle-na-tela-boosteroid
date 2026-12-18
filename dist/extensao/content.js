@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.7.1';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.7.2';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.7.1
+// @version      2.7.2
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.7.1';
+const VER = '2.7.2';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -444,7 +444,7 @@ const CSS = `
 .c svg{display:block;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.5))}
 .c::before{content:"";position:absolute;inset:calc(var(--sl,0px) * -1);border-radius:inherit}
 .c.off{opacity:.55!important}
-.c.vkb.act{box-shadow:0 0 0 3px #7c5cff,0 0 14px #7c5cff}
+.c.xb.act{box-shadow:0 0 0 3px #7c5cff,0 0 14px #7c5cff}
 .btn,.gear{transition:background-color .15s,transform .12s}
 .btn.on,.gear.on{transition:none}
 .t{transition:color .15s}
@@ -642,21 +642,26 @@ function render() {
     if (c.id === sel && edit) el.classList.add('sel');
     layerEl.appendChild(el); geoms.push(g); els.set(c.id, g); vis(c.id);
   });
-  // botões ocultos: aparece o botão de teclado ao lado do botão de controle (e-mail, senha, chat...)
-  if (hide && S.enabled && !HOST && vkbOK()) {
+  // botões ocultos: ao lado do botão de controle aparecem o teclado (e-mail, senha, chat...) e o girar a tela
+  if (hide && S.enabled && !HOST) {
+    const extra = [];
+    if (vkbOK()) extra.push(['__vkb', 'vkb', WI.teclado, vkbOpen()]);
+    if (rotOK()) extra.push(['__rot', 'rot', ROT_ICON, isPortrait()]);
     const hb = geoms.find(g => g.c.type === 'button' && !g.c.kb && g.c.btn === HIDE_BTN);
     const d = hb ? hb.r * 2 * .92 : .1 * m;
-    const side = !hb || hb.cx < Wd * .75 ? 1 : -1;
-    const cx = hb ? hb.cx + side * (hb.r + d / 2 + d * .2) : Wd / 2, cy = hb ? hb.cy : d * .7;
-    const c = { id: '__vkb', type: 'button', vkb: true, btn: -1, x: cx / Wd, y: cy / Ht, size: d / m, opacity: 1, shape: 'circle' };
-    const el = D.createElement('div');
-    el.className = 'c btn ring keep vkb' + (vkbOpen() ? ' act' : '');
-    el.dataset.id = c.id;
-    el.style.cssText = `width:${d}px;height:${d}px;border-radius:50%;--bw:${Math.max(1, d * .01)}px;opacity:${S.opacity};--sl:0px;--bg:rgba(0,0,0,${S.bgOp})`;
-    el.innerHTML = WI.teclado;
-    const sv = el.querySelector('svg'); if (sv) sv.style.width = sv.style.height = (d * .5) + 'px';
-    const g = { c, el, cx, cy, r: d / 2, hw: d / 2, hh: d / 2, box: false, z: geoms.length, hidden: false };
-    place(g, cx, cy); layerEl.appendChild(el); geoms.push(g); els.set(c.id, g);
+    const side = !hb || hb.cx < Wd * .62 ? 1 : -1;
+    extra.forEach(([id, kind, icon, act], i) => {
+      const cx = hb ? hb.cx + side * (hb.r + d / 2 + d * .2 + i * d * 1.2) : Wd / 2 + (i - (extra.length - 1) / 2) * d * 1.2, cy = hb ? hb.cy : d * .7;
+      const c = { id, type: 'button', [kind]: true, btn: -1, x: cx / Wd, y: cy / Ht, size: d / m, opacity: 1, shape: 'circle' };
+      const el = D.createElement('div');
+      el.className = 'c btn ring keep xb ' + kind + (act ? ' act' : '');
+      el.dataset.id = id;
+      el.style.cssText = `width:${d}px;height:${d}px;border-radius:50%;--bw:${Math.max(1, d * .01)}px;opacity:${S.opacity};--sl:0px;--bg:rgba(0,0,0,${S.bgOp})`;
+      el.innerHTML = icon;
+      const sv = el.querySelector('svg'); if (sv) sv.style.width = sv.style.height = (d * .5) + 'px';
+      const g = { c, el, cx, cy, r: d / 2, hw: d / 2, hh: d / 2, box: false, z: geoms.length, hidden: false };
+      place(g, cx, cy); layerEl.appendChild(el); geoms.push(g); els.set(id, g);
+    });
   }
   hasHover = !edit && geoms.some(g => g.c.hover && !g.hidden);
   updWake();
@@ -675,7 +680,40 @@ function vkbToggle(on) {
       if (!vkbOpen()) toast('Não deu para abrir o teclado.');
     } else if (!on && vkbOpen()) KeyboardHandler.hide();   // eslint-disable-line no-undef
   } catch (e) {}
+  vkbEnter();
   const g = els.get('__vkb'); if (g) g.el.classList.toggle('act', vkbOpen());
+}
+// Enter bem visível no teclado do Boosteroid (lá ele se chama "return" e some na tela de números)
+function vkbEnter() {
+  try {
+    const k = vkbOpen() && KeyboardHandler.keyboard;   // eslint-disable-line no-undef
+    if (!k || k.__bpad || !k.options || !k.setOptions) return; k.__bpad = true;
+    const lay = JSON.parse(JSON.stringify(k.options.layout || {}));
+    for (const n in lay) {
+      const rows = lay[n];
+      if (!Array.isArray(rows) || !rows.length || rows.some(r => /\{ent\}/.test(r))) continue;
+      const i = Math.max(0, rows.length - 2); rows[i] += ' {ent}';
+    }
+    k.setOptions({ layout: lay, display: Object.assign({}, k.options.display, { '{ent}': 'Enter ↵' }),
+      buttonTheme: (k.options.buttonTheme || []).concat([{ class: 'bpad-ent', buttons: '{ent}' }]) });
+    if (!D.getElementById('bpad-kbcss')) {
+      const st = D.createElement('style'); st.id = 'bpad-kbcss';
+      st.textContent = '.simple-keyboard .hg-button.bpad-ent{background:#7c5cff!important;color:#fff!important;font-weight:700;flex-grow:1.6;min-width:72px}';
+      (D.head || D.documentElement).appendChild(st);
+    }
+  } catch (e) {}
+}
+// girar a tela: no app, o próprio app gira; no navegador, só em tela cheia
+const ROT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="14" rx="1.6"/><path d="M11 14.5h2"/><path d="M3.5 12a8.5 8.5 0 0 0 6 8.1"/><path d="M7.2 20.6l2.4-.5-.6-2.4"/><path d="M20.5 12a8.5 8.5 0 0 0-3-6.5"/></svg>';
+let rotByUs = false;
+const isPortrait = () => W.innerHeight > W.innerWidth;
+function rotOK() { try { return !!(W.ControleApp && W.ControleApp.rotate) || !!(screen.orientation && screen.orientation.lock); } catch (e) { return false; } }
+async function rotSet(portrait) {
+  try { if (W.ControleApp && W.ControleApp.rotate) { W.ControleApp.rotate(!!portrait); rotByUs = !!portrait; return; } } catch (e) {}
+  try {
+    if (!D.fullscreenElement && D.documentElement.requestFullscreen) await D.documentElement.requestFullscreen();
+    await screen.orientation.lock(portrait ? 'portrait' : 'landscape'); rotByUs = !!portrait;
+  } catch (e) { toast('Este navegador não deixa girar a tela por aqui. Ligue a rotação automática e gire o celular.'); }
 }
 // imagens do usuário: desenhadas num canvas a partir dos bytes guardados (sem carregar URL, então nenhuma regra do site bloqueia)
 const bmCache = new Map();
@@ -1213,9 +1251,10 @@ function engage(g, pid, x, y) {
   if (c.type === 'button') {
     buzz();
     if (c.vkb) { vkbToggle(); return { move() {}, up() { pressVis(id, -1); } }; }
+    if (c.rot) return { move() {}, up() { pressVis(id, -1); rotSet(!isPortrait()); } };   // ao soltar: o navegador só deixa tela cheia depois de um toque completo
     if (!c.kb && c.btn === HIDE_BTN) {   // mostra/oculta os botões; escondidos, os toques vão direto para o jogo
       if (HOST && !edit) { openWheel(g); return { move() {}, up() { pressVis(id, -1); } }; }   // no app: abre a roda de opções
-      if (!edit) { S.visible = !S.visible; if (S.visible) vkbToggle(false); save(); render(); }
+      if (!edit) { S.visible = !S.visible; if (S.visible) { vkbToggle(false); if (rotByUs && isPortrait()) rotSet(false); } save(); render(); }
       return { move() {}, up() { pressVis(id, -1); } };
     }
     // a função principal (com o atraso do botão) + "apertar junto" (cada uma com o seu atraso)

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.net.wifi.WifiManager;
 import android.view.Display;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.Uri;
@@ -207,7 +208,17 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public int appVersion() { return 2; }
+        public int appVersion() { return 3; }
+
+        /** botão de girar a tela (com os botões ocultos): em pé para digitar, deitado para jogar */
+        @JavascriptInterface
+        public void rotate(boolean portrait) {
+            ui.post(() -> {
+                setRequestedOrientation(portrait ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                        : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                hideBars();
+            });
+        }
     }
 
     void start(String use) {
