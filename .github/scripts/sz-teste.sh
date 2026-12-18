@@ -30,6 +30,7 @@ D=$(adb shell wm density | tail -1 | tr -dc '0-9'); DP=$(python3 -c "print($D/16
 px() { python3 -c "import math; W=$W; H=$H; DP=$DP; print(int($1))"; }
 ev() { adb shell input motionevent "$1" $(px "$2") $(px "$3"); }
 
+python3 -m pip install --quiet pillow
 # ---- Shizuku ----
 adb install -r shizuku.apk
 SH=$(adb shell pm path moe.shizuku.privileged.api | head -1 | tr -d '\r' | sed 's/package://;s/base.apk$//')
@@ -61,8 +62,22 @@ adb shell input keyevent KEYCODE_BACK
 adb shell am start -n $P/$A.SzActivity --ez semleds true --ez iniciar true; sleep 5
 adb shell am start -n $P/$A.TesteActivity; sleep 4
 shot 05-comeca-minimizado
-# toca na bolinha (canto esquerdo) para abrir o controle
-adb shell input tap $(px "52*DP/4+26*DP") $(px "104*DP+26*DP"); sleep 2
+# toca na bolinha para abrir o controle (acha a bolinha pela cor roxa da borda no print)
+tapBubble() {
+  adb exec-out screencap -p > /tmp/tela.png
+  python3 - <<'PY' > /tmp/xy
+from PIL import Image
+im = Image.open('/tmp/tela.png').convert('RGB'); w, h = im.size; px = im.load()
+xs, ys = [], []
+for y in range(0, h, 2):
+    for x in range(0, w, 2):
+        r, g, b = px[x, y]
+        if r > 140 and b > 180 and g < 80: xs.append(x); ys.append(y)
+print((min(xs) + max(xs)) // 2 if xs else '', (min(ys) + max(ys)) // 2 if ys else '')
+PY
+  read X Y < /tmp/xy; echo "bolinha em $X $Y"; [ -n "$X" ] && adb shell input tap $X $Y
+}
+tapBubble; sleep 2
 shot 05b-aberto-pela-bolinha
 echo "===== controle virtual no Android ====="
 adb shell dumpsys input | grep -A12 "^    [0-9]*: Controle na Tela" | head -40
