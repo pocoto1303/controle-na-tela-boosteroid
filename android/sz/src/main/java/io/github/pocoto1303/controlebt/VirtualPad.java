@@ -40,10 +40,19 @@ final class VirtualPad {
     }
 
     /** Roda um comando com a permissão do Shizuku (newProcess é interno na biblioteca, por isso a reflexão). */
-    private static Process exec(String... cmd) throws Exception {
+    static Process exec(String... cmd) throws Exception {
         Method m = Shizuku.class.getDeclaredMethod("newProcess", String[].class, String[].class, String.class);
         m.setAccessible(true);
         return (Process) m.invoke(null, cmd, null, null);
+    }
+
+    /** Roda um comando curto com a permissão do Shizuku e espera terminar. */
+    static boolean shell(String... cmd) {
+        try {
+            Process p = exec(cmd);
+            p.getOutputStream().close();
+            return p.waitFor() == 0;
+        } catch (Throwable t) { Log.w(TAG, "comando falhou: " + String.join(" ", cmd), t); return false; }
     }
 
     // ---------- controle virtual ----------

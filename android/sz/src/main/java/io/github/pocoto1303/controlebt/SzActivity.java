@@ -151,10 +151,14 @@ public class SzActivity extends MainActivity {
         }));
 
         root.addView(ui.title("Controle sobreposto: " + (on ? "ligado" : "desligado")));
+        root.addView(ui.toggle("Mostrar sozinho quando voltar ao jogo", getSharedPreferences("controle", MODE_PRIVATE).getBoolean("autoMostrar", true),
+                v -> getSharedPreferences("controle", MODE_PRIVATE).edit().putBoolean("autoMostrar", v).apply()));
+        root.addView(ui.note("O controle começa minimizado (só uma bolinha). Ele minimiza sozinho quando você vai para a tela inicial, "
+                + "os apps recentes, outro app ou deixa o celular em pé, e volta sozinho quando você volta ao jogo com o celular deitado."));
         if (on) root.addView(ui.button("Desligar", () -> { stopOverlay(); if (setup != null) setup.dismiss(); }));
         else root.addView(ui.button("Ligar e sair para abrir o Boosteroid", () -> { if (setup != null) setup.dismiss(); startOverlay(true); }));
-        root.addView(ui.note("Com ele ligado, abra o app do Boosteroid e entre no jogo. A abinha \"Ocultar\" embaixo esconde o controle "
-                + "(fica uma bolinha para trazer de volta). Botão central › Personalizar abre este app para mudar os botões. "
+        root.addView(ui.note("Com ele ligado, abra o app do Boosteroid, entre no jogo e toque na bolinha. A abinha \"Ocultar\" embaixo "
+                + "esconde o controle (a bolinha dá para arrastar). Botão central › Personalizar abre este app para mudar os botões. "
                 + "Para desligar: notificação \"Controle sobreposto ligado\" › Desligar.\n\n"
                 + "Se o Boosteroid não reagir aos botões, me conte: pode ser que ele ignore controles virtuais."));
         setup = b.setTitle("Controle sobreposto").setView(ui.scroll(root)).setPositiveButton("Fechar", null).show();

@@ -4,8 +4,14 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import android.app.AppOpsManager;
 import android.app.Service;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.IntentFilter;
+import android.content.res.Configuration;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
@@ -17,10 +23,13 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.os.Process;
+import android.os.SystemClock;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.view.Gravity;
 import android.view.MotionEvent;
+import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -47,7 +56,13 @@ public class OverlayService extends Service implements PadView.Host {
     private final Cfg cfg = new Cfg();
     private Gyro gyro;
     private Vibrator vib;
-    private boolean hidden, paused, padShown, bubbleShown;
+    // começa minimizado (só a bolinha)
+    private boolean hidden = true, paused, padShown, bubbleShown;
+    // mostrar sozinho: o app onde o controle foi aberto da última vez (o Boosteroid) e se pode reaparecer
+    private String gameApp, fgApp, lastFg;
+    private boolean armed, landscape;
+    private UsageStatsManager usm;
+    private long lastQuery;
     private String lastLayout;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefsListener = (p, key) -> ui.post(this::reload);
@@ -85,7 +100,9 @@ public class OverlayService extends Service implements PadView.Host {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         bubbleLp.gravity = Gravity.TOP | Gravity.START;
-        bubbleLp.x = sz / 4; bubbleLp.y = sz / 4;
+        bubbleLp.x = prefs.getInt("bolinhaX", sz / 4); bubbleLp.y = prefs.getInt("bolinhaY", sz * 2);
+        gameApp = prefs.getString("appDoJogo", null);
+        landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
 
         String err = vp.start();
         if (err != null) {
@@ -94,9 +111,9 @@ public class OverlayService extends Service implements PadView.Host {
             return;
         }
         gyro = new Gyro(this, pad, this::rotation, (b, x, y) -> onMouse(b, x, y, 0));
-        gyro.update();
         showViews();
-        toast("Controle sobreposto ligado. Abra o Boosteroid.");
+        startWatching();
+        toast("Controle sobreposto ligado (minimizado). Abra o Boosteroid e toque na bolinha.");
     }
 
     @SuppressWarnings("deprecation")
@@ -111,9 +128,107 @@ public class OverlayService extends Service implements PadView.Host {
         return START_NOT_STICKY;
     }
 
+    // ---------- minimizar sozinho / mostrar sozinho ----------
+
+    /** Botão Início ou Recentes (quando o Android avisa). */
+    private final BroadcastReceiver systemKeys = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context c, Intent i) {
+            String r = i.getStringExtra("reason");
+            if ("homekey".equals(r) || "recentapps".equals(r) || "assist".equals(r)) minimize("botão " + r);
+        }
+    };
+
+    private final Runnable watch = new Runnable() {
+        @Override
+        public void run() {
+            checkForeground();
+            ui.postDelayed(this, 350);
+        }
+    };
+
+    private void startWatching() {
+        usm = (UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);
+        // acesso ao uso dos apps (para saber qual app está na tela): o próprio app se dá pelo Shizuku
+        if (!usageAllowed()) new Thread(() -> {
+            boolean ok = VirtualPad.shell("appops", "set", getPackageName(), "GET_USAGE_STATS", "allow");
+            Log.i("CtrlSobreposto", "acesso ao uso dos apps: " + ok);
+        }).start();
+        try {
+            IntentFilter f = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(systemKeys, f, Context.RECEIVER_EXPORTED);
+            else registerReceiver(systemKeys, f);
+        } catch (Exception ignored) { }
+        ui.postDelayed(watch, 500);
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean usageAllowed() {
+        AppOpsManager ao = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
+        return ao.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), getPackageName()) == AppOpsManager.MODE_ALLOWED;
+    }
+
+    /** Qual app está na frente agora (pelo último "app abriu" registrado pelo Android). */
+    private String foreground() {
+        if (usm == null) return fgApp;
+        long now = System.currentTimeMillis();
+        long from = lastQuery == 0 ? now - 60000 : lastQuery - 2000;
+        lastQuery = now;
+        try {
+            UsageEvents ev = usm.queryEvents(from, now);
+            UsageEvents.Event e = new UsageEvents.Event();
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e);
+                if (e.getEventType() == UsageEvents.Event.ACTIVITY_RESUMED) fgApp = e.getPackageName();
+            }
+        } catch (Exception ignored) { }
+        return fgApp;
+    }
+
+    private void checkForeground() {
+        if (paused) return;
+        String fg = foreground();
+        if (fg == null) return;
+        if (!fg.equals(lastFg)) {
+            Log.i("CtrlSobreposto", "app na tela: " + fg);
+            lastFg = fg;
+            if (fg.equals(gameApp)) armed = true;     // voltou para o jogo: pode reaparecer
+        }
+        if (!hidden && gameApp != null && !fg.equals(gameApp)) minimize("saiu do jogo (" + fg + ")");
+        else if (hidden && armed && landscape && fg.equals(gameApp) && prefs.getBoolean("autoMostrar", true)) {
+            armed = false;
+            expand("voltou para o jogo");
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        boolean l = c.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        if (l == landscape) return;
+        landscape = l;
+        if (!l) minimize("celular em pé");
+        else armed = true;                              // deitou (o jogo abriu): pode reaparecer
+    }
+
+    private void minimize(String why) {
+        if (hidden) return;
+        Log.i("CtrlSobreposto", "minimizado: " + why);
+        hidden = true;
+        showViews();
+    }
+
+    private void expand(String why) {
+        Log.i("CtrlSobreposto", "mostrado: " + why);
+        hidden = false;
+        showViews();
+    }
+
     @Override
     public void onDestroy() {
         running = false;
+        ui.removeCallbacks(watch);
+        try { unregisterReceiver(systemKeys); } catch (Exception ignored) { }
         try { prefs.unregisterOnSharedPreferenceChangeListener(prefsListener); } catch (Exception ignored) { }
         if (gyro != null) gyro.stop();
         if (pad != null) pad.releaseAll();
@@ -191,7 +306,7 @@ public class OverlayService extends Service implements PadView.Host {
     }
 
     /** A abinha de baixo esconde o controle (fica só uma bolinha para trazer de volta). */
-    @Override public void onConnect() { hidden = true; showViews(); }
+    @Override public void onConnect() { armed = false; minimize("Ocultar"); }
 
     @Override
     public boolean onMenuItem(int i) {
@@ -259,7 +374,14 @@ public class OverlayService extends Service implements PadView.Host {
                     }
                     break;
                 case MotionEvent.ACTION_UP:
-                    if (!moved) { hidden = false; showViews(); buzz(1); }
+                    if (!moved) {
+                        if (!landscape) { toast("Deite o celular (o controle é para a tela deitada)."); break; }
+                        // lembra o app em que o controle foi aberto: é nele que o controle reaparece sozinho
+                        String fg = foreground();
+                        if (fg != null && !fg.equals(getPackageName())) { gameApp = fg; prefs.edit().putString("appDoJogo", fg).apply(); }
+                        buzz(1);
+                        expand("bolinha");
+                    } else prefs.edit().putInt("bolinhaX", bubbleLp.x).putInt("bolinhaY", bubbleLp.y).apply();
                     break;
             }
             return true;

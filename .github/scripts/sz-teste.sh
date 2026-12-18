@@ -26,7 +26,8 @@ adb shell settings put global disable_window_blurs 1
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 read W H <<< "$(adb shell wm size | tail -1 | grep -o '[0-9]*x[0-9]*' | python3 -c 'import sys; a,b=map(int,sys.stdin.read().split("x")); print(max(a,b), min(a,b))')"
-px() { python3 -c "import math; W=$W; H=$H; print(int($1))"; }
+D=$(adb shell wm density | tail -1 | tr -dc '0-9'); DP=$(python3 -c "print($D/160)")
+px() { python3 -c "import math; W=$W; H=$H; DP=$DP; print(int($1))"; }
 ev() { adb shell input motionevent "$1" $(px "$2") $(px "$3"); }
 
 # ---- Shizuku ----
@@ -59,7 +60,10 @@ shot 04-tudo-pronto
 adb shell input keyevent KEYCODE_BACK
 adb shell am start -n $P/$A.SzActivity --ez semleds true --ez iniciar true; sleep 5
 adb shell am start -n $P/$A.TesteActivity; sleep 4
-shot 05-sobreposto-sobre-teste
+shot 05-comeca-minimizado
+# toca na bolinha (canto esquerdo) para abrir o controle
+adb shell input tap $(px "52*DP/4+26*DP") $(px "104*DP+26*DP"); sleep 2
+shot 05b-aberto-pela-bolinha
 echo "===== controle virtual no Android ====="
 adb shell dumpsys input | grep -A12 "^    [0-9]*: Controle na Tela" | head -40
 echo "===== toques no controle sobreposto ====="
@@ -74,8 +78,16 @@ adb shell input tap $(px "W*.502+math.cos(math.radians(131))*H*.0765*2.1") $(px 
 shot 07-teclado
 ev DOWN "W*.5" "H*.55"; sleep 0.3; ev UP "W*.5" "H*.55"; sleep 0.5
 adb shell input keyevent KEYCODE_BACK; sleep 1
+echo "===== minimizar e mostrar sozinho ====="
+adb shell input keyevent KEYCODE_HOME; sleep 3
+shot 08-inicio-minimizado
+adb shell am start -n $P/$A.TesteActivity; sleep 3
+shot 09-voltou-ao-jogo
+adb shell input keyevent KEYCODE_APP_SWITCH; sleep 3
+shot 10-recentes-minimizado
+adb shell input keyevent KEYCODE_HOME; sleep 1
 echo "===== o que a tela de teste recebeu ====="
-timeout 30 adb logcat -d -s CtrlTeste:D CtrlSobreposto:W | tail -60
+timeout 30 adb logcat -d -s CtrlTeste:D CtrlSobreposto:I | tail -70
 timeout 60 adb logcat -d -t 20000 > prints/sz-logcat.txt
 grep -A30 "FATAL EXCEPTION" prints/sz-logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
 true
