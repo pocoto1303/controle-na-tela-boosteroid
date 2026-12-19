@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.12.0
+// @version      2.12.1
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.12.0';
+const VER = '2.12.1';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -1032,8 +1032,9 @@ function bst() {
 }
 const bstRelative = b => !!b && b.CM.transportMode === 'relative';
 function useMouse() {
-  // no app (por cima do app oficial): analógico direito, a não ser que o Mouse seja escolhido (depende do app do Boosteroid prender o mouse)
-  if (HOST) return S.camMode === 'mouse';
+  // no app (por cima do app oficial): sempre o analógico direito. O app do Boosteroid nunca prende o mouse,
+  // então mexer o mouse ali só faz aparecer uma setinha na tela (no deslize e no giroscópio)
+  if (HOST) return false;
   if (S.camMode === 'stick') return false;
   const b = bst(); if (!b) return false;
   return S.camMode === 'mouse' || bstRelative(b);
@@ -1851,9 +1852,8 @@ function panelGlobal() {
     h += tog('s', 'swipe', 'Deslizar vira a câmera', S.swipe, 'Deslize onde não há botão para girar a câmera. Com o analógico: aparece um anel em volta do dedo. Dentro dele a câmera anda junto com o dedo e para quando o dedo para. Para virar muito, dê um puxão até fora do anel e segure: a câmera continua girando para aquele lado, mais rápido quanto mais longe. Soltar para na hora.');
     if (S.swipe) {
       h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda'], ['custom', 'Desenhada']], S.swArea) + `<div class="bts" style="margin-top:8px">${btn('Desenhar a área', 'swdraw')}</div>`, 'Desenhada: toque em "Desenhar a área" e arraste o dedo na tela para marcar o retângulo onde deslizar vira a câmera.');
-      const b = bst(), cm = HOST ? (S.camMode === 'mouse' ? 'mouse' : 'stick') : S.camMode;
-      if (HOST) h += row('Funciona como', seg('s', 'camMode', [['stick', 'Analógico'], ['mouse', 'Mouse (teste)']], cm),
-        'Mouse: como no PC, a câmera gira o quanto o dedo anda e para junto. Só funciona se o app do Boosteroid "prender" o mouse durante a partida (o app avisa). Se aparecer uma setinha na tela: dentro do jogo, abra a roda › Mouse e toque uma vez em "Clique esquerdo". Analógico: usa o analógico direito do controle.');
+      const b = bst(), cm = HOST ? 'stick' : S.camMode;
+      if (HOST) { /* no app a câmera é sempre pelo analógico direito (o app do Boosteroid não prende o mouse) */ }
       else h += row('Funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
         'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
         + (b ? (bstRelative(b) ? 'usando mouse.' : 'jogo sem capturar o mouse (usando analógico).') : 'cliente do Boosteroid não detectado (usando analógico).'));
