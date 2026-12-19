@@ -32,6 +32,7 @@
         <activity
             android:name="io.github.pocoto1303.controlebt.TesteActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation|uiMode|smallestScreenSize" />
 

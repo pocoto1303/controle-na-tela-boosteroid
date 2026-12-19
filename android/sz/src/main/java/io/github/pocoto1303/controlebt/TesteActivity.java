@@ -31,6 +31,7 @@ public class TesteActivity extends Activity {
         view.setPadding(30, 30, 30, 30);
         setContentView(view);
         add("Tela de teste: aperte botões no controle.");
+        handleTb(getIntent());
         InputManager im = (InputManager) getSystemService(INPUT_SERVICE);
         for (int id : im.getInputDeviceIds()) {
             InputDevice d = im.getInputDevice(id);
@@ -39,6 +40,31 @@ public class TesteActivity extends Activity {
             if ((s & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD || (s & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK)
                 add("controle encontrado: \"" + d.getName() + "\" virtual=" + d.isVirtual() + " fontes=0x" + Integer.toHexString(s));
         }
+    }
+
+    @Override
+    protected void onNewIntent(android.content.Intent i) { super.onNewIntent(i); handleTb(i); }
+
+    /** experimento do trackball: --es tb "variante,dx,dy" injeta pelo Shizuku na própria tela */
+    private void handleTb(android.content.Intent i) {
+        String tb = i == null ? null : i.getStringExtra("tb");
+        if (tb == null) return;
+        String[] p = tb.split(",");
+        final int v = Integer.parseInt(p[0].trim());
+        final float dx = Float.parseFloat(p[1].trim()), dy = Float.parseFloat(p[2].trim());
+        new Thread(() -> {
+            try { Thread.sleep(800); } catch (InterruptedException ignored) { }
+            Trackball.variant = v;
+            boolean ok = Trackball.move(dx, dy);
+            runOnUiThread(() -> add("injetado variante=" + v + " dx=" + dx + " dy=" + dy + " ok=" + ok + " rotação=" + getWindowManager().getDefaultDisplay().getRotation()));
+        }).start();
+    }
+
+    @Override
+    public boolean dispatchTrackballEvent(MotionEvent e) {
+        add(String.format(java.util.Locale.US, "trackball recebido x=%.2f y=%.2f fonte=0x%s tela=%d disp=%d rotação=%d",
+                e.getX(), e.getY(), Integer.toHexString(e.getSource()), Trackball.display(e), e.getDeviceId(), getWindowManager().getDefaultDisplay().getRotation()));
+        return true;
     }
 
     private void add(String s) {

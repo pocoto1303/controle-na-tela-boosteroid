@@ -24,6 +24,8 @@ final class Trackball {
     private static Object im;
     private static Method inject;
     private static long failedAt;
+    /** forma do evento: 0 = simples (tela padrão), 1 = sem tela (como o comando "input"), 2 = cópia do comando "input" */
+    static volatile int variant = 0;
 
     private Trackball() { }
 
@@ -46,13 +48,45 @@ final class Trackball {
         }
     }
 
+    static MotionEvent build(float dx, float dy, int v) {
+        long now = SystemClock.uptimeMillis();
+        MotionEvent e;
+        if (v == 2) {
+            MotionEvent.PointerProperties pp = new MotionEvent.PointerProperties(); pp.id = 0; pp.toolType = MotionEvent.TOOL_TYPE_UNKNOWN;
+            MotionEvent.PointerCoords pc = new MotionEvent.PointerCoords(); pc.x = dx; pc.y = dy; pc.pressure = 0f; pc.size = 1f;
+            e = MotionEvent.obtain(now, now, MotionEvent.ACTION_MOVE, 1, new MotionEvent.PointerProperties[] { pp },
+                    new MotionEvent.PointerCoords[] { pc }, 0, 0, 1f, 1f, trackballDevice(), 0, InputDevice.SOURCE_TRACKBALL, 0);
+        } else {
+            e = MotionEvent.obtain(now, now, MotionEvent.ACTION_MOVE, dx, dy, 0);
+            e.setSource(InputDevice.SOURCE_TRACKBALL);
+        }
+        if (v >= 1) setDisplay(e, -1);
+        return e;
+    }
+
+    private static int trackballDevice() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice d = InputDevice.getDevice(id);
+            if (d != null && d.supportsSource(InputDevice.SOURCE_TRACKBALL)) return id;
+        }
+        return android.view.KeyCharacterMap.VIRTUAL_KEYBOARD;
+    }
+
+    static void setDisplay(MotionEvent e, int display) {
+        try { HiddenApiBypass.addHiddenApiExemptions("L"); MotionEvent.class.getMethod("setDisplayId", int.class).invoke(e, display); }
+        catch (Throwable t) { Log.w(TAG, "setDisplayId", t); }
+    }
+
+    static int display(MotionEvent e) {
+        try { HiddenApiBypass.addHiddenApiExemptions("L"); return (int) MotionEvent.class.getMethod("getDisplayId").invoke(e); }
+        catch (Throwable t) { return -99; }
+    }
+
     /** Move o "trackball" (unidades de mouse). Devolve false se não deu (aí usa o mouse comum). */
     static boolean move(float dx, float dy) {
         if (dx == 0 && dy == 0) return true;
         if (!ready()) return false;
-        long now = SystemClock.uptimeMillis();
-        MotionEvent e = MotionEvent.obtain(now, now, MotionEvent.ACTION_MOVE, dx, dy, 0);
-        e.setSource(InputDevice.SOURCE_TRACKBALL);
+        MotionEvent e = build(dx, dy, variant);
         try {
             inject.invoke(im, e, 0);   // 0 = sem esperar o app processar
             return true;
