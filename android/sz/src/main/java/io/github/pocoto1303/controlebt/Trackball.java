@@ -24,8 +24,13 @@ final class Trackball {
     private static Object im;
     private static Method inject;
     private static long failedAt;
-    /** forma do evento: 0 = simples (tela padrão), 1 = sem tela (como o comando "input"), 2 = cópia do comando "input" */
-    static volatile int variant = 0;
+    /**
+     * Forma do evento: 0 = na tela padrão, 1 = sem tela (como o comando "input"), 2 = cópia do comando "input".
+     * Usamos a 1: medido no emulador, o Android gira o movimento sem tela conforme a rotação (deitado, 8 para a
+     * direita chega como 8 para cima), e é assim que o app do Boosteroid espera: foi o comando "input" que
+     * girou a câmera certo no teste. Na tela padrão (0) chega sem girar e a câmera ia para o lado errado.
+     */
+    static volatile int variant = 1;
 
     private Trackball() { }
 
