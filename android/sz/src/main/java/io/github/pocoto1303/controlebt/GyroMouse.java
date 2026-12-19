@@ -79,9 +79,19 @@ final class GyroMouse implements SensorEventListener {
     private void update() {
         boolean want = on && act && visible && gyro != null;
         if (want == registered) return;
-        if (want) { lastNs = 0; accX = accY = 0; sm.registerListener(this, gyro, SensorManager.SENSOR_DELAY_FASTEST, h); Log.i(TAG, "giroscópio do app ligado"); }
-        else sm.unregisterListener(this);
-        registered = want;
+        if (want) {
+            lastNs = 0; accX = accY = 0;
+            // 400 leituras por segundo (precisa de HIGH_SAMPLING_RATE_SENSORS, declarada); se o Android recusar, 200 por segundo
+            boolean ok;
+            try { ok = sm.registerListener(this, gyro, 2500, h); }
+            catch (SecurityException e) { Log.w(TAG, "giroscópio: sem leitura rápida", e); ok = false; }
+            if (!ok) { try { ok = sm.registerListener(this, gyro, 5000, h); } catch (Exception e) { Log.w(TAG, "giroscópio indisponível", e); ok = false; } }
+            Log.i(TAG, "giroscópio do app " + (ok ? "ligado" : "não ligou"));
+            registered = ok;
+            return;
+        }
+        sm.unregisterListener(this);
+        registered = false;
     }
 
     @SuppressWarnings("deprecation")

@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- giroscópio como mouse: leitura rápida do sensor (400 por segundo) -->
+    <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     <!-- saber qual app está na tela (o próprio app se dá esse acesso pelo Shizuku) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
 
