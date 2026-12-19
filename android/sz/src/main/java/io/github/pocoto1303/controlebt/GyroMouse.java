@@ -37,6 +37,7 @@ final class GyroMouse implements SensorEventListener {
     private int ang;
     private float accX, accY;
     private long count;
+    long sentX, sentY;
 
     GyroMouse(Context c) {
         sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
@@ -136,6 +137,7 @@ final class GyroMouse implements SensorEventListener {
         int dx = Math.round(accX), dy = Math.round(accY);
         if (dx == 0 && dy == 0) return;
         accX -= dx; accY -= dy;
+        sentX += dx; sentY += dy;
         Trackball.move(dx, dy);
     }
 
@@ -145,5 +147,5 @@ final class GyroMouse implements SensorEventListener {
 
     @Override public void onAccuracyChanged(Sensor s, int a) { }
 
-    void stop() { synchronized (this) { on = false; update(); } h.getLooper().quitSafely(); }
+    void stop() { synchronized (this) { on = false; update(); } Log.i(TAG, "giroscópio: mandado x=" + sentX + " y=" + sentY); h.getLooper().quitSafely(); }
 }

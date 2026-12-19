@@ -19,6 +19,8 @@ public class TesteActivity extends Activity {
     private TextView view;
     private final StringBuilder lines = new StringBuilder();
     private String lastAxes = "";
+    private final float[] tbSum = new float[2];
+    private int tbN;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -52,7 +54,8 @@ public class TesteActivity extends Activity {
             add("giroscópio do app: sensor " + (g.available() ? "ok" : "ausente"));
             g.config("{\"on\":true,\"act\":true,\"k\":12}");
             g.setVisible(true);
-            view.postDelayed(() -> { g.stop(); add("giroscópio do app: desligado"); }, 9000);
+            Trackball.variant = 1;
+            view.postDelayed(() -> { g.stop(); add("giroscópio do app: desligado; recebidos " + tbN + " eventos, soma x=" + tbSum[0] + " y=" + tbSum[1]); }, 9000);
         }
         String tb = i == null ? null : i.getStringExtra("tb");
         if (tb == null) return;
@@ -69,8 +72,11 @@ public class TesteActivity extends Activity {
 
     @Override
     public boolean dispatchTrackballEvent(MotionEvent e) {
-        add(String.format(java.util.Locale.US, "trackball recebido x=%.2f y=%.2f fonte=0x%s tela=%d disp=%d rotação=%d",
-                e.getX(), e.getY(), Integer.toHexString(e.getSource()), Trackball.display(e), e.getDeviceId(), getWindowManager().getDefaultDisplay().getRotation()));
+        float hx = 0, hy = 0;
+        for (int i = 0; i < e.getHistorySize(); i++) { hx += e.getHistoricalX(i); hy += e.getHistoricalY(i); }
+        tbSum[0] += e.getX() + hx; tbSum[1] += e.getY() + hy; tbN++;
+        add(String.format(java.util.Locale.US, "trackball recebido x=%.2f y=%.2f histórico=%d (+%.1f,%+.1f) fonte=0x%s tela=%d rotação=%d",
+                e.getX(), e.getY(), e.getHistorySize(), hx, hy, Integer.toHexString(e.getSource()), Trackball.display(e), getWindowManager().getDefaultDisplay().getRotation()));
         return true;
     }
 
