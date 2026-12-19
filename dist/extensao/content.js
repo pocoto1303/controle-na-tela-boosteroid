@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.11.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.12.0';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.11.0
+// @version      2.12.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.11.0';
+const VER = '2.12.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -164,6 +164,9 @@ const CDEF = { opacity: 1, delay: 0, mode: 'normal', turbo: 10, pass: false, hov
 // cores de fundo dos botões
 const BGC = { preto: ['Preto', [0, 0, 0]], cinza: ['Cinza', [70, 72, 80]], branco: ['Branco', [255, 255, 255]], azul: ['Azul', [22, 44, 96]], vermelho: ['Vermelho', [120, 24, 28]], verde: ['Verde', [20, 84, 48]] };
 const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)) : [0, 0, 0]);
+// temas dos botões: [valor, nome, classe na camada]
+const THEMES = [['classic', 'Controle na Tela', ''], ['boost', 'Boosteroid', 'tb'], ['neon', 'Neon', 'th-neon'], ['arcade', 'Arcade', 'th-arcade'],
+  ['gold', 'Ouro', 'th-gold'], ['glass', 'Vidro', 'th-glass'], ['min', 'Minimalista', 'th-min']];
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
@@ -286,7 +289,7 @@ function load() {
     const M = DB.s.gyroMap; if (M && !(Array.isArray(M.x) && Array.isArray(M.y))) DB.s.gyroMap = null;
     if (d.s && d.s.gyroRoll === true && d.s.gyroHz === undefined) DB.s.gyroHz = 'both';
     if (!['yaw', 'roll', 'both'].includes(DB.s.gyroHz)) DB.s.gyroHz = 'yaw';
-    if (!['classic', 'boost'].includes(DB.s.theme)) DB.s.theme = 'classic';
+    if (!THEMES.some(t => t[0] === DB.s.theme)) DB.s.theme = 'classic';
     if (!DB.s.gyroBias || typeof DB.s.gyroBias !== 'object') DB.s.gyroBias = { alpha: 0, beta: 0, gamma: 0 };
     if (d.prof && typeof d.prof === 'object') {
       const pr = {};
@@ -575,6 +578,75 @@ textarea.in{height:130px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .layer.tb .stick.on{box-shadow:inset 0 0 0 calc(var(--bw) * 3.5) #e41db0}
 .tb .knob{border:none;background:radial-gradient(circle at 40% 32%,#5a5a5a,#363636 55%,#1d1d1d);box-shadow:0 4px 10px rgba(0,0,0,.65),inset 0 0 0 1px rgba(255,255,255,.12)}
 .tb .knob .t{color:#8f8f8f}
+.thg{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.thg .chip{flex-direction:column;gap:6px;padding:8px 4px;min-height:74px;font-size:12px}
+.thp{display:flex;gap:5px;pointer-events:none}
+.thp .c{position:relative;width:26px;height:26px;--bw:1.2px;font-size:11px;flex:none}
+.thp .t{top:0}
+.thp.tb .k0 .t,.thp.tb .k1 .t{transform:scale(1.3);top:.1em}
+/* Neon: contorno que brilha, cada letra na sua cor */
+.th-neon .c{--nc:#22e6ff}
+.th-neon .k0{--nc:#39ff88}.th-neon .k1{--nc:#ff3b6b}.th-neon .k2{--nc:#3ba8ff}.th-neon .k3{--nc:#ffe23b}
+.th-neon .knob{--nc:#ff2bd6}
+.th-neon .ring{border-color:var(--nc);box-shadow:0 0 6px var(--nc),inset 0 0 6px var(--nc)}
+.th-neon .btn,.th-neon .gear,.th-neon .stick{background:rgba(6,8,22,.45)}
+.th-neon .knob{background:rgba(20,4,24,.6)}
+.th-neon .t{color:#f2fdff;font-weight:700;text-shadow:0 0 3px var(--nc),0 0 9px var(--nc)}
+.th-neon .c svg{filter:drop-shadow(0 0 3px var(--nc)) drop-shadow(0 0 6px var(--nc))}
+.layer.th-neon .btn.on,.layer.th-neon .gear.on{background:radial-gradient(circle,var(--nc) -60%,rgba(6,8,22,.5) 85%);box-shadow:0 0 18px var(--nc),inset 0 0 10px var(--nc);transform:scale(.94)}
+.layer.th-neon .stick.on{box-shadow:0 0 14px var(--nc),inset 0 0 12px var(--nc)}
+.th-neon .dpad .bgc{fill:rgba(6,8,22,.45)}
+.th-neon .dpad .st{stroke:#22e6ff;filter:drop-shadow(0 0 3px #22e6ff)}
+.th-neon .dpad .ar{fill:#e9fcff}
+.th-neon .dpad .h.on{fill:#22e6ff;opacity:.5}
+/* Arcade: botões de fliperama coloridos e brilhantes, que afundam */
+.th-arcade .c{--ac:#2b2b35}
+.th-arcade .k0{--ac:#1fbf56}.th-arcade .k1{--ac:#ec2f3d}.th-arcade .k2{--ac:#2d7dff}.th-arcade .k3{--ac:#ffbd1a}
+.th-arcade .btn,.th-arcade .gear{border:calc(var(--bw) * 2.5) solid rgba(0,0,0,.55);background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.6),rgba(255,255,255,0) 46%),var(--ac);box-shadow:0 4px 0 rgba(0,0,0,.45),0 7px 10px rgba(0,0,0,.35)}
+.th-arcade .t{font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.layer.th-arcade .btn.on,.layer.th-arcade .gear.on{background:radial-gradient(circle at 50% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 50%),var(--ac);transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.35)}
+.th-arcade .stick{border:calc(var(--bw) * 2.5) solid rgba(0,0,0,.55);background:radial-gradient(circle,#3a3a46,#18181f 75%)}
+.th-arcade .knob{border:none;background:radial-gradient(circle at 38% 30%,#ff8a8a,#e3242f 45%,#860c14 90%);box-shadow:0 5px 9px rgba(0,0,0,.55)}
+.th-arcade .knob .t{color:#fff;font-weight:900}
+.layer.th-arcade .stick.on .knob{filter:brightness(1.15)}
+.th-arcade .dpad .bgc{fill:#22222b}
+.th-arcade .dpad circle.st{stroke:rgba(0,0,0,.6);stroke-width:3px}
+.th-arcade .dpad path.st{fill:#101014;stroke:#000}
+.th-arcade .dpad .ar{fill:#d8d8de}
+.th-arcade .dpad .h.on{fill:#fff;opacity:.3}
+/* Ouro: preto com borda e letras douradas */
+.th-gold .btn,.th-gold .gear,.th-gold .stick{border:calc(var(--bw) * 2.5) solid transparent;background:radial-gradient(circle at 50% 35%,#2a2620,#0b0a08 72%) padding-box,linear-gradient(135deg,#fff1b8,#d4a83a 30%,#8a6414 55%,#f5d77a 80%,#a8801f) border-box;box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.th-gold .stick{background:radial-gradient(circle,rgba(20,18,14,.55),rgba(8,7,5,.75) 80%) padding-box,linear-gradient(135deg,#fff1b8,#d4a83a 30%,#8a6414 55%,#f5d77a 80%,#a8801f) border-box}
+.th-gold .t{color:transparent;background-image:linear-gradient(#fff3c4,#e0b54c 55%,#9a7020);-webkit-background-clip:text;background-clip:text;text-shadow:none;font-weight:800;filter:drop-shadow(0 1px 1px rgba(0,0,0,.9))}
+.th-gold .btn svg,.th-gold .gear svg{filter:brightness(0) saturate(100%) invert(76%) sepia(40%) saturate(700%) hue-rotate(2deg) brightness(95%) drop-shadow(0 1px 1px #000)}
+.layer.th-gold .btn.on,.layer.th-gold .gear.on{background:radial-gradient(circle at 50% 35%,#6b5622,#211a0b 72%) padding-box,linear-gradient(135deg,#fff8d6,#f0c75a 40%,#b88a24 70%,#fff1b8) border-box;box-shadow:0 0 14px rgba(245,210,110,.65);transform:scale(.95)}
+.th-gold .knob{border:none;background:radial-gradient(circle at 38% 30%,#fff6d2,#e3b84f 42%,#8a6414 88%);box-shadow:0 4px 9px rgba(0,0,0,.6)}
+.th-gold .knob .t{background:none;color:#3b2b08;filter:none;-webkit-background-clip:border-box;background-clip:border-box}
+.th-gold .dpad .bgc{fill:#0b0a08}
+.th-gold .dpad .st{stroke:#d4a83a}
+.th-gold .dpad path.st{fill:#17140e}
+.th-gold .dpad .ar{fill:#e8c25a}
+.th-gold .dpad .h.on{fill:#f5d77a;opacity:.35}
+/* Vidro: transparente com reflexo, sem desfoque (desfoque em cima do vídeo esquenta o celular) */
+.th-glass .ring{border-color:rgba(255,255,255,.5)}
+.th-glass .btn,.th-glass .gear,.th-glass .stick{background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.05) 55%,rgba(255,255,255,.14));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 3px rgba(0,0,0,.12),0 4px 14px rgba(0,0,0,.22)}
+.th-glass .t{font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.layer.th-glass .btn.on,.layer.th-glass .gear.on{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.26));transform:scale(.94)}
+.th-glass .knob{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.2));box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 4px 10px rgba(0,0,0,.25)}
+.th-glass .dpad .bgc{fill:rgba(255,255,255,.12)}
+.th-glass .dpad .st{stroke:rgba(255,255,255,.55)}
+.th-glass .dpad path.st{fill:rgba(255,255,255,.1)}
+/* Minimalista: linhas finas, sem fundo */
+.th-min .ring{border-width:1px;border-color:rgba(255,255,255,.38)}
+.th-min .btn,.th-min .gear,.th-min .stick{background:transparent}
+.th-min .knob{background:rgba(255,255,255,.14)}
+.th-min .t{font-weight:300;color:rgba(255,255,255,.8);text-shadow:none;letter-spacing:.04em}
+.th-min .c svg{opacity:.8;filter:none}
+.layer.th-min .btn.on,.layer.th-min .gear.on{background:rgba(255,255,255,.88);border-color:transparent;transform:none}
+.layer.th-min .btn.on .t,.layer.th-min .gear.on .t{color:#111}
+.layer.th-min .btn.on svg,.layer.th-min .gear.on svg{filter:invert(1);opacity:1}
+.th-min .dpad .st{stroke:rgba(255,255,255,.38);stroke-width:1px}
+.th-min .dpad .ar{fill:rgba(255,255,255,.65)}
 .wheel{inset:0;touch-action:none}
 .wheel .fan{position:absolute;border-radius:50%;background:radial-gradient(circle closest-side,rgba(16,16,20,.95) 62%,rgba(16,16,20,.6) 82%,rgba(16,16,20,0));pointer-events:none}
 .wheel .wi{position:absolute;width:76px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;font-size:12px;color:#d0d2e6}
@@ -629,7 +701,7 @@ function render() {
   const hide = !edit && (!S.visible || !S.enabled);
   layerEl.classList.toggle('hide', hide);
   layerEl.classList.remove('pf', 'pg', 'ps'); layerEl.classList.add('p' + (S.press || 'f')[0]);
-  layerEl.classList.toggle('tb', S.theme === 'boost');   // tema "Boosteroid": botões pretos brilhantes
+  THEMES.forEach(t => { if (t[2]) layerEl.classList.toggle(t[2], S.theme === t[0]); });   // tema dos botões (Ajustes › Geral)
   if (S.swipe && S.enabled && (S.visible || edit)) {
     const sw = D.createElement('div'); sw.className = 'swp';
     const R = S.swRect;
@@ -1776,7 +1848,7 @@ function panelGlobal() {
     h += sl('s', 'scale', 'Tamanho geral', .5, 1.6, .01, S.scale, 'pct');
     h += sl('s', 'bgOp', 'Fundo dos botões', 0, 1, .01, S.bgOp, 'pct', 'Preenche o interior dos botões. Cada botão também pode ter o seu (Editar layout).');
     h += row('Cor do fundo', colorChips('s', 'bgColor', S.bgColor, false));
-    h += row('Tema dos botões', seg('s', 'theme', [['classic', 'Controle na Tela'], ['boost', 'Boosteroid']], S.theme),
+    h += row('Tema dos botões', `<div class="grid thg">${THEMES.map(([v, n, cl]) => `<div class="chip ${S.theme === v ? 'on' : ''}" data-a="set" data-s="s" data-k="theme" data-v="${v}"><span class="thp ${cl}"><span class="c btn ring k0"><span class="t">A</span></span><span class="c btn ring k1"><span class="t">B</span></span></span>${esc(n)}</div>`).join('')}</div>`,
       'Controle na Tela: o visual do controle de tela do Boosteroid no navegador. Boosteroid: botões pretos brilhantes, gatilhos em trapézio e direcional metálico, como no app Boosteroid Gamepad. O layout e as opções não mudam.');
     h += row('Efeito ao tocar', seg('s', 'press', [['fill', 'Boosteroid'], ['glow', 'Brilho'], ['scale', 'Afundar']], S.press));
     h += sl('s', 'vibms', 'Vibração ao tocar', 0, 80, 1, S.vibms, 'ms', '0 desliga. Se não vibrar, veja se o celular não está no silencioso.');
