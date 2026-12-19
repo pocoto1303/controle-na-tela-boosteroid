@@ -114,9 +114,11 @@ cat prints/bluetooth.txt
 {
   echo "== classe antes: $(adb shell settings get global bluetooth_class_of_device)"
   adb shell dumpsys bluetooth_manager | grep -iE "class of device|ClassOfDevice|cod[^e]|bluetoothClass" | head -5
-  adb shell settings put global bluetooth_class_of_device 1288
+  adb shell settings put global bluetooth_class_of_device 9480
   adb shell cmd bluetooth_manager disable; sleep 4; adb shell cmd bluetooth_manager enable; sleep 8
-  echo "== classe depois (esperado 0x508 = controle): $(adb shell settings get global bluetooth_class_of_device)"
+  echo "== classe depois (esperado 2508 = controle pronto para parear): $(adb shell settings get global bluetooth_class_of_device)"
+  adb shell cmd bluetooth_manager wait-for-state:STATE_ON 2>/dev/null; sleep 2
+  echo "== linhas que o app lê:"; adb shell dumpsys bluetooth_manager | grep -iE "BluetoothClass|scan ?mode" | head -8
   adb shell dumpsys bluetooth_manager | grep -iE "class of device|ClassOfDevice|cod[^e]|bluetoothClass" | head -5
   adb shell dumpsys bluetooth_manager | grep -iE "^ *(name|address|state|class)" | head -10
   adb shell settings delete global bluetooth_class_of_device

@@ -19,8 +19,11 @@ import rikka.shizuku.Shizuku;
 final class GamepadIdentity {
     private static final String TAG = "CtrlBluetooth";
     private static final String KEY = "bluetooth_class_of_device";
-    /** periférico (0x500) · controle de jogo (0x08) */
-    static final int GAMEPAD = 0x000508;
+    /**
+     * periférico (0x500) · controle de jogo (0x08) · "pareamento" (0x2000, modo de descoberta limitada): o mesmo
+     * valor que controles como os de PlayStation e Nintendo anunciam quando estão prontos para parear
+     */
+    static final int GAMEPAD = 0x002508;
     private static final String P_SAVED = "codOriginal", P_ON = "codControle";
 
     private GamepadIdentity() { }
@@ -48,6 +51,25 @@ final class GamepadIdentity {
             pr.waitFor();
             return sb.toString().trim();
         } catch (Throwable t) { Log.w(TAG, "comando falhou: " + cmd, t); return null; }
+    }
+
+    /** Como o Bluetooth do celular está se anunciando agora, lido do próprio sistema: {tipo (hex), visível?} */
+    static String[] status() {
+        String out = sh("dumpsys bluetooth_manager");
+        if (out == null) return null;
+        String cls = null, mode = null;
+        for (String l : out.split("\n")) {
+            String t = l.trim(), lt = t.toLowerCase();
+            if (cls == null && lt.startsWith("bluetoothclass:")) cls = t.substring(t.indexOf(':') + 1).trim();
+            if (mode == null && (lt.startsWith("scanmode:") || lt.startsWith("scan mode:") || lt.startsWith("mscanmode"))) mode = t.substring(t.indexOf(':') + 1).trim();
+        }
+        return new String[] { cls, mode };
+    }
+
+    /** O tipo lido é de controle de jogo? (periférico + controle, com ou sem o sinal de pareamento) */
+    static boolean looksGamepad(String cls) {
+        if (cls == null) return false;
+        try { int v = Integer.parseInt(cls.replace("0x", ""), 16); return (v & 0x1FFC) == 0x0508; } catch (Exception e) { return false; }
     }
 
     /** Liga (anunciar como controle) ou volta ao normal, e reinicia o Bluetooth. Roda fora da tela. */

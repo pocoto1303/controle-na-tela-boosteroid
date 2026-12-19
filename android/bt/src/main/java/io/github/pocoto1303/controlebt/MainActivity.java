@@ -379,7 +379,10 @@ public class MainActivity extends Activity implements PadView.Host {
         if (host != null) { items.add("Desconectar de " + name(host)); acts.add(this::disconnect); }
         items.add("Conectar a uma TV ou aparelho"); acts.add(this::pickDevice);
         items.add("Procurar a TV pelo celular e parear"); acts.add(this::findTv);
-        if (GamepadIdentity.isOn(prefs)) { items.add("Voltar o Bluetooth do celular ao normal"); acts.add(() -> gamepadIdentity(false)); }
+        if (GamepadIdentity.isOn(prefs)) {
+            items.add("Ver como o celular aparece no Bluetooth"); acts.add(this::checkIdentity);
+            items.add("Voltar o Bluetooth do celular ao normal"); acts.add(() -> gamepadIdentity(false));
+        }
         else { items.add("Aparecer para a TV como controle (TVs LG e outras · precisa do Shizuku)"); acts.add(() -> gamepadIdentity(true)); }
         items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
         items.add("Como conectar na TV"); acts.add(this::help);
@@ -640,22 +643,45 @@ public class MainActivity extends Activity implements PadView.Host {
             return;
         }
         toast(on ? "Mudando o celular para aparecer como controle… o Bluetooth vai reiniciar." : "Voltando o Bluetooth ao normal… ele vai reiniciar.");
-        visibleAfterRestart = on;
+        visibleAfterRestart = false;
         new Thread(() -> {
             boolean ok = GamepadIdentity.set(prefs, on);
+            try { Thread.sleep(6000); } catch (InterruptedException ignored) { }   // espera o Bluetooth religar
+            String[] st = ok ? GamepadIdentity.status() : null;
             ui.post(() -> {
                 if (!ok) { visibleAfterRestart = false; toast("Não deu para mudar (o Shizuku recusou o comando)."); return; }
-                if (on) dialog().setTitle("Agora o celular aparece como controle")
-                        .setMessage("Em alguns segundos o celular fica visível sozinho.\n\nNa TV LG: Configurações › Todas as "
-                                + "configurações › Geral › Dispositivos externos › Conectar controle Bluetooth › Dispositivos "
-                                + "conectáveis, e escolha este celular.\n\nEnquanto isso estiver ligado, outros aparelhos (central do "
-                                + "carro, fones) podem não reconhecer o celular como telefone. Para desfazer: aba ⌃ › \"Voltar o "
-                                + "Bluetooth do celular ao normal\".\n\nSe a TV ainda não mostrar o celular, este Android não aceitou "
-                                + "a mudança.")
-                        .setPositiveButton("OK", null).show();
-                else toast("Pronto: o Bluetooth do celular voltou ao normal.");
+                if (!on) { toast("Pronto: o Bluetooth do celular voltou ao normal."); return; }
+                showIdentity(st, true);
             });
         }).start();
+    }
+
+    /** Mostra como o celular está se anunciando por Bluetooth (lido do sistema pelo Shizuku). */
+    private void showIdentity(String[] st, boolean justChanged) {
+        String cls = st == null ? null : st[0], mode = st == null ? null : st[1];
+        boolean pad = GamepadIdentity.looksGamepad(cls);
+        boolean vis = mode != null && mode.toUpperCase().contains("DISCOVERABLE") && !mode.toUpperCase().contains("NONE");
+        String msg = "Tipo de aparelho agora: " + (cls == null ? "não deu para ler" : "0x" + cls.replace("0x", "")
+                + (pad ? " (controle de jogo ✓)" : " (não é controle ✗)")) + "\n"
+                + "Visível para a TV: " + (mode == null ? "não deu para ler" : (vis ? "sim ✓" : "não — toque em \"Ficar visível\"")) + "\n\n";
+        if (cls != null && !pad) msg += "O Android deste celular não aceitou mudar o tipo de aparelho (alguns fabricantes bloqueiam). "
+                + "Tente o outro caminho: aba ⌃ › \"Procurar a TV pelo celular e parear\".\n\n";
+        else msg += "Na TV LG: Configurações › Todas as configurações › Geral › Dispositivos externos › Conectar controle Bluetooth › "
+                + "Dispositivos conectáveis. O celular precisa estar visível enquanto a TV procura (toque em \"Ficar visível\" e aceite; "
+                + "dura 2 minutos).\n\nSe com o tipo certo e visível a TV ainda não mostrar o celular, a LG está filtrando por outra coisa "
+                + "(só aceita os controles da lista dela).\n\n";
+        msg += "Enquanto isso estiver ligado, outros aparelhos (carro, fones) podem não reconhecer o celular como telefone. "
+                + "Para desfazer: aba ⌃ › \"Voltar o Bluetooth do celular ao normal\".";
+        dialog().setTitle(justChanged ? "Mudança feita" : "Como o celular aparece no Bluetooth")
+                .setMessage(msg)
+                .setPositiveButton("Ficar visível", (d2, w) -> visible())
+                .setNeutralButton("Aplicar de novo", (d2, w) -> gamepadIdentity(true))
+                .setNegativeButton("Fechar", null).show();
+    }
+
+    private void checkIdentity() {
+        if (!GamepadIdentity.granted()) { gamepadIdentity(true); return; }
+        new Thread(() -> { String[] st = GamepadIdentity.status(); ui.post(() -> showIdentity(st, false)); }).start();
     }
 
     // ---------- procurar a TV pelo celular ----------
