@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.10.0
+// @version      2.10.1
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.10.0';
+const VER = '2.10.1';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -438,6 +438,7 @@ const CSS = `
 .c.off{opacity:.55!important}
 .c.xb.act{box-shadow:0 0 0 3px #7c5cff,0 0 14px #7c5cff}
 .btn,.gear{transition:background-color .15s,transform .12s}
+.c.gear{z-index:3}
 .btn.on,.gear.on{transition:none}
 .t{transition:color .15s}
 .knob{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;will-change:transform;transition:background-color .15s}
@@ -782,6 +783,8 @@ function toast(t) { if (!toastEl) return; toastEl.textContent = t; toastEl.hidde
 function hitsAt(x, y) {
   const out = [];
   for (let i = geoms.length - 1; i >= 0; i--) { const g = geoms[i]; if (!g.hidden && inside(g, x, y, 3)) out.push(g); }
+  // o botão de ajustes fica sempre por cima: nenhum botão colocado em cima dele pode tampá-lo
+  const gi = out.findIndex(g => g.c.type === 'gear'); if (gi > 0) out.unshift(out.splice(gi, 1)[0]);
   if (!out.length && !edit && S.slop > 0) {
     let best = null, bd = Infinity;
     for (const g of geoms) { if (g.hidden) continue; const d = nd(g, x, y); if (d <= 1 + S.slop && d < bd) { bd = d; best = g; } }
