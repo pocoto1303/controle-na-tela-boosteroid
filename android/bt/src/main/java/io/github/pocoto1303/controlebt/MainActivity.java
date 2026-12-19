@@ -45,7 +45,8 @@ import java.util.Set;
  */
 public class MainActivity extends Activity implements PadView.Host {
 
-    private static final int REQ_PERM = 1, REQ_ENABLE = 2, REQ_VISIBLE = 3, REQ_EXPORT = 4, REQ_IMPORT = 5;
+    private static final int REQ_PERM = 1, REQ_ENABLE = 2, REQ_VISIBLE = 3, REQ_EXPORT = 4, REQ_IMPORT = 5, REQ_SCAN = 6;
+    private TvFinder finder;
     private static final String P_LAYOUT = "layout", P_LAST = "ultimo";
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -104,6 +105,7 @@ public class MainActivity extends Activity implements PadView.Host {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (finder != null) finder.stop();
         try {
             if (hid != null) {
                 hid.unregisterApp();
@@ -153,6 +155,7 @@ public class MainActivity extends Activity implements PadView.Host {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        if (code == REQ_SCAN) { if (scanPerms()) findTv(); else toast("Sem essa permissão o celular não consegue procurar a TV."); return; }
         if (code != REQ_PERM) return;
         if (hasPerms()) startBt();
         else { error = "Permita o Bluetooth para usar o controle"; setStatus(); }
@@ -366,6 +369,7 @@ public class MainActivity extends Activity implements PadView.Host {
         List<Runnable> acts = new ArrayList<>();
         if (host != null) { items.add("Desconectar de " + name(host)); acts.add(this::disconnect); }
         items.add("Conectar a uma TV ou aparelho"); acts.add(this::pickDevice);
+        items.add("Procurar a TV pelo celular e parear"); acts.add(this::findTv);
         items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
         items.add("Como conectar na TV"); acts.add(this::help);
         String title = host != null ? "Conectado a " + name(host)
@@ -555,8 +559,9 @@ public class MainActivity extends Activity implements PadView.Host {
         try { set = adapter.getBondedDevices(); } catch (Exception e) { set = null; }
         if (set == null || set.isEmpty()) {
             dialog().setTitle("Nenhum aparelho pareado")
-                    .setMessage("Primeiro pareie o celular com a TV. Veja \"Como conectar na TV\".")
-                    .setPositiveButton("Como conectar", (d, w) -> help())
+                    .setMessage("Primeiro pareie o celular com a TV. O jeito mais fácil: deixe a TV na tela de parear Bluetooth e toque em \"Procurar a TV\".")
+                    .setPositiveButton("Procurar a TV", (d, w) -> findTv())
+                    .setNeutralButton("Como conectar", (d, w) -> help())
                     .setNegativeButton("Fechar", null).show();
             return;
         }
@@ -572,7 +577,7 @@ public class MainActivity extends Activity implements PadView.Host {
                     toast("Conectando a " + name(dev) + "…");
                     if (!hid.connect(dev)) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
                 })
-                .setNeutralButton("Parear novo", (d, w) -> openBtSettings())
+                .setNeutralButton("Parear novo", (d, w) -> findTv())
                 .setNegativeButton("Fechar", null).show();
     }
 
@@ -590,20 +595,58 @@ public class MainActivity extends Activity implements PadView.Host {
         } catch (Exception e) { toast("Não deu para ficar visível."); }
     }
 
+    // ---------- procurar a TV pelo celular ----------
+
+    private String[] scanPermList() {
+        return Build.VERSION.SDK_INT >= 31 ? new String[] { Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT }
+                : new String[] { Manifest.permission.ACCESS_FINE_LOCATION };
+    }
+
+    private boolean scanPerms() {
+        for (String p : scanPermList()) if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) return false;
+        return true;
+    }
+
+    /** O celular procura a TV, pareia e conecta como controle (para TVs que não acham o celular). */
+    private void findTv() {
+        if (hid == null || !registered || adapter == null) { toast(error != null ? error : "O Bluetooth ainda está preparando, tente de novo."); return; }
+        if (!scanPerms()) { requestPermissions(scanPermList(), REQ_SCAN); return; }
+        if (finder == null) finder = new TvFinder(this, new TvFinder.Host() {
+            @Override public AlertDialog.Builder finderDialog() { return dialog(); }
+            @Override public void toast(String s) { MainActivity.this.toast(s); }
+            @Override public void connectTo(BluetoothDevice d) { MainActivity.this.connectTo(d); }
+        }, adapter);
+        finder.start();
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void connectTo(BluetoothDevice dev) {
+        if (hid == null) return;
+        if (host != null && !host.equals(dev)) hid.disconnect(host);
+        // logo depois de parear, a TV às vezes ainda não está pronta: tenta de novo se não conectar
+        ui.postDelayed(() -> {
+            if (hid == null) return;
+            if (!hid.connect(dev)) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
+            ui.postDelayed(() -> { if (hid != null && (host == null || !host.equals(dev))) hid.connect(dev); }, 4000);
+        }, 800);
+    }
+
     private void openBtSettings() {
         try { startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception ignored) { }
     }
 
     private void help() {
         dialog().setTitle("Como conectar na TV")
-                .setMessage("Jeito 1 (pela TV):\n"
-                        + "1. No celular: toque na aba ⌃ embaixo › \"Ficar visível para a TV encontrar\".\n"
-                        + "2. Na TV: Configurações › Controles e acessórios (ou Bluetooth) › Adicionar/Parear.\n"
-                        + "3. Escolha o nome deste celular na lista e confirme o código nos dois aparelhos.\n\n"
-                        + "Jeito 2 (pelo celular), se a TV não mostrar o celular:\n"
-                        + "1. Deixe a TV na tela de parear Bluetooth.\n"
-                        + "2. No celular: aba ⌃ › Conectar › \"Parear novo\" e pareie com a TV.\n"
-                        + "3. Volte aqui: aba ⌃ › \"Conectar a uma TV ou aparelho\" › escolha a TV.\n\n"
+                .setMessage("Jeito 1 (pelo celular, o que mais funciona):\n"
+                        + "1. Na TV: abra a tela de parear Bluetooth (Configurações › Bluetooth, Controles e acessórios ou Dispositivos externos › Adicionar/Parear).\n"
+                        + "2. No celular: aba ⌃ embaixo › \"Procurar a TV pelo celular e parear\".\n"
+                        + "3. Toque na TV na lista e confirme o código nos dois aparelhos. O app conecta como controle sozinho.\n\n"
+                        + "Por que a TV às vezes não acha o celular: um celular se anuncia por Bluetooth como \"telefone\" "
+                        + "(o Android não deixa nenhum app mudar isso), e muitas TVs, quando procuram controles, só mostram o que se "
+                        + "anuncia como controle. Pareando pelo celular, a TV não precisa achá-lo.\n\n"
+                        + "Jeito 2 (pela TV):\n"
+                        + "1. No celular: aba ⌃ › \"Ficar visível para a TV encontrar\".\n"
+                        + "2. Na TV, procure na lista GERAL de aparelhos Bluetooth (não na de controles) e escolha este celular.\n\n"
                         + "Depois da primeira vez, é só abrir este app: ele reconecta sozinho na última TV.\n\n"
                         + "Se você já tinha pareado uma versão antiga deste app, desfaça o pareamento na TV e pareie de novo "
                         + "(esta versão também tem teclado e mouse).\n\n"
