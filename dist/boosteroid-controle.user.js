@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.10.1
+// @version      2.11.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.10.1';
+const VER = '2.11.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -157,7 +157,7 @@ const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
-  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, antiLag: true, theme: 'classic', fzL: false, fzR: false, fzHide: false };
+  keepOn: true, hud: false, hudPos: 'tl', autoProf: {}, lowLat: true, h265: true, antiLag: true, maxRes: 'auto', theme: 'classic', fzL: false, fzR: false, fzHide: false };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const uid = () => 'c' + Math.random().toString(36).slice(2, 9);
@@ -230,9 +230,35 @@ if (onBoost && AUTO) {
       f.__bpad = true; C.checkH265 = f;
     } catch (e) {}
   };
-  patchCodec();
+  // Resolução: no celular o site pede ao servidor a resolução inteira da tela (2400×1080, 3200×1440...).
+  // Decodificar e mostrar isso por muito tempo esquenta o celular, e celular quente atrasa tudo (o ms sobe
+  // depois de uns minutos de jogo e não desce). O app oficial joga em 1080p. "Automática": no celular, no
+  // máximo 1920×1080 mantendo o formato da tela (o próprio site já faz isso em celulares que ele acha fracos).
+  const resMode = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); const m = d && d.s && d.s.maxRes; return ['auto', '1080', '720', 'screen'].includes(m) ? m : 'auto'; } catch (e) { return 'auto'; } };
+  const phone = () => /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) && (navigator.maxTouchPoints || 0) > 0;
+  const capRes = r => {
+    const mode = resMode();
+    if (!r || !(r.width > 0) || !(r.height > 0) || mode === 'screen' || (mode === 'auto' && !phone())) return r;
+    const [Lm, Sm] = mode === '720' ? [1280, 720] : [1920, 1080];
+    const k = Math.min(1, Lm / Math.max(r.width, r.height), Sm / Math.min(r.width, r.height));
+    if (k >= 1) return r;
+    const even = v => Math.max(2, Math.round(v / 2) * 2);
+    return Object.assign({}, r, { width: even(r.width * k), height: even(r.height * k) });
+  };
+  const patchRes = () => {
+    try {
+      // eslint-disable-next-line no-undef
+      const SH = typeof SessionHandler !== 'undefined' ? SessionHandler : null;
+      if (!SH || typeof SH.getWindowResolution !== 'function' || SH.getWindowResolution.__bpad) return;
+      const orig = SH.getWindowResolution;
+      const f = async function () { const r = await orig.apply(this, arguments); try { return capRes(r); } catch (e) { return r; } };
+      f.__bpad = true; SH.getWindowResolution = f;
+    } catch (e) {}
+  };
+  const patchAll = () => { patchCodec(); patchRes(); };
+  patchAll();
   // o site escolhe o codec no DOMContentLoaded: na fase de captura da janela chegamos antes dele
-  try { W.addEventListener('DOMContentLoaded', patchCodec, true); } catch (e) {}
+  try { W.addEventListener('DOMContentLoaded', patchAll, true); W.addEventListener('load', patchRes, true); } catch (e) {}
 }
 function load() {
   DB = { v: 1, s: Object.assign({}, SDEF), cur: 'Padrão', prof: { 'Padrão': defaults() } };
@@ -1145,42 +1171,66 @@ function lowLat(r) {
   } catch (e) {}
 }
 function lowLatAll() { for (const pc of pcs) { try { pc.getReceivers().forEach(lowLat); } catch (e) {} } }
-let hudFrames = null, hudBuf = null, hudBytes = null;
-async function updHud() {
+// ---------- estatísticas do vídeo (uma leitura por segundo, usada pelo HUD e pelo anti-lag) ----------
+const ST = { rtt: null, fps: null, buf: null, codec: null, res: null, mbps: null, loss: 0, lag: 0, hot: -1 };
+let stPrev = null, stBusy = false;
+// "celular atrasando": quanto as tarefas da página atrasam (celular quente ou sobrecarregado atrasa tudo,
+// inclusive o envio dos comandos e a medição de ms do site)
+let loopT = 0, loopMax = 0;
+function loopBeat() { const n = performance.now(); if (loopT) loopMax = Math.max(loopMax, n - loopT - 200); loopT = n; }
+async function statsTick() {
+  if (stBusy) return; stBusy = true;
+  try {
+    let rtt = null, fps = null, codec = null, res = null, bytes = 0, lost = 0, got = 0, jd = 0, je = 0, fd = 0, has = false;
+    for (const pc of [...pcs]) {
+      if (pc.connectionState === 'closed') { pcs.delete(pc); continue; }
+      try {
+        const st = await pc.getStats();
+        st.forEach(r => {
+          if (r.type === 'candidate-pair' && r.currentRoundTripTime != null && (r.nominated || r.selected || r.state === 'succeeded')) rtt = Math.round(r.currentRoundTripTime * 1000);
+          if (r.type !== 'inbound-rtp' || !(r.kind === 'video' || r.mediaType === 'video')) return;
+          has = true;
+          const c = r.codecId && st.get(r.codecId);
+          if (c && c.mimeType) codec = c.mimeType.replace(/^video\//i, '').replace(/^h26([45])$/i, 'H.26$1').replace(/^hevc$/i, 'H.265');
+          if (r.frameWidth && r.frameHeight) res = r.frameHeight + 'p';
+          if (r.framesPerSecond != null) fps = Math.round(r.framesPerSecond);
+          bytes += r.bytesReceived || 0; lost += r.packetsLost || 0; got += r.packetsReceived || 0;
+          jd += r.jitterBufferDelay || 0; je += r.jitterBufferEmittedCount || 0; fd += r.framesDecoded || 0;
+        });
+      } catch (e) {}
+    }
+    const now = performance.now(), p = stPrev;
+    ST.rtt = rtt; ST.codec = codec; ST.res = res;
+    if (has) {
+      if (p && now > p.t) {
+        const dt = (now - p.t) / 1000;
+        ST.mbps = bytes >= p.bytes ? (bytes - p.bytes) * 8 / dt / 1e6 : null;
+        const dl = Math.max(0, lost - p.lost), dg = Math.max(0, got - p.got); ST.loss = dl + dg ? dl / (dl + dg) : 0;
+        ST.buf = je > p.je ? Math.round((jd - p.jd) / (je - p.je) * 1000) : null;
+        if (fps == null && fd >= p.fd) fps = Math.round((fd - p.fd) / dt);
+      }
+      stPrev = { t: now, bytes, lost, got, jd, je, fd };
+    }
+    ST.fps = fps;
+    ST.lag = Math.max(0, Math.round(loopMax)); loopMax = 0;
+    try { ST.hot = W.ControleApp && W.ControleApp.thermal ? +W.ControleApp.thermal() : -1; } catch (e) { ST.hot = -1; }
+  } finally { stBusy = false; }
+}
+function updHud() {
   if (!hudEl) return;
   hudEl.hidden = !S.hud || !started; if (hudEl.hidden) return;
   const pos = { tl: 'left:8px;top:6px', tr: 'right:8px;top:6px', bl: 'left:8px;bottom:6px', br: 'right:8px;bottom:6px' }[S.hudPos] || 'left:8px;top:6px';
   hudEl.style.cssText = pos;
-  let rtt = null, fps = null, buf = null, codec = null, res = null, mbps = null;
-  for (const pc of [...pcs]) {
-    if (pc.connectionState === 'closed') { pcs.delete(pc); continue; }
-    try {
-      const st = await pc.getStats();
-      st.forEach(r => {
-        if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
-          const c = r.codecId && st.get(r.codecId);
-          if (c && c.mimeType) codec = c.mimeType.replace(/^video\//i, '').replace(/^h26([45])$/i, 'H.26$1').replace(/^hevc$/i, 'H.265');
-          if (r.frameWidth && r.frameHeight) res = r.frameHeight + 'p';
-          if (r.bytesReceived != null) {
-            const n = performance.now();
-            if (hudBytes && n > hudBytes.t && r.bytesReceived >= hudBytes.b) mbps = (r.bytesReceived - hudBytes.b) * 8 / ((n - hudBytes.t) * 1000);
-            hudBytes = { b: r.bytesReceived, t: n };
-          }
-        }
-        if (r.type === 'candidate-pair' && r.currentRoundTripTime != null && (r.nominated || r.selected || r.state === 'succeeded')) rtt = Math.round(r.currentRoundTripTime * 1000);
-        if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video')) {
-          if (r.jitterBufferDelay != null && r.jitterBufferEmittedCount) {
-            if (hudBuf && r.jitterBufferEmittedCount > hudBuf.n) buf = Math.round((r.jitterBufferDelay - hudBuf.d) / (r.jitterBufferEmittedCount - hudBuf.n) * 1000);
-            hudBuf = { d: r.jitterBufferDelay, n: r.jitterBufferEmittedCount };
-          }
-          if (r.framesPerSecond != null) fps = Math.round(r.framesPerSecond);
-          else if (r.framesDecoded != null) { const n = performance.now(); if (hudFrames) fps = Math.round((r.framesDecoded - hudFrames.f) * 1000 / (n - hudFrames.t)); hudFrames = { f: r.framesDecoded, t: n }; }
-        }
-      });
-    } catch (e) {}
-  }
-  const col = rtt == null ? '#888' : rtt < 60 ? '#4ade80' : rtt < 120 ? '#facc15' : '#f87171';
-  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}${codec ? ' · ' + codec : ''}${res ? ' ' + res : ''}${mbps == null ? '' : ' · ' + mbps.toFixed(1) + ' Mbps'}${ABR.loss > .005 ? ' · perda ' + (ABR.loss * 100).toFixed(1) + '%' : ''}${S.antiLag && ABR.user && ABR.cap < ABR.user ? ' · anti-lag ' + String(ABR.cap).replace('.', ',') + '/' + ABR.user + ' Mbps' : ''}</span>`;
+  const { rtt, fps, buf, codec, res, mbps } = ST;
+  const ms = Math.max(rtt || 0, ABR.v || 0) || null;
+  const col = ms == null ? '#888' : ms < 60 ? '#4ade80' : ms < 120 ? '#facc15' : '#f87171';
+  const x = [];
+  if (ABR.v != null && ABR.v > (rtt || 0) + 20) x.push('site ' + ABR.v + ' ms');   // o ms que o HUD do Boosteroid mostra
+  if (ST.lag >= 40) x.push('celular atrasando ' + ST.lag + ' ms');
+  if (ST.hot >= 2) x.push(ST.hot >= 3 ? 'celular muito quente' : 'celular quente');
+  if (ST.loss > .005) x.push('perda ' + (ST.loss * 100).toFixed(1) + '%');
+  if (S.antiLag && ABR.user && ABR.cap < ABR.user) x.push('anti-lag ' + String(ABR.cap).replace('.', ',') + '/' + ABR.user + ' Mbps');
+  hudEl.innerHTML = `<i style="background:${col}"></i><span>${rtt == null ? 'Ping —' : 'Ping ' + rtt + ' ms'} · ${fps == null ? '— FPS' : fps + ' FPS'}${buf == null ? '' : ' · buffer ' + buf + ' ms'}${codec ? ' · ' + codec : ''}${res ? ' ' + res : ''}${mbps == null ? '' : ' · ' + mbps.toFixed(1) + ' Mbps'}${x.length ? ' · ' + x.join(' · ') : ''}</span>`;
 }
 
 // ---------- anti-lag: taxa do vídeo automática ----------
@@ -1190,7 +1240,11 @@ async function updHud() {
 // roteador e o ms sobe junto (vídeo e comandos). O app oficial se ajusta sozinho. Aqui fazemos igual: a cada
 // segundo lemos o ms que o próprio site mede (a "Latência" do HUD dele); se subir, pedimos ao servidor uma
 // taxa menor (o mesmo pedido do controle de taxa do menu do site) e, com o ms normal, voltamos aos poucos.
-const ABR = { ws: null, lat: [], hist: [], cap: 0, user: 0, bad: 0, good: 0, lastDown: 0, rx: null, lost: null, mbps: 0, loss: 0, v: null, base: null };
+// O "normal" é o menor ms dos últimos 10 minutos (um ms alto que dura não vira o normal).
+// Só baixa a taxa quando o atraso é da rede (o ping da conexão de vídeo também subiu, ou está perdendo
+// pacotes). Se o atraso é do celular (quente ou sobrecarregado), baixar a taxa não adianta: não mexe.
+// Se baixou até o mínimo e o ms não caiu em 40 s, a causa não é a taxa: volta a taxa ao normal aos poucos.
+const ABR = { ws: null, lat: [], hist: [], ice: [], cap: 0, user: 0, bad: 0, good: 0, lastDown: 0, lastUp: 0, floorAt: 0, giveUp: false, v: null, base: null, cause: '' };
 const bglob = n => { try { return n === 'SessionHandler' ? (typeof SessionHandler !== 'undefined' ? SessionHandler : null) : (typeof menu !== 'undefined' ? menu : null); } catch (e) { return null; } };   // eslint-disable-line no-undef
 function abrHookWS(sh) {
   const ws = sh && sh.controlWebsocket;
@@ -1203,7 +1257,7 @@ function abrHookWS(sh) {
       try {
         const m = JSON.parse(d);
         if (m && m.time && ((m.type === 'stream' && m.action === 'bitrate') || m.type === 'controller' || m.type === 'mouse' || m.type === 'keyboard')) {
-          const v = Date.now() - m.time; if (v >= 0 && v < 5000) ABR.lat.push(v);
+          const v = Date.now() - m.time; if (v >= 0 && v < 5000 && ABR.lat.length < 200) ABR.lat.push(v);
         }
       } catch (er) {}
     });
@@ -1216,45 +1270,61 @@ function userCap() {
 }
 function abrSend(mbps) { const sh = bglob('SessionHandler'); try { if (sh && sh.sendEvents) sh.sendEvents({ type: 'stream', action: 'bitrate_max', value: Math.round(mbps * 1e6) }); } catch (e) {} }
 const r1 = v => Math.round(v * 10) / 10;
-async function abrTick() {
-  const sh = bglob('SessionHandler'); if (!onBoost || !sh) return;
+const minOf = (a, t0) => { let m = Infinity; for (const h of a) if (h.t >= t0 && h.v < m) m = h.v; return m === Infinity ? null : m; };
+function abrUp(now, step) {
+  if (ABR.cap >= ABR.user) return;
+  ABR.cap = Math.min(ABR.user, r1(ABR.cap + Math.max(step, ABR.cap * .1))); abrSend(ABR.cap); ABR.lastUp = now;
+}
+function abrTick() {
+  const sh = bglob('SessionHandler'); if (!onBoost || !sh) { ABR.lat = []; return; }
   abrHookWS(sh);
-  // taxa e perda do vídeo que está chegando
-  let rx = 0, lost = 0, got = 0, has = false;
-  for (const pc of [...pcs]) {
-    if (pc.connectionState === 'closed') continue;
-    try { (await pc.getStats()).forEach(r => { if (r.type === 'inbound-rtp' && (r.kind === 'video' || r.mediaType === 'video') && r.bytesReceived != null) { has = true; rx += r.bytesReceived; lost += r.packetsLost || 0; got += r.packetsReceived || 0; } }); } catch (e) {}
-  }
   const now = Date.now();
-  if (has) {
-    if (ABR.rx && now > ABR.rx.t && rx >= ABR.rx.b) ABR.mbps = (rx - ABR.rx.b) * 8 / ((now - ABR.rx.t) * 1000);
-    if (ABR.lost && got > ABR.lost.g) { const dl = Math.max(0, lost - ABR.lost.l), dg = got - ABR.lost.g; ABR.loss = dl / (dl + dg); }
-    ABR.rx = { b: rx, t: now }; ABR.lost = { l: lost, g: got };
-  }
+  let v = null;
+  if (ABR.lat.length) { const l = ABR.lat.sort((a, b) => a - b); v = l[l.length >> 1]; }
+  ABR.lat = [];
+  if (v != null) ABR.hist.push({ t: now, v });
+  if (ST.rtt != null) ABR.ice.push({ t: now, v: ST.rtt });
+  while (ABR.hist.length && ABR.hist[0].t < now - 600000) ABR.hist.shift();
+  while (ABR.ice.length && ABR.ice[0].t < now - 600000) ABR.ice.shift();
+  if (v != null) ABR.v = v;
   const user = userCap(); if (!user) return;
-  if (user !== ABR.user) { ABR.user = user; ABR.cap = user; ABR.bad = ABR.good = 0; }   // primeira vez, ou você mudou a taxa no menu do site
-  if (!S.antiLag) { if (ABR.cap < ABR.user) { ABR.cap = ABR.user; abrSend(ABR.cap); } return; }
-  if (!ABR.lat.length) return;
-  const l = ABR.lat.sort((a, b) => a - b), v = l[l.length >> 1]; ABR.lat = [];
-  ABR.hist.push({ t: now, v }); while (ABR.hist.length && ABR.hist[0].t < now - 90000) ABR.hist.shift();
-  const base = Math.min(...ABR.hist.map(h => h.v)); ABR.v = v; ABR.base = base;
-  if (ABR.hist.length < 5) return;
+  if (user !== ABR.user) { ABR.user = user; ABR.cap = user; ABR.bad = ABR.good = 0; ABR.giveUp = false; }   // primeira vez, ou você mudou a taxa no menu do site
+  if (!S.antiLag) { if (ABR.cap < ABR.user) { ABR.cap = ABR.user; abrSend(ABR.cap); } ABR.cause = ''; return; }
+  if (v == null || ABR.hist.length < 5) return;
+  const base = minOf(ABR.hist, 0); ABR.base = base;
   const hi = base + Math.max(25, base * .6), ok = base + Math.max(12, base * .3);
-  if (v > hi) {   // fila: o ms subiu bem acima do normal desta conexão
+  if (v > hi) {
+    // de onde vem o atraso?
+    const iceBase = minOf(ABR.ice, 0);
+    const iceUp = ST.rtt != null && iceBase != null && ABR.ice.length > 3 ? ST.rtt > iceBase + Math.max(20, iceBase * .5) : null;
+    const net = iceUp === true || ST.loss > .02;
+    ABR.cause = net || (iceUp === null && ST.lag < 40) ? 'rede' : ST.lag >= 40 || ST.hot >= 2 ? 'celular' : 'site';
     ABR.good = 0;
+    if (ABR.cause !== 'rede' || ABR.giveUp) {   // baixar a taxa não resolve: volta devagar ao normal
+      ABR.bad = 0; if (now - ABR.lastUp > 5000) abrUp(now, 1); return;
+    }
+    const floor = Math.max(2, r1(ABR.user * .35));
+    if (ABR.cap <= floor) { if (!ABR.floorAt) ABR.floorAt = now; if (now - ABR.floorAt > 40000) ABR.giveUp = true; return; }
     if (++ABR.bad >= 2 && now - ABR.lastDown > 3000) {
-      const floor = Math.max(2, ABR.user * .35);
-      const n = Math.max(floor, r1(Math.min(ABR.cap * .7, ABR.mbps > .5 ? ABR.mbps * .8 : ABR.cap * .7)));
-      if (n < ABR.cap - .3) { ABR.cap = n; abrSend(n); ABR.lastDown = now; ABR.bad = 0; }
+      const n = Math.max(floor, r1(Math.min(ABR.cap * .7, ST.mbps > .5 ? ST.mbps * .8 : ABR.cap * .7)));
+      if (n < ABR.cap - .3) { ABR.cap = n; abrSend(n); ABR.lastDown = now; ABR.bad = 0; if (n <= floor) ABR.floorAt = now; }
     }
   } else if (v <= ok) {   // ms normal: sobe a taxa de volta aos poucos (mais devagar logo depois de uma queda)
-    ABR.bad = 0;
-    if (ABR.cap < ABR.user && ++ABR.good >= (now - ABR.lastDown < 30000 ? 10 : 5)) {
-      ABR.cap = Math.min(ABR.user, r1(ABR.cap + Math.max(1, ABR.cap * .1))); abrSend(ABR.cap); ABR.good = 0;
-    }
+    ABR.bad = 0; ABR.cause = ''; ABR.floorAt = 0; ABR.giveUp = false;
+    if (ABR.cap < ABR.user && ++ABR.good >= (now - ABR.lastDown < 30000 ? 10 : 5)) { abrUp(now, 1); ABR.good = 0; }
   } else { ABR.bad = 0; ABR.good = 0; }
 }
 function abrReset() { if (ABR.user && ABR.cap < ABR.user) abrSend(ABR.user); ABR.cap = ABR.user; }
+// avisa o app (Controle na Tela) quantos quadros por segundo o jogo usa: a tela fica em 60 Hz para 60 FPS
+// (120 Hz à toa só esquenta o celular)
+let fpsSent = 0;
+function tellFps() {
+  try {
+    if (!W.ControleApp || !W.ControleApp.setFps) return;
+    const f = +(localStorage.getItem('fpsRateValue') || 60) || 60;
+    if (f !== fpsSent) { fpsSent = f; W.ControleApp.setFps(f); }
+  } catch (e) {}
+}
 
 // ---------- perfil automático por jogo ----------
 let curGame = null;
@@ -1765,6 +1835,8 @@ function panelGlobal() {
     h += row('', btn('Tela cheia', 'fs'));
     h += tog('s', 'lowLat', 'Reduzir atraso do vídeo', S.lowLat, 'O cliente do Boosteroid no navegador guarda alguns quadros num buffer para evitar engasgos, o que atrasa a imagem. Ligado, o buffer fica no mínimo: menos atraso, mas pode engasgar mais em Wi-Fi ruim. Com "Mostrar ping e FPS" dá para ver quanto o buffer está atrasando.');
     if (onBoost) h += tog('s', 'antiLag', 'Anti-lag automático', S.antiLag, 'No navegador o Boosteroid manda o vídeo numa taxa fixa. Quando a imagem fica pesada (começo de partida, explosões) e passa do que o Wi-Fi aguenta, forma fila e o ms sobe. Ligado, quando o ms sobe acima do normal da sua conexão, o controle pede ao servidor uma taxa menor por alguns segundos e depois volta aos poucos para a taxa escolhida no menu do Boosteroid, como o app oficial faz. Com "Mostrar ping, FPS e qualidade" aparece "anti-lag" quando ele está agindo.' + (ABR.v != null ? ' Agora: ' + ABR.v + ' ms (normal desta conexão: ' + ABR.base + ' ms), taxa ' + String(ABR.cap).replace('.', ',') + ' de ' + ABR.user + ' Mbps.' : ''));
+    if (onBoost) h += row('Resolução do jogo', seg('s', 'maxRes', [['auto', 'Automática'], ['1080', '1080p'], ['720', '720p'], ['screen', 'Tela inteira']], S.maxRes),
+      'No celular o site pede a resolução inteira da tela (por exemplo 2400×1080). Decodificar isso por muito tempo esquenta o celular, e celular quente atrasa tudo: o ms sobe depois de uns minutos e não desce. Automática: no celular, no máximo 1080p (como o app oficial); no computador, a tela inteira. 720p esquenta menos ainda. Vale a partir do próximo jogo.');
     if (onBoost) h += tog('s', 'h265', 'Imagem melhor (H.265)', S.h265, 'O site do Boosteroid só usa H.265 no navegador quando ele passa em testes muito rígidos; no celular quase sempre cai para H.264, que dá imagem pior com a mesma internet. Ligado, usamos o H.265 do celular como o app oficial faz. Se a imagem não aparecer, o site volta sozinho para H.264. Vale a partir do próximo jogo (ou recarregue a página).' + (codecCheck ? ' Teste deste aparelho: WebRTC ' + (codecCheck.webrtc ? 'sim' : 'não') + ', decodificador ' + (codecCheck.supported ? 'sim' : 'não') + (codecCheck.liberado ? ' (liberado por nós).' : '.') : ''));
     h += tog('s', 'keepOn', 'Manter a tela ligada', S.keepOn, 'Enquanto os botões estiverem na tela, o celular não apaga sozinho.');
     h += tog('s', 'hud', 'Mostrar ping, FPS e qualidade', S.hud, 'Mostra também o codec (H.264/H.265/AV1), a resolução e a taxa de dados do vídeo que está chegando.');
@@ -2152,10 +2224,12 @@ function start() {
   timers.push(setInterval(() => {
     pps = polls; polls = 0; if (host && !host.isConnected) placeHost(); patchFrames(); applyFit();
     // ligado pelo vídeo do jogo: se o jogo fechar (sem recarregar a página), desliga e volta a esperar
-    checkGame(); lowLatAll(); updHud(); updWake(); gyroListen(); abrTick();
+    checkGame(); lowLatAll(); updWake(); gyroListen(); tellFps();
+    statsTick().then(() => { updHud(); abrTick(); });
     if (byWait) { if (streamURL() || liveVideo()) miss = 0; else if (++miss >= 5) { miss = 0; byWait = false; stop(); waitStream(); } }
   }, 1000));
   timers.push(setInterval(() => { if (S.tester) updTester(); }, 150));
+  loopT = 0; timers.push(setInterval(loopBeat, 200));
 }
 function stop() {
   if (!started) return; started = false;

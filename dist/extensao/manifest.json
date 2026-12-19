@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Boosteroid – controle na tela",
-  "version": "2.10.1",
+  "version": "2.11.0",
   "description": "Controle virtual na tela personalizável para o Boosteroid no navegador. Atualiza sozinho pelo GitHub.",
   "homepage_url": "https://github.com/pocoto1303/controle-na-tela-boosteroid",
   "content_scripts": [

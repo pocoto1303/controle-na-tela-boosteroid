@@ -13,6 +13,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -80,7 +81,7 @@ public class MainActivity extends Activity {
             getWindow().setAttributes(lp);
         }
 
-        preferHighRefresh();
+        matchRefresh(60);
 
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -208,7 +209,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public int appVersion() { return 3; }
+        public int appVersion() { return 4; }
+
+        /** temperatura do celular para o HUD: 0 normal, 1 morno, 2 quente, 3+ muito quente; -1 sem informação */
+        @JavascriptInterface
+        public int thermal() {
+            if (Build.VERSION.SDK_INT < 29) return -1;
+            try {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                return pm != null ? pm.getCurrentThermalStatus() : -1;
+            } catch (Exception e) { return -1; }
+        }
+
+        /** quadros por segundo do jogo (menu do Boosteroid): a tela acompanha */
+        @JavascriptInterface
+        public void setFps(int fps) { ui.post(() -> matchRefresh(fps >= 90 ? 120 : 60)); }
 
         /** botão de girar a tela (com os botões ocultos): em pé para digitar, deitado para jogar */
         @JavascriptInterface
@@ -308,12 +323,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         lowLatencyWifi(true);
+        sustained(true);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         lowLatencyWifi(false);
+        sustained(false);
         CookieManager.getInstance().flush();
     }
 
@@ -339,19 +356,36 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
-    /** Pede a maior taxa de atualização da tela (90/120 Hz quando o celular tem). */
+    /**
+     * Taxa de atualização da tela igual aos quadros do jogo (60 Hz para 60 FPS, 120 Hz para 120 FPS):
+     * mais Hz que o jogo não deixa nada mais rápido e só esquenta o celular, e celular quente atrasa tudo.
+     */
     @SuppressWarnings("deprecation")
-    void preferHighRefresh() {
+    void matchRefresh(int fps) {
         if (Build.VERSION.SDK_INT < 23) return;
         try {
             Display d = getWindowManager().getDefaultDisplay();
-            Display.Mode cur = d.getMode(), best = cur;
-            for (Display.Mode m : d.getSupportedModes())
-                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
-                        && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            Display.Mode cur = d.getMode(), best = null, top = cur;
+            for (Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() != cur.getPhysicalWidth() || m.getPhysicalHeight() != cur.getPhysicalHeight()) continue;
+                if (m.getRefreshRate() > top.getRefreshRate()) top = m;
+                if (m.getRefreshRate() >= fps - 1 && (best == null || m.getRefreshRate() < best.getRefreshRate())) best = m;
+            }
+            if (best == null) best = top;
             WindowManager.LayoutParams lp = getWindow().getAttributes();
-            lp.preferredDisplayModeId = best.getModeId();
-            getWindow().setAttributes(lp);
+            if (lp.preferredDisplayModeId != best.getModeId()) {
+                lp.preferredDisplayModeId = best.getModeId();
+                getWindow().setAttributes(lp);
+            }
+        } catch (Exception ignored) { }
+    }
+
+    /** Desempenho constante: nos celulares que têm esse modo, ele evita a queda forte quando esquenta. */
+    void sustained(boolean on) {
+        if (Build.VERSION.SDK_INT < 24) return;
+        try {
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            if (pm != null && pm.isSustainedPerformanceModeSupported()) getWindow().setSustainedPerformanceMode(on);
         } catch (Exception ignored) { }
     }
 
