@@ -43,6 +43,8 @@ final class WebPad {
         default void extra(int i) { }
         /** O script mexeu o mouse (câmera em modo Mouse). */
         default void mouseMoved() { }
+        /** câmera pelo mouse sem setinha (trackball); false = não deu, usa o mouse comum */
+        default boolean trackball(int dx, int dy) { return false; }
     }
 
     static final String ASSET = "boosteroid-controle.user.js";
@@ -166,8 +168,9 @@ final class WebPad {
                 } else if ("wheel".equals(action)) {
                     out.mouse(Hid.mouse(mouseBits, 0, 0, d.optInt("deltaY") < 0 ? 1 : -1));
                 } else {
-                    out.mouseMoved();
                     int dx = (int) Math.round(d.optDouble("offsetX", 0)), dy = (int) Math.round(d.optDouble("offsetY", 0));
+                    if (out.trackball(dx, dy)) return;
+                    out.mouseMoved();
                     while (dx != 0 || dy != 0) {
                         int sx = Math.max(-127, Math.min(127, dx)), sy = Math.max(-127, Math.min(127, dy));
                         out.mouse(Hid.mouse(mouseBits, sx, sy, 0));

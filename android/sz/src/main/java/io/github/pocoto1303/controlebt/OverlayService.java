@@ -57,6 +57,7 @@ public class OverlayService extends Service implements PadView.Host {
     private final VirtualPad vp = new VirtualPad();
     private Vibrator vib;
     // começa minimizado (só a bolinha)
+    private volatile boolean tbWarned;
     private boolean hidden = true, paused, padShown, bubbleShown;
     // mostrar sozinho: o app onde o controle foi aberto da última vez (o Boosteroid) e se pode reaparecer
     private String gameApp, fgApp, lastFg;
@@ -85,8 +86,13 @@ public class OverlayService extends Service implements PadView.Host {
             @Override public void minimize() { armed = false; OverlayService.this.minimize("roda: Minimizar"); }
             @Override public void ui(boolean open) { setFocusable(open); }
             @Override public void mouseMoved() { checkMouseCapture(); }
-            @Override public void extra(int i) { if (i == 0) trackballTest(); }
-        }, true, "Testar trackball");
+            @Override public boolean trackball(int dx, int dy) {
+                boolean ok = Trackball.move(dx, dy);
+                if (!ok && !tbWarned) { tbWarned = true; ui.post(() -> toast("Câmera sem setinha indisponível agora (veja se o Shizuku está ligado). Usando o mouse comum.")); }
+                if (ok) tbWarned = false;
+                return ok;
+            }
+        }, true);
         padView = web.view;
         kb = new PadView(this, this);
         kb.overlay = true;
@@ -301,48 +307,6 @@ public class OverlayService extends Service implements PadView.Host {
         kbShown = false;
         try { wm.removeView(kb); } catch (Exception ignored) { }
         kb.setMode(PadView.PLAY);
-    }
-
-    // ---------- teste: o app do Boosteroid aceita movimento de trackball? ----------
-    // O app do Boosteroid não prende o mouse, então o mouse vira uma setinha e não gira a câmera. O trackball
-    // é outro tipo de dispositivo do Android: manda só "quanto andou", sem setinha, para o app que está na
-    // frente. Se o app do Boosteroid tratar isso como mouse, a câmera gira e dá para usar no deslize e no
-    // giroscópio. Este teste manda alguns movimentos de trackball (pelo Shizuku) e você olha se a câmera virou.
-
-    private volatile boolean tbRunning;
-
-    private void trackballTest() {
-        if (tbRunning) return;
-        if (!VirtualPad.shizukuRunning() || !VirtualPad.shizukuGranted()) { toast("O teste precisa do Shizuku ligado."); return; }
-        tbRunning = true;
-        toast("Teste do trackball: solte a tela. A câmera deve virar para a DIREITA e depois para a ESQUERDA.");
-        // espera a roda fechar e o app do Boosteroid voltar a ser a janela da frente
-        ui.postDelayed(() -> new Thread(() -> {
-            String focus = focusedWindow();
-            Log.i("CtrlSobreposto", "trackball: janela da frente = " + focus);
-            StringBuilder sh = new StringBuilder();
-            for (int i = 0; i < 12; i++) sh.append("input trackball roll 8 0;");
-            sh.append("sleep 0.6;");
-            for (int i = 0; i < 12; i++) sh.append("input trackball roll -8 0;");
-            boolean ok = VirtualPad.shell("sh", "-c", sh.toString());
-            ui.post(() -> {
-                tbRunning = false;
-                toast(!ok ? "Não deu para mandar o trackball (o comando falhou)."
-                        : "Teste terminado. Se a câmera virou para a direita e voltou, o trackball funciona no Boosteroid. Janela que recebeu: " + focus);
-            });
-        }).start(), 1500);
-    }
-
-    /** O app (janela) que está na frente e recebe o trackball. */
-    private static String focusedWindow() {
-        return windowName(VirtualPad.shellOut("dumpsys", "window"));
-    }
-
-    static String windowName(String dumpsys) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("mCurrentFocus=Window\\{\\S+ u\\d+ ([^}\\s]+)").matcher(dumpsys);
-        if (m.find()) return m.group(1);
-        m = java.util.regex.Pattern.compile("mFocusedApp=.*? (\\S+/\\S+)").matcher(dumpsys);
-        return m.find() ? m.group(1) : "?";
     }
 
     // ---------- câmera pelo mouse: o Boosteroid prendeu o mouse? ----------
