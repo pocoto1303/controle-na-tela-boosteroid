@@ -80,7 +80,9 @@ adb shell settings put system user_rotation 1; sleep 2
 adb logcat -c
 adb shell am start -n $P/$A.TesteActivity --ez gyro true; sleep 2
 echo "### giroscópio: 0,5 rad/s no eixo y (gamma) por ~1 s, depois 0,5 rad/s no eixo x (beta)" | tee -a prints/tb-log.txt
+adb emu sensor status | tee -a prints/tb-log.txt
 adb emu sensor set gyroscope 0:0.5:0; sleep 1; adb emu sensor set gyroscope 0:0:0; sleep 1.5
 adb emu sensor set gyroscope 0.5:0:0; sleep 1; adb emu sensor set gyroscope 0:0:0; sleep 6
-adb logcat -d -s CtrlTeste:D CtrlSobreposto:* | grep -E "giroscópio|trackball" | tee -a prints/tb-log.txt
+adb logcat -d -s CtrlTeste:D CtrlSobreposto:* AndroidRuntime:E | tail -60 | tee -a prints/tb-log.txt
+adb emu sensor get gyroscope | tee -a prints/tb-log.txt
 adb logcat -d -s CtrlTeste:D | grep -c "trackball recebido" | sed 's/^/eventos de trackball: /' | tee -a prints/tb-log.txt

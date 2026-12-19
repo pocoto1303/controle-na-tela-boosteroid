@@ -36,6 +36,7 @@ final class GyroMouse implements SensorEventListener {
     private long lastNs, rotAt;
     private int ang;
     private float accX, accY;
+    private long count;
 
     GyroMouse(Context c) {
         sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
@@ -94,6 +95,7 @@ final class GyroMouse implements SensorEventListener {
     @Override
     public void onSensorChanged(SensorEvent e) {
         long ns = e.timestamp;
+        if (++count % 200 == 1) Log.i(TAG, String.format(java.util.Locale.US, "giroscópio: leitura %d x=%.3f y=%.3f z=%.3f", count, e.values[0], e.values[1], e.values[2]));
         if (lastNs == 0) { lastNs = ns; return; }
         float dt = Math.min(.05f, (ns - lastNs) / 1e9f); lastNs = ns;
         if (dt <= 0) return;
