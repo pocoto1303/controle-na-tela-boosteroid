@@ -1,0 +1,118 @@
+### rotação 1: comando input
+12-19 15:02:07.725  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=-8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:08.801  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:10.722  4083  4083 D CtrlTeste: injetado variante=0 dx=8.0 dy=0.0 ok=true rotação=1
+12-19 15:02:10.735  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=0 rotação=1
+12-19 15:02:13.267  4083  4083 D CtrlTeste: injetado variante=0 dx=0.0 dy=8.0 ok=true rotação=1
+12-19 15:02:13.288  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=0 rotação=1
+12-19 15:02:15.888  4083  4083 D CtrlTeste: injetado variante=1 dx=8.0 dy=0.0 ok=true rotação=1
+12-19 15:02:15.905  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=-8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:18.433  4083  4083 D CtrlTeste: injetado variante=1 dx=0.0 dy=8.0 ok=true rotação=1
+12-19 15:02:18.462  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:21.024  4083  4083 D CtrlTeste: injetado variante=2 dx=8.0 dy=0.0 ok=true rotação=1
+12-19 15:02:21.059  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=-8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:23.579  4083  4083 D CtrlTeste: injetado variante=2 dx=0.0 dy=8.0 ok=true rotação=1
+12-19 15:02:23.588  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:26.132  4083  4083 D CtrlTeste: injetado variante=0 dx=40.0 dy=-25.0 ok=true rotação=1
+12-19 15:02:26.160  4083  4083 D CtrlTeste: trackball recebido x=40.00 y=-25.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=0 rotação=1
+### rotação 3: comando input
+12-19 15:02:36.506  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=-8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:37.567  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:39.410  4083  4083 D CtrlTeste: injetado variante=0 dx=8.0 dy=0.0 ok=true rotação=1
+12-19 15:02:39.418  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=0 rotação=1
+12-19 15:02:41.963  4083  4083 D CtrlTeste: injetado variante=0 dx=0.0 dy=8.0 ok=true rotação=1
+12-19 15:02:41.991  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=0 rotação=1
+12-19 15:02:44.507  4083  4083 D CtrlTeste: injetado variante=1 dx=8.0 dy=0.0 ok=true rotação=1
+12-19 15:02:44.518  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=-8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:47.060  4083  4083 D CtrlTeste: injetado variante=1 dx=0.0 dy=8.0 ok=true rotação=1
+12-19 15:02:47.072  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:49.608  4083  4083 D CtrlTeste: injetado variante=2 dx=8.0 dy=0.0 ok=true rotação=1
+12-19 15:02:49.618  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=-8.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:52.152  4083  4083 D CtrlTeste: injetado variante=2 dx=0.0 dy=8.0 ok=true rotação=1
+12-19 15:02:52.170  4083  4083 D CtrlTeste: trackball recebido x=8.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:02:54.728  4083  4083 D CtrlTeste: injetado variante=0 dx=40.0 dy=-25.0 ok=true rotação=1
+12-19 15:02:54.735  4083  4083 D CtrlTeste: trackball recebido x=40.00 y=-25.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=0 rotação=1
+### giroscópio: 0,5 rad/s no eixo y (gamma) por ~1 s, depois 0,5 rad/s no eixo x (beta)
+acceleration: enabled.
+gyroscope: enabled.
+magnetic-field: enabled.
+orientation: enabled.
+temperature: enabled.
+proximity: enabled.
+light: enabled.
+pressure: enabled.
+humidity: enabled.
+magnetic-field-uncalibrated: enabled.
+gyroscope-uncalibrated: enabled.
+hinge-angle0: disabled.
+hinge-angle1: disabled.
+hinge-angle2: disabled.
+heart-rate: disabled.
+rgbc-light: disabled.
+wrist-tilt: disabled.
+acceleration-uncalibrated: enabled.
+heading: disabled.
+OK
+12-19 15:03:01.057  4083  4083 D CtrlTeste: giroscópio do app: sensor ok
+12-19 15:03:01.077  4083  4083 I CtrlSobreposto: giroscópio do app ligado
+12-19 15:03:01.088  4083  7395 I CtrlSobreposto: giroscópio: leitura 1 x=0.000 y=0.000 z=0.000
+12-19 15:03:03.087  4083  7395 I CtrlSobreposto: giroscópio: leitura 201 x=0.000 y=0.000 z=0.000
+12-19 15:03:03.153  4083  4083 D CtrlTeste: trackball recebido x=-3.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.168  4083  4083 D CtrlTeste: trackball recebido x=-7.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.187  4083  4083 D CtrlTeste: trackball recebido x=-4.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.217  4083  4083 D CtrlTeste: trackball recebido x=-6.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.240  4083  4083 D CtrlTeste: trackball recebido x=-7.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.269  4083  4083 D CtrlTeste: trackball recebido x=-4.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.316  4083  4083 D CtrlTeste: trackball recebido x=-6.00 y=0.00 histórico=1 (+-17.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.348  4083  4083 D CtrlTeste: trackball recebido x=-14.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.386  4083  4083 D CtrlTeste: trackball recebido x=-4.00 y=0.00 histórico=1 (+-10.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.486  4083  4083 D CtrlTeste: trackball recebido x=-17.00 y=0.00 histórico=1 (+-6.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.508  4083  4083 D CtrlTeste: trackball recebido x=-17.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.555  4083  4083 D CtrlTeste: trackball recebido x=-11.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.567  4083  4083 D CtrlTeste: trackball recebido x=-6.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.631  4083  4083 D CtrlTeste: trackball recebido x=-7.00 y=0.00 histórico=1 (+-14.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.640  4083  4083 D CtrlTeste: trackball recebido x=-10.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.684  4083  4083 D CtrlTeste: trackball recebido x=-3.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.714  4083  4083 D CtrlTeste: trackball recebido x=-7.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.780  4083  4083 D CtrlTeste: trackball recebido x=-14.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.805  4083  4083 D CtrlTeste: trackball recebido x=-14.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.856  4083  4083 D CtrlTeste: trackball recebido x=-6.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.888  4083  4083 D CtrlTeste: trackball recebido x=-34.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:03.916  4083  4083 D CtrlTeste: trackball recebido x=-7.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:04.030  4083  4083 D CtrlTeste: trackball recebido x=-4.00 y=0.00 histórico=2 (+-27.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:04.065  4083  4083 D CtrlTeste: trackball recebido x=-20.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:04.123  4083  4083 D CtrlTeste: trackball recebido x=-14.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:04.158  4083  4083 D CtrlTeste: trackball recebido x=-7.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:04.236  4083  4083 D CtrlTeste: trackball recebido x=-13.00 y=0.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.087  4083  7395 I CtrlSobreposto: giroscópio: leitura 401 x=0.000 y=0.000 z=0.000
+12-19 15:03:05.669  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.687  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=3.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.709  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.730  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.779  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=3.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.805  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=10.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.856  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=24.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.938  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=17.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.963  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=24.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:05.984  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.027  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=1 (+0.0,+10.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.187  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=3 (+0.0,+51.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.217  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=3.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.258  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=21.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.294  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=3.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.342  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=17.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.422  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.435  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=27.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.456  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=10.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.500  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=7.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.605  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=41.00 histórico=1 (+0.0,+7.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.620  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=3.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.645  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=3.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:06.673  4083  4083 D CtrlTeste: trackball recebido x=0.00 y=4.00 histórico=0 (+0.0,+0.0) fonte=0x10004 tela=-1 rotação=1
+12-19 15:03:07.088  4083  7395 I CtrlSobreposto: giroscópio: leitura 601 x=0.000 y=0.000 z=0.000
+12-19 15:03:09.087  4083  7395 I CtrlSobreposto: giroscópio: leitura 801 x=0.000 y=0.000 z=0.000
+12-19 15:03:10.082  4083  4083 I CtrlSobreposto: giroscópio: mandado x=-337 y=-340
+12-19 15:03:10.083  4083  4083 D CtrlTeste: giroscópio do app: desligado; recebidos 69 eventos, soma x=-196.0 y=255.0
+gyroscope = 0:0:0
+OK
+eventos de trackball: 51
