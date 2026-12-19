@@ -45,6 +45,8 @@ final class WebPad {
         default void mouseMoved() { }
         /** câmera pelo mouse sem setinha (trackball); false = não deu, usa o mouse comum */
         default boolean trackball(int dx, int dy) { return false; }
+        /** giroscópio lido pelo próprio app (JSON com as configurações do script) */
+        default void gyroCfg(String json) { }
     }
 
     static final String ASSET = "boosteroid-controle.user.js";
@@ -181,6 +183,7 @@ final class WebPad {
         }
 
         @JavascriptInterface public void vibrate(int ms) { out.vibrate(ms); }
+        @JavascriptInterface public void gyroCfg(String json) { out.gyroCfg(json); }
         @JavascriptInterface public void keyboard() { ui.post(out::keyboardUi); }
         @JavascriptInterface public void mouse() { ui.post(out::mouseUi); }
         @JavascriptInterface public void minimize() { ui.post(out::minimize); }

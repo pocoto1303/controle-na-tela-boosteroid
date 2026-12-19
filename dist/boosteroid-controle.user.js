@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.13.0
+// @version      2.14.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.13.0';
+const VER = '2.14.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -1080,6 +1080,19 @@ function gyroActive() {
   if (S.gyroWhen === 'ads') return holds[6].size > 0;
   return true;
 }
+// No app (Controle Sobreposto) com a câmera como mouse, quem lê o giroscópio é o próprio app: centenas de
+// leituras por segundo mandadas direto como trackball, como um mouse de verdade (a página recebe só ~60, com atraso).
+// O script só manda as configurações e diz quando ele deve estar ligado.
+const gyroNativeOk = () => !!(HOST && W.ControleApp && typeof W.ControleApp.gyroCfg === 'function');
+const gyroNative = () => gyroNativeOk() && S.gyro === 'aim' && useMouse() && !(S.gyroHz !== 'yaw' && S.gyroRollHold);
+let gyroCfgSent = '';
+function syncGyro() {
+  if (!gyroNativeOk()) return;
+  const on = started && gyroNative();
+  const c = on ? { on: true, act: gyroActive() && !calib, k: 12 * S.gyroSens * (W.devicePixelRatio || 1) * S.msSens, ix: !!S.gyroInvX, iy: !!S.gyroInvY, hz: S.gyroHz, map: S.gyroMap, bias: S.gyroBias } : { on: false };
+  const j = JSON.stringify(c);
+  if (j !== gyroCfgSent) { gyroCfgSent = j; try { W.ControleApp.gyroCfg(j); } catch (e) {} }
+}
 function gyroStopAim() { if (gyroSrc) { gyroSrc.up(); gyroSrc = null; } gyroTilt0 = null; }
 let gyroTilt0 = null;
 // inclinação "de volante" (graus): quanto a tela está girada em torno do eixo que sai dela
@@ -1158,6 +1171,8 @@ function onMotion(e) {
     return;
   }
   if (S.gyro !== 'aim') return;
+  syncGyro();
+  if (gyroNative()) { gyroStopAim(); gyroLast = 0; return; }   // o app cuida do giroscópio
   if (!gyroActive()) { gyroStopAim(); gyroLast = 0; return; }
   const r = e.rotationRate; if (!r || r.alpha == null) return;
   const now = performance.now(), dt = gyroLast ? Math.min(.05, (now - gyroLast) / 1000) : 0; gyroLast = now;
@@ -1502,9 +1517,9 @@ function engage(g, pid, x, y, fl) {
     // itens "Só ao soltar": nada ao apertar; ao soltar dão um toque rápido (relMs)
     const outs = [], rels = [];
     all.forEach(([o, dd, r], i) => (r ? rels : outs).push([o, dd, i]));
-    const gy = !!c.gyro; if (gy) gyroHoldN++;
+    const gy = !!c.gyro; if (gy) { gyroHoldN++; syncGyro(); }
     const relTap = () => rels.forEach(([o, dd, i]) => later(dd, () => { const t = 'R:' + id + '#' + i + ':' + (++relSeq); outSet(o, t, true); setTimeout(() => outSet(o, t, false), c.relMs || 80); }));
-    const done = () => { pressVis(id, -1); if (gy) gyroHoldN = Math.max(0, gyroHoldN - 1); relTap(); };
+    const done = () => { pressVis(id, -1); if (gy) { gyroHoldN = Math.max(0, gyroHoldN - 1); syncGyro(); } relTap(); };
     if (c.mode === 'toggle') {
       const st = latch[id] = !latch[id]; vis(id);
       outs.forEach(([o, dd, i]) => later(dd, () => outSet(o, 'L:' + id + '#' + i, st)));
@@ -2301,7 +2316,7 @@ function start() {
   timers.push(setInterval(() => {
     pps = polls; polls = 0; if (host && !host.isConnected) placeHost(); patchFrames(); applyFit();
     // ligado pelo vídeo do jogo: se o jogo fechar (sem recarregar a página), desliga e volta a esperar
-    checkGame(); lowLatAll(); updWake(); gyroListen(); tellFps();
+    checkGame(); lowLatAll(); updWake(); gyroListen(); tellFps(); syncGyro();
     statsTick().then(() => { updHud(); abrTick(); });
     if (byWait) { if (streamURL() || liveVideo()) miss = 0; else if (++miss >= 5) { miss = 0; byWait = false; stop(); waitStream(); } }
   }, 1000));
@@ -2310,6 +2325,7 @@ function start() {
 }
 function stop() {
   if (!started) return; started = false;
+  syncGyro();
   abrReset();
   updWake(); gyroListen();
   disconnect(); listen(false); patch(false); fitClear(); setCover(false); timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = [];

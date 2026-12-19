@@ -58,6 +58,7 @@ public class OverlayService extends Service implements PadView.Host {
     private Vibrator vib;
     // começa minimizado (só a bolinha)
     private volatile boolean tbWarned;
+    private GyroMouse gyroMouse;
     private boolean hidden = true, paused, padShown, bubbleShown;
     // mostrar sozinho: o app onde o controle foi aberto da última vez (o Boosteroid) e se pode reaparecer
     private String gameApp, fgApp, lastFg;
@@ -86,6 +87,7 @@ public class OverlayService extends Service implements PadView.Host {
             @Override public void minimize() { armed = false; OverlayService.this.minimize("roda: Minimizar"); }
             @Override public void ui(boolean open) { setFocusable(open); }
             @Override public void mouseMoved() { checkMouseCapture(); }
+            @Override public void gyroCfg(String json) { if (gyroMouse != null) gyroMouse.config(json); }
             @Override public boolean trackball(int dx, int dy) {
                 boolean ok = Trackball.move(dx, dy);
                 if (!ok && !tbWarned) { tbWarned = true; ui.post(() -> toast("Câmera sem setinha indisponível agora (veja se o Shizuku está ligado). Usando o mouse comum.")); }
@@ -94,6 +96,7 @@ public class OverlayService extends Service implements PadView.Host {
             }
         }, true);
         padView = web.view;
+        gyroMouse = new GyroMouse(this);
         kb = new PadView(this, this);
         kb.overlay = true;
 
@@ -242,6 +245,7 @@ public class OverlayService extends Service implements PadView.Host {
 
     @Override
     public void onDestroy() {
+        if (gyroMouse != null) gyroMouse.stop();
         running = false;
         ui.removeCallbacks(watch);
         ui.removeCallbacks(updates);
@@ -264,6 +268,7 @@ public class OverlayService extends Service implements PadView.Host {
                 padShown = wantPad;
             } catch (Exception ignored) { }
         }
+        if (gyroMouse != null) gyroMouse.setVisible(padShown);
         if (!wantPad) closeKb();
         if (bubbleShown != wantBubble) {
             try { if (wantBubble) wm.addView(bubble, bubbleLp); else wm.removeView(bubble); bubbleShown = wantBubble; }

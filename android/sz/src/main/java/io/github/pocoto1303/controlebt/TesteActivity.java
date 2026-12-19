@@ -47,6 +47,13 @@ public class TesteActivity extends Activity {
 
     /** experimento do trackball: --es tb "variante,dx,dy" injeta pelo Shizuku na própria tela */
     private void handleTb(android.content.Intent i) {
+        if (i != null && i.getBooleanExtra("gyro", false)) {   // experimento: giroscópio lido pelo app, mandado como trackball
+            final GyroMouse g = new GyroMouse(this);
+            add("giroscópio do app: sensor " + (g.available() ? "ok" : "ausente"));
+            g.config("{\"on\":true,\"act\":true,\"k\":12}");
+            g.setVisible(true);
+            view.postDelayed(() -> { g.stop(); add("giroscópio do app: desligado"); }, 9000);
+        }
         String tb = i == null ? null : i.getStringExtra("tb");
         if (tb == null) return;
         String[] p = tb.split(",");

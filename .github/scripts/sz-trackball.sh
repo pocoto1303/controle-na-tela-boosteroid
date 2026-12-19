@@ -75,4 +75,12 @@ for ROT in 1 3; do
   shot tb-rot$ROT
   adb logcat -d -s CtrlTeste:D | grep -E "trackball|injetado|tecla" | tee -a prints/tb-log.txt
 done
-adb shell dumpsys input | grep -iE "^\s+[0-9]+: |Sources" | head -40 >> prints/tb-log.txt
+# ===== giroscópio do app: gira o sensor do emulador e vê o trackball chegar =====
+adb shell settings put system user_rotation 1; sleep 2
+adb logcat -c
+adb shell am start -n $P/$A.TesteActivity --ez gyro true; sleep 2
+echo "### giroscópio: 0,5 rad/s no eixo y (gamma) por ~1 s, depois 0,5 rad/s no eixo x (beta)" | tee -a prints/tb-log.txt
+adb emu sensor set gyroscope 0:0.5:0; sleep 1; adb emu sensor set gyroscope 0:0:0; sleep 1.5
+adb emu sensor set gyroscope 0.5:0:0; sleep 1; adb emu sensor set gyroscope 0:0:0; sleep 6
+adb logcat -d -s CtrlTeste:D CtrlSobreposto:* | grep -E "giroscópio|trackball" | tee -a prints/tb-log.txt
+adb logcat -d -s CtrlTeste:D | grep -c "trackball recebido" | sed 's/^/eventos de trackball: /' | tee -a prints/tb-log.txt
