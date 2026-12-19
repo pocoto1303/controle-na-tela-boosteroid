@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.15.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.16.0';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.15.0
+// @version      2.16.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.15.0';
+const VER = '2.16.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -170,7 +170,7 @@ const THEMES = [['classic', 'Controle na Tela', ''], ['boost', 'Boosteroid', 'tb
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
-  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swRing: .35, swSpin: 1, swShow: true, swRingFix: false,
+  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swRing: .35, swSpin: 1, swShow: true, swRingFix: false, swAds: 1,
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
@@ -389,6 +389,7 @@ const later = (d, f) => d > 0 ? setTimeout(f, d) : f();
 function hold(b, tok, on) {
   const s = holds[b]; if (!s) return;
   if (on && !s.has(tok)) { s.add(tok); changed(); } else if (!on && s.has(tok)) { s.delete(tok); changed(); }
+  if (b === 6 && S.gyroWhen === 'ads') syncGyro();   // giroscópio "Mirando (LT)": liga e desliga na hora
 }
 function setStick(i, tok, x, y) {
   const m = sticks[i];
@@ -914,7 +915,7 @@ function hitsAt(x, y) {
 const drags = new Set();
 let ticking = false;
 function camCfg(s) {
-  return s.sw ? { sens: S.swSens, anti: S.swAnti, curve: S.swCurve, win: Math.max(16, S.swSmooth * 2) }
+  return s.sw ? { sens: s.raw ? 1 : S.swSens, anti: S.swAnti, curve: S.swCurve, win: Math.max(16, S.swSmooth * 2) }
     : { sens: s.g.c.sens, anti: s.g.c.anti, curve: 1, win: 40 };
 }
 function posAt(q, t) {
@@ -934,7 +935,7 @@ function tick() {
   const now = performance.now(), m = minDim();
   for (const s of drags) {
     const k = camCfg(s), V = 1.5 * m / k.sens, q = s.q;   // V: px/s do dedo que valem o analógico no máximo
-    if (s.sw && !s.raw) { camTick(s, k, now); continue; }   // dedo: mira + anel; giroscópio: pela velocidade (para junto com o celular)
+    if (s.sw) { camTick(s, k, now); continue; }   // dedo e giroscópio: mira + anel
     while (q.length > 2 && q[1].t < now - k.win - 120) q.shift();
     // velocidade na janela que termina no último toque recebido; sem toque novo há 50 ms = dedo parado
     const b = q[q.length - 1];
@@ -977,15 +978,16 @@ function camTick(s, k, now) {
   dx = b.x - s.ax; dy = b.y - s.ay; d = Math.hypot(dx, dy);
   const spin = S.swSpin > 0 && d > 1 ? clamp((d - R) / Rs, 0, 1) : 0;
   // mira: velocidade do dedo nos últimos ~40 ms (sem toque novo há 50 ms = dedo parado)
-  const V = 1.5 * m / k.sens;
+  const ads = holds[6] && holds[6].size > 0 ? S.swAds : 1;   // mirando (LT): sensibilidade própria
+  const V = 1.5 * m / (k.sens * ads);
   let rx = 0, ry = 0;
   while (q.length > 2 && q[1].t < now - 250) q.shift();
   if (now - b.t <= 50 && q.length > 1) {
     const span = Math.max(16, Math.min(40, b.t - s.t0)), a = posAt(q, b.t - span), w = span / 1000;
     rx = (b.x - a.x) / w / V; ry = (b.y - a.y) / w / V;
   }
-  if (spin) { rx += dx / d * spin * S.swSpin; ry += dy / d * spin * S.swSpin; }
-  ry *= S.swSensY * (S.swInvY ? -1 : 1);
+  if (spin) { rx += dx / d * spin * S.swSpin * Math.min(1, ads); ry += dy / d * spin * S.swSpin * Math.min(1, ads); }
+  if (!s.raw) ry *= S.swSensY * (S.swInvY ? -1 : 1);   // o giroscópio tem as próprias opções
   const om = Math.hypot(rx, ry);
   let vx = 0, vy = 0;
   if (om > .004 && isFinite(om)) {
@@ -995,7 +997,7 @@ function camTick(s, k, now) {
     vx = rd(rx / om * o); vy = rd(ry / om * o);
   }
   setStick(s.i, s.tok, vx, vy);
-  camRing(s, R, spin, b);
+  if (!s.raw) camRing(s, R, spin, b);
 }
 // o anel na tela (Ajustes › Câmera › Mostrar o anel)
 function camRing(s, R, spin, b) {
@@ -1046,9 +1048,9 @@ function bst() {
 }
 const bstRelative = b => !!b && b.CM.transportMode === 'relative';
 function useMouse() {
-  // no app (por cima do app oficial): mouse, a não ser que o Analógico seja escolhido. O app manda o movimento como
-  // trackball, que o app do Boosteroid trata como mouse preso (gira a câmera sem aparecer a setinha)
-  if (HOST) return S.camMode !== 'stick';
+  // no app (por cima do app oficial): sempre o analógico direito. O app do Boosteroid não prende o mouse
+  // (o mouse vira uma setinha) e o trackball anda aos trancos, só num eixo por vez
+  if (HOST) return false;
   if (S.camMode === 'stick') return false;
   const b = bst(); if (!b) return false;
   return S.camMode === 'mouse' || bstRelative(b);
@@ -1094,19 +1096,27 @@ function gyroActive() {
   if (S.gyroWhen === 'ads') return holds[6].size > 0;
   return true;
 }
-// No app (Controle Sobreposto) com a câmera como mouse, quem lê o giroscópio é o próprio app: centenas de
-// leituras por segundo mandadas direto como trackball, como um mouse de verdade (a página recebe só ~60, com atraso).
-// O script só manda as configurações e diz quando ele deve estar ligado.
+// No app (Controle Sobreposto) quem lê o giroscópio é o próprio app (a página, por cima do jogo, quase não recebe o
+// sensor): ele manda o giro de cada quadro para __bpadGyro, que move a câmera pelo mesmo sistema da câmera por
+// analógico. O script só manda as configurações e diz quando ele deve estar ligado.
 const gyroNativeOk = () => !!(HOST && W.ControleApp && typeof W.ControleApp.gyroCfg === 'function');
-const gyroNative = () => gyroNativeOk() && S.gyro === 'aim' && useMouse() && !(S.gyroHz !== 'yaw' && S.gyroRollHold);
+const gyroNative = () => gyroNativeOk() && S.gyro === 'aim' && !(S.gyroHz !== 'yaw' && S.gyroRollHold);
 let gyroCfgSent = '';
 function syncGyro() {
   if (!gyroNativeOk()) return;
   const on = started && gyroNative();
-  const c = on ? { on: true, act: gyroActive() && !calib, k: 12 * S.gyroSens * (W.devicePixelRatio || 1) * S.msSens, ix: !!S.gyroInvX, iy: !!S.gyroInvY, hz: S.gyroHz, map: S.gyroMap, bias: S.gyroBias } : { on: false };
+  const act = on && gyroActive() && !calib;
+  if (on && !act) gyroStopAim();
+  const c = on ? { on: true, act, k: 12 * S.gyroSens, ix: !!S.gyroInvX, iy: !!S.gyroInvY, hz: S.gyroHz, map: S.gyroMap, bias: S.gyroBias } : { on: false };
   const j = JSON.stringify(c);
   if (j !== gyroCfgSent) { gyroCfgSent = j; try { W.ControleApp.gyroCfg(j); } catch (e) {} }
 }
+// o app manda aqui o giro de cada quadro (em pixels de deslize): vira câmera como o dedo no deslize
+W.__bpadGyro = (dx, dy) => {
+  if (!started || !gyroNative() || !gyroActive() || calib) { gyroStopAim(); syncGyro(); return; }
+  if (!gyroSrc) { gyroPos = { x: 0, y: 0 }; gyroSrc = engageSwipe('GY', 0, 0, true); }
+  gyroPos.x += +dx || 0; gyroPos.y += +dy || 0; gyroSrc.move(gyroPos.x, gyroPos.y);
+};
 function gyroStopAim() { if (gyroSrc) { gyroSrc.up(); gyroSrc = null; } gyroTilt0 = null; }
 let gyroTilt0 = null;
 // inclinação "de volante" (graus): quanto a tela está girada em torno do eixo que sai dela
@@ -1196,7 +1206,7 @@ function onMotion(e) {
   }
   if (S.gyro !== 'aim') return;
   syncGyro();
-  if (gyroNative()) { gyroStopAim(); gyroLast = 0; return; }   // o app cuida do giroscópio
+  if (gyroNative()) { gyroLast = 0; return; }   // o app lê o giroscópio e manda por __bpadGyro
   if (!gyroActive()) { gyroStopAim(); gyroLast = 0; return; }
   const r = e.rotationRate; if (!r || r.alpha == null) return;
   const now = performance.now(), dt = gyroLast ? Math.min(.05, (now - gyroLast) / 1000) : 0; gyroLast = now;
@@ -1729,7 +1739,11 @@ function onUp(e) {
   const cancel = e.type === 'pointercancel';
   if (r.k === 'play') { r.items.forEach(i => i.up()); if (r.hov) r.hov.forEach(h => h.up()); return; }
   if (r.k === 'sl') {
-    if (r.on) save();
+    if (r.on) { save(); slTap = null; return; }
+    // toque duplo rápido na barrinha: volta ao padrão
+    const key = r.el.dataset.s + ':' + r.el.dataset.k, now = performance.now();
+    if (!cancel && slTap && slTap.key === key && now - slTap.t < 400) { slTap = null; slReset(r.el); }
+    else slTap = { key, t: now };
     return;
   }
   if (r.k === 'draw') { finishDraw(r.x0, r.y0, e.clientX, e.clientY, cancel); return; }
@@ -1896,14 +1910,16 @@ function panelGlobal() {
     h += tog('s', 'swipe', 'Deslizar vira a câmera', S.swipe, 'Deslize onde não há botão para girar a câmera. Com o analógico: aparece um anel em volta do dedo. Dentro dele a câmera anda junto com o dedo e para quando o dedo para. Para virar muito, dê um puxão até fora do anel e segure: a câmera continua girando para aquele lado, mais rápido quanto mais longe. Soltar para na hora.');
     if (S.swipe) {
       h += row('Onde', seg('s', 'swArea', [['right', 'Metade direita'], ['all', 'Tela toda'], ['custom', 'Desenhada']], S.swArea) + `<div class="bts" style="margin-top:8px">${btn('Desenhar a área', 'swdraw')}</div>`, 'Desenhada: toque em "Desenhar a área" e arraste o dedo na tela para marcar o retângulo onde deslizar vira a câmera.');
-      const b = bst(), cm = HOST ? (S.camMode === 'stick' ? 'stick' : 'mouse') : S.camMode;
-      if (HOST) h += row('Funciona como', seg('s', 'camMode', [['mouse', 'Mouse'], ['stick', 'Analógico']], cm),
-        'Mouse: como no PC, a câmera gira o quanto o dedo anda e para junto, sem aceleração e sem setinha na tela (o app manda o movimento como trackball, que o Boosteroid trata como mouse). Vale para o deslize e para o giroscópio. Analógico: usa o analógico direito do controle.');
+      const b = bst(), cm = HOST ? 'stick' : S.camMode;
+      if (HOST) { /* no app a câmera é sempre pelo analógico direito */ }
       else h += row('Funciona como', seg('s', 'camMode', [['auto', 'Automático'], ['mouse', 'Mouse'], ['stick', 'Analógico']], S.camMode),
         'Mouse é o mais parecido com jogo de celular: a câmera gira o quanto o dedo anda e para junto. Automático usa mouse durante a partida e analógico nos menus. Agora: '
         + (b ? (bstRelative(b) ? 'usando mouse.' : 'jogo sem capturar o mouse (usando analógico).') : 'cliente do Boosteroid não detectado (usando analógico).'));
       if (cm !== 'stick') h += sl('s', 'msSens', 'Sensibilidade (mouse)', .1, 40, .01, S.msSens, 'x', '', true);
-      if (cm !== 'mouse') h += sl('s', 'swSens', 'Sensibilidade (analógico)', .2, 40, .01, S.swSens, 'x', '', true);
+      if (cm !== 'mouse') {
+        h += sl('s', 'swSens', 'Sensibilidade da mira', .2, 40, .01, S.swSens, 'x', 'Quanto a câmera gira para o mesmo tanto de dedo (dentro do anel). Toque duas vezes na barra para voltar ao padrão.', true);
+        h += sl('s', 'swAds', 'Sensibilidade mirando (LT)', .2, 2, .01, S.swAds, 'x', 'Enquanto o LT (mirar) está apertado, a sensibilidade da câmera é multiplicada por isto. Menos que 100%: mira mais fina com a arma apontada. Vale também para o giroscópio.');
+      }
       h += sl('s', 'swSensY', 'Sensibilidade vertical', .2, 2, .05, S.swSensY, 'x');
       h += tog('s', 'swInvY', 'Inverter vertical', S.swInvY);
       if (cm !== 'mouse') {
@@ -2015,6 +2031,26 @@ function setThumb(el, v) {
 function fracOf(el, v) {
   const min = +el.dataset.min, max = +el.dataset.max;
   return clamp(el.dataset.log ? Math.log(v / min) / Math.log(max / min) : (v - min) / (max - min), 0, 1);
+}
+let slTap = null;
+// valor padrão de uma barrinha: o dos ajustes, o do botão no layout padrão, ou o padrão de cada tipo de controle
+function slDefault(s, k) {
+  if (s === 's') return SDEF[k];
+  const c = selC(); if (!c) return undefined;
+  if (k.startsWith('cd:')) return 0;
+  const d0 = c.base && DEF.find(x => x.id === c.base);
+  if (d0) { const n = norm(d0); if (k in n) return n[k]; }
+  if (c.type === 'stick' && k in KDEF) return KDEF[k];
+  if (k in CDEF) return CDEF[k];
+  if (k === 'size') return .116;
+  return undefined;
+}
+function slReset(el) {
+  const s = el.dataset.s, k = el.dataset.k, v = slDefault(s, k);
+  if (typeof v !== 'number') return;
+  if (s === 'c') pushHist();
+  setVal(s, k, v);
+  toast('Voltou ao padrão.');
 }
 function slideF(el, f) {
   f = clamp(f, 0, 1);

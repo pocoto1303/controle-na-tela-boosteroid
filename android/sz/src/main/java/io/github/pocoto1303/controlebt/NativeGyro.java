@@ -15,12 +15,13 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 /**
- * Giroscópio como mouse de verdade (câmera pelo trackball no app do Boosteroid): o próprio app lê o sensor
- * na velocidade máxima (centenas de leituras por segundo, em vez das ~60 da página) e manda o movimento direto,
- * sem passar pelo WebView. Girar o celular X graus vira sempre o mesmo tanto de câmera, sem aceleração.
- * O script do controle manda as configurações e diz quando o giroscópio deve estar ligado.
+ * Giroscópio do Controle Sobreposto: o próprio app lê o sensor (a página do controle, por cima do jogo, quase não
+ * recebe o sensor) e entrega o movimento ao controle uma vez por quadro de tela. Lá ele vira câmera pelo mesmo
+ * sistema da câmera por analógico (como se fosse o dedo deslizando). Também mede o sensor para a calibração.
  */
-final class GyroMouse implements SensorEventListener {
+final class NativeGyro implements SensorEventListener {
+    /** recebe o movimento do quadro (em "pixels de deslize") */
+    interface Sink { void move(float dx, float dy); }
     private static final String TAG = "CtrlSobreposto";
     private static final float TREMOR = .3f;   // graus por segundo abaixo disso: tremor da mão (bem menos que os 0,7 da página)
     private final SensorManager sm;
@@ -42,10 +43,12 @@ final class GyroMouse implements SensorEventListener {
     private long lastNs, rotAt;
     private int ang;
     private float accX, accY;
-    private long count;
-    long sentX, sentY;
 
-    GyroMouse(Context c) {
+
+    private final Sink sink;
+
+    NativeGyro(Context c, Sink sink) {
+        this.sink = sink;
         sm = (SensorManager) c.getSystemService(Context.SENSOR_SERVICE);
         gyro = sm == null ? null : sm.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
         wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
@@ -55,14 +58,13 @@ final class GyroMouse implements SensorEventListener {
         h.post(() -> ch = Choreographer.getInstance());
     }
 
-    // Um movimento por quadro de tela (como o deslize): se chegam vários no mesmo quadro, o Android junta
-    // num evento só e o app do Boosteroid usa só o último (o resto se perdia: trancos e "limite de velocidade").
+    // um movimento por quadro de tela, como o dedo no deslize
     private final Choreographer.FrameCallback flush = new Choreographer.FrameCallback() {
         @Override public void doFrame(long t) {
             framePending = false;
-            int dx, dy;
-            synchronized (GyroMouse.this) { dx = Math.round(accX); dy = Math.round(accY); accX -= dx; accY -= dy; }
-            if (dx != 0 || dy != 0) { sentX += dx; sentY += dy; Trackball.move(dx, dy); }
+            float dx, dy;
+            synchronized (NativeGyro.this) { dx = accX; dy = accY; accX = accY = 0; }
+            if (dx != 0 || dy != 0) sink.move(dx, dy);
         }
     };
 
@@ -144,7 +146,6 @@ final class GyroMouse implements SensorEventListener {
             }
             return;
         }
-        if (++count % 200 == 1) Log.i(TAG, String.format(java.util.Locale.US, "giroscópio: leitura %d x=%.3f y=%.3f z=%.3f", count, e.values[0], e.values[1], e.values[2]));
         if (lastNs == 0) { lastNs = ns; return; }
         float dt = Math.min(.05f, (ns - lastNs) / 1e9f); lastNs = ns;
         if (dt <= 0) return;
@@ -184,5 +185,5 @@ final class GyroMouse implements SensorEventListener {
 
     @Override public void onAccuracyChanged(Sensor s, int a) { }
 
-    void stop() { synchronized (this) { on = false; update(); } Log.i(TAG, "giroscópio: mandado x=" + sentX + " y=" + sentY); h.getLooper().quitSafely(); }
+    void stop() { synchronized (this) { on = false; calibOn = false; update(); } h.getLooper().quitSafely(); }
 }

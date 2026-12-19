@@ -57,8 +57,7 @@ public class OverlayService extends Service implements PadView.Host {
     private final VirtualPad vp = new VirtualPad();
     private Vibrator vib;
     // começa minimizado (só a bolinha)
-    private volatile boolean tbWarned;
-    private GyroMouse gyroMouse;
+    private NativeGyro gyro;
     private boolean hidden = true, paused, padShown, bubbleShown;
     // mostrar sozinho: o app onde o controle foi aberto da última vez (o Boosteroid) e se pode reaparecer
     private String gameApp, fgApp, lastFg;
@@ -87,19 +86,16 @@ public class OverlayService extends Service implements PadView.Host {
             @Override public void minimize() { armed = false; OverlayService.this.minimize("roda: Minimizar"); }
             @Override public void ui(boolean open) { setFocusable(open); }
             @Override public void mouseMoved() { checkMouseCapture(); }
-            @Override public void gyroCfg(String json) { if (gyroMouse != null) gyroMouse.config(json); }
-            @Override public boolean gyroCalib(boolean on) { if (gyroMouse == null || !gyroMouse.available()) return false; gyroMouse.calib(on); return true; }
-            @Override public void gyroCalibReset() { if (gyroMouse != null) gyroMouse.calibReset(); }
-            @Override public String gyroCalibRead() { return gyroMouse == null ? null : gyroMouse.calibRead(); }
-            @Override public boolean trackball(int dx, int dy) {
-                boolean ok = Trackball.move(dx, dy);
-                if (!ok && !tbWarned) { tbWarned = true; ui.post(() -> toast("Câmera sem setinha indisponível agora (veja se o Shizuku está ligado). Usando o mouse comum.")); }
-                if (ok) tbWarned = false;
-                return ok;
-            }
+            @Override public void gyroCfg(String json) { if (gyro != null) gyro.config(json); }
+            @Override public boolean gyroCalib(boolean on) { if (gyro == null || !gyro.available()) return false; gyro.calib(on); return true; }
+            @Override public void gyroCalibReset() { if (gyro != null) gyro.calibReset(); }
+            @Override public String gyroCalibRead() { return gyro == null ? null : gyro.calibRead(); }
         }, true);
         padView = web.view;
-        gyroMouse = new GyroMouse(this);
+        // giroscópio: o movimento de cada quadro vai para o controle (câmera pelo analógico, como o deslize)
+        gyro = new NativeGyro(this, (dx, dy) -> ui.post(() -> {
+            if (padShown) web.view.evaluateJavascript(String.format(java.util.Locale.US, "window.__bpadGyro&&__bpadGyro(%.3f,%.3f)", dx, dy), null);
+        }));
         kb = new PadView(this, this);
         kb.overlay = true;
 
@@ -248,7 +244,7 @@ public class OverlayService extends Service implements PadView.Host {
 
     @Override
     public void onDestroy() {
-        if (gyroMouse != null) gyroMouse.stop();
+        if (gyro != null) gyro.stop();
         running = false;
         ui.removeCallbacks(watch);
         ui.removeCallbacks(updates);
@@ -271,7 +267,7 @@ public class OverlayService extends Service implements PadView.Host {
                 padShown = wantPad;
             } catch (Exception ignored) { }
         }
-        if (gyroMouse != null) gyroMouse.setVisible(padShown);
+        if (gyro != null) gyro.setVisible(padShown);
         if (!wantPad) closeKb();
         if (bubbleShown != wantBubble) {
             try { if (wantBubble) wm.addView(bubble, bubbleLp); else wm.removeView(bubble); bubbleShown = wantBubble; }

@@ -43,9 +43,7 @@ final class WebPad {
         default void extra(int i) { }
         /** O script mexeu o mouse (câmera em modo Mouse). */
         default void mouseMoved() { }
-        /** câmera pelo mouse sem setinha (trackball); false = não deu, usa o mouse comum */
-        default boolean trackball(int dx, int dy) { return false; }
-        /** giroscópio lido pelo próprio app (JSON com as configurações do script) */
+        /** giroscópio lido pelo próprio app (JSON com as configurações do script); o movimento volta por __bpadGyro */
         default void gyroCfg(String json) { }
         /** calibração do giroscópio pelo sensor do app */
         default boolean gyroCalib(boolean on) { return false; }
@@ -175,7 +173,6 @@ final class WebPad {
                     out.mouse(Hid.mouse(mouseBits, 0, 0, d.optInt("deltaY") < 0 ? 1 : -1));
                 } else {
                     int dx = (int) Math.round(d.optDouble("offsetX", 0)), dy = (int) Math.round(d.optDouble("offsetY", 0));
-                    if (out.trackball(dx, dy)) return;
                     out.mouseMoved();
                     while (dx != 0 || dy != 0) {
                         int sx = Math.max(-127, Math.min(127, dx)), sy = Math.max(-127, Math.min(127, dy));
