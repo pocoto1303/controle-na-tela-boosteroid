@@ -88,6 +88,9 @@ public class OverlayService extends Service implements PadView.Host {
             @Override public void ui(boolean open) { setFocusable(open); }
             @Override public void mouseMoved() { checkMouseCapture(); }
             @Override public void gyroCfg(String json) { if (gyroMouse != null) gyroMouse.config(json); }
+            @Override public boolean gyroCalib(boolean on) { if (gyroMouse == null || !gyroMouse.available()) return false; gyroMouse.calib(on); return true; }
+            @Override public void gyroCalibReset() { if (gyroMouse != null) gyroMouse.calibReset(); }
+            @Override public String gyroCalibRead() { return gyroMouse == null ? null : gyroMouse.calibRead(); }
             @Override public boolean trackball(int dx, int dy) {
                 boolean ok = Trackball.move(dx, dy);
                 if (!ok && !tbWarned) { tbWarned = true; ui.post(() -> toast("Câmera sem setinha indisponível agora (veja se o Shizuku está ligado). Usando o mouse comum.")); }

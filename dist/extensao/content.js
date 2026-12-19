@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.14.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.15.0';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.14.0
+// @version      2.15.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.14.0';
+const VER = '2.15.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -170,7 +170,7 @@ const THEMES = [['classic', 'Controle na Tela', ''], ['boost', 'Boosteroid', 'tb
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
-  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swRing: .35, swSpin: 1, swShow: true,
+  swipe: false, swArea: 'right', swSens: 1, swSensY: 1, swInvY: false, swAnti: .12, swCurve: 1, swSmooth: 20, swRing: .35, swSpin: 1, swShow: true, swRingFix: false,
   camMode: 'auto', msSens: 1, bgOp: 0, bgColor: 'preto',
   swRect: { x: .5, y: 0, w: .5, h: 1 },
   gyro: 'off', gyroWhen: 'always', gyroSens: 1, gyroInvX: false, gyroInvY: false, gyroRoll: false, gyroHz: 'yaw', gyroRollHold: false, gyroTurn: 150, gyroAngle: 35, gyroDz: 2, gyroCenter: 0, gyroMap: null, gyroBias: { alpha: 0, beta: 0, gamma: 0 },
@@ -972,7 +972,7 @@ function camTick(s, k, now) {
   const m = minDim(), q = s.q, b = q[q.length - 1];
   const R = S.swRing * m, Rs = RING_RAMP * m;
   let dx = b.x - s.ax, dy = b.y - s.ay, d = Math.hypot(dx, dy);
-  if (d <= R) { const f = 1 - Math.exp(-dt / RING_LAG); s.ax += dx * f; s.ay += dy * f; }
+  if (d <= R) { if (!S.swRingFix) { const f = 1 - Math.exp(-dt / RING_LAG); s.ax += dx * f; s.ay += dy * f; } }   // anel fixo: fica onde o dedo encostou
   else if (d > R + Rs) { const f = (d - R - Rs) / d; s.ax += dx * f; s.ay += dy * f; }   // longe demais: o anel vem junto (voltar o dedo já freia)
   dx = b.x - s.ax; dy = b.y - s.ay; d = Math.hypot(dx, dy);
   const spin = S.swSpin > 0 && d > 1 ? clamp((d - R) / Rs, 0, 1) : 0;
@@ -1119,8 +1119,13 @@ const wrap180 = t => t > 180 ? t - 360 : t < -180 ? t + 360 : t;
 // ---------- calibração do giroscópio (aprende o desvio e os eixos do celular) ----------
 let calib = null;
 const AX = ['alpha', 'beta', 'gamma'];
+// no app (Controle Sobreposto) a calibração usa o sensor lido pelo próprio app: a página quase não recebe o
+// sensor quando está por cima do jogo (por isso o giro para a direita não era percebido)
+const calibNat = () => { try { return calib && calib.nat ? JSON.parse(W.ControleApp.gyroCalibRead() || 'null') : null; } catch (e) { return null; } };
+const calibNatReset = () => { try { if (calib && calib.nat) W.ControleApp.gyroCalibReset(); } catch (e) {} };
+const calibNatOff = () => { try { if (gyroNativeOk() && typeof W.ControleApp.gyroCalib === 'function') W.ControleApp.gyroCalib(false); } catch (e) {} };
 function calibFeed(e) {
-  const r = e.rotationRate, c = calib; if (!r || r.alpha == null || !c.on) return;
+  const r = e.rotationRate, c = calib; if (!r || r.alpha == null || !c.on || c.nat) return;
   const now = performance.now(), dt = c.last ? Math.min(.05, (now - c.last) / 1000) : 0; c.last = now;
   for (const k of AX) {
     if (c.step === 1) c.bias[k] += +r[k] || 0;
@@ -1133,19 +1138,24 @@ function calibMsg(t, sub) {
 }
 function calibStart() {
   calib = { step: 1, on: false, bias: { alpha: 0, beta: 0, gamma: 0 }, sum: { alpha: 0, beta: 0, gamma: 0 }, n: 0, last: 0 };
+  try { calib.nat = gyroNativeOk() && typeof W.ControleApp.gyroCalib === 'function' && !!W.ControleApp.gyroCalib(true); } catch (e) { calib.nat = false; }
+  syncGyro();
   gyroStopAim(); gyroListen(); if (!gyroListening) { W.addEventListener('devicemotion', onMotion); gyroListening = true; }
   calibMsg('1 de 4 · Segure o celular parado, na posição de jogar.', 'Medindo o desvio do sensor…');
-  calib.t = setTimeout(() => { calib.on = true; calib.t = setTimeout(calibNext, 1300); }, 500);
+  calib.t = setTimeout(() => { calib.on = true; calibNatReset(); calib.t = setTimeout(calibNext, 1300); }, 500);
 }
 function calibPhase(step, title, sub) {
   const c = calib; c.step = step; c.on = false; c.last = 0; c.sum = { alpha: 0, beta: 0, gamma: 0 };
   calibMsg(title, sub);
-  c.t = setTimeout(() => { if (calib !== c) return; c.on = true; calibMsg(title, 'Agora! Movendo…'); c.t = setTimeout(calibNext, 2200); }, 1200);
+  c.t = setTimeout(() => { if (calib !== c) return; c.on = true; calibNatReset(); calibMsg(title, 'Agora! Movendo…'); c.t = setTimeout(calibNext, 2200); }, 1200);
 }
 function calibNext() {
   const c = calib; if (!c) return; c.on = false;
+  const nr = calibNat();
+  if (nr && c.step === 1) { c.n = nr.n; for (const k of AX) c.bias[k] = nr.t > 0 ? nr[k] / nr.t * nr.n : 0; }   // vira média abaixo
+  else if (nr) for (const k of AX) c.sum[k] = nr[k] - (c.avg ? c.avg[k] * nr.t : 0);
   if (c.step === 1) {
-    if (c.n < 10) { calib = null; gyroListen(); return dlg('Calibrar giroscópio', '<p>O sensor não mandou dados. Este celular ou navegador pode não ter giroscópio disponível.</p>', [['Fechar', 'dlgclose']]); }
+    if (c.n < 10) { calib = null; calibNatOff(); gyroListen(); return dlg('Calibrar giroscópio', '<p>O sensor não mandou dados. Este celular ou navegador pode não ter giroscópio disponível.</p>', [['Fechar', 'dlgclose']]); }
     c.avg = {}; for (const k of AX) c.avg[k] = c.bias[k] / c.n;
     return calibPhase(2, '2 de 4 · Gire o celular devagar para a DIREITA.', 'Como se virasse o corpo para a direita, mantendo a tela de frente para você.');
   }
@@ -1153,10 +1163,10 @@ function calibNext() {
   if (c.step === 2) {
     const k = best(); if (Math.abs(c.sum[k]) < 8) return calibPhase(2, '2 de 4 · Não percebi o giro. Gire para a DIREITA de novo, um pouco mais.', '');
     c.x = [k, Math.sign(c.sum[k])];
-    return calibPhase(3, '3 de 4 · Incline o topo do celular para TRÁS.', 'Como quem olha para cima: a parte de cima da tela vem na sua direção.');
+    return calibPhase(3, '3 de 4 · Incline o topo do celular para TRÁS, para longe de você.', 'Como quem aponta a câmera do celular para cima: a parte de cima da tela vai para longe de você.');
   }
   if (c.step === 3) {
-    const k = best(c.x[0]); if (Math.abs(c.sum[k]) < 8) return calibPhase(3, '3 de 4 · Não percebi a inclinação. Incline para TRÁS de novo, um pouco mais.', '');
+    const k = best(c.x[0]); if (Math.abs(c.sum[k]) < 8) return calibPhase(3, '3 de 4 · Não percebi a inclinação. Incline o topo para TRÁS (para longe de você) de novo, um pouco mais.', '');
     c.y = [k, -Math.sign(c.sum[k])];
     return calibPhase(4, '4 de 4 · Incline o celular para a DIREITA, como se virasse um volante.', 'Mantenha a tela de frente para você.');
   }
@@ -1164,11 +1174,11 @@ function calibNext() {
   if (Math.abs(c.sum[k4]) < 8) return calibPhase(4, '4 de 4 · Não percebi. Incline para a DIREITA de novo, como um volante.', '');
   S.gyroMap = { x: c.x, y: c.y, r: [k4, Math.sign(c.sum[k4])], ang: ((scrAngle() % 360) + 360) % 360 };
   S.gyroBias = c.avg; S.gyroInvX = false; S.gyroInvY = false;
-  calib = null; save(); gyroListen();
+  calib = null; calibNatOff(); save(); gyroListen(); syncGyro();
   dlg('Calibrar giroscópio', '<p style="color:#fff">Pronto! O giroscópio aprendeu os movimentos do seu celular.</p><p>Se ainda andar sozinho, calibre de novo com o celular bem parado no passo 1.</p>', [['OK', 'dlgclose', 'pri']]);
   if (pmode) openPanel(pmode);
 }
-function calibCancel() { if (calib) { clearTimeout(calib.t); calib = null; } closeDlg(); gyroListen(); }
+function calibCancel() { if (calib) { clearTimeout(calib.t); calib = null; } calibNatOff(); closeDlg(); gyroListen(); syncGyro(); }
 
 function onMotion(e) {
   gyroSeen = performance.now();
@@ -1201,10 +1211,11 @@ function onMotion(e) {
     if (M.r) roll = val(M.r[0]) * M.r[1] * f(M.r[0]);
     else { const k3 = AX.find(k => k !== M.x[0] && k !== M.y[0]); roll = k3 === 'alpha' ? -val('alpha') : 0; }
   } else {
-    if (ang === 90) { yaw = -val('beta'); ry = val('gamma'); }
-    else if (ang === 270) { yaw = val('beta'); ry = -val('gamma'); }
-    else if (ang === 180) { yaw = val('gamma'); ry = val('beta'); }
-    else { yaw = -val('gamma'); ry = -val('beta'); }
+    // sem calibração: como apontar a câmera do celular (topo para longe de você = olhar para cima)
+    if (ang === 90) { yaw = -val('beta'); ry = -val('gamma'); }
+    else if (ang === 270) { yaw = val('beta'); ry = val('gamma'); }
+    else if (ang === 180) { yaw = val('gamma'); ry = -val('beta'); }
+    else { yaw = -val('gamma'); ry = val('beta'); }
     roll = -val('alpha');   // inclinar para a direita (sentido horário) = câmera para a direita
   }
   const soft = t => { const a = Math.abs(t); return a < .7 ? 0 : Math.sign(t) * (a - .7); };   // tira o tremor sem dar tranco
@@ -1900,6 +1911,7 @@ function panelGlobal() {
         h += sl('s', 'swCurve', 'Curva de resposta do jogo', 1, 3, .05, S.swCurve, 'x', 'Deixe 1 e ponha a curva de mira do jogo em Linear. Sem essa opção no jogo, aumente se os movimentos lentos parecerem fracos.');
         h += sl('s', 'swRing', 'Tamanho do anel', .12, .5, .01, S.swRing, 'pct', 'Dentro do anel a câmera anda junto com o dedo e para quando ele para. Anel maior: mais espaço para mirar antes de começar a girar sem parar.');
         h += sl('s', 'swSpin', 'Giro fora do anel', 0, 1, .01, S.swSpin, 'pct', 'Velocidade máxima do giro contínuo quando o dedo fica fora do anel (100% = analógico todo empurrado). 0 desliga: aí o dedo fora do anel só mira, como dentro.');
+        h += tog('s', 'swRingFix', 'Anel fixo', S.swRingFix, 'Ligado: o anel fica parado onde o dedo encostou (não vai atrás do dedo), como um analógico flutuante. Dentro dele a câmera anda junto com o dedo; fora dele, gira sem parar para aquele lado.');
         h += tog('s', 'swShow', 'Mostrar o anel', S.swShow, 'Desenha o anel em volta do dedo. Ele fica roxo quando a câmera está girando sozinha.');
       }
     }

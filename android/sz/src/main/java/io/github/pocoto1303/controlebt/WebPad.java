@@ -47,6 +47,10 @@ final class WebPad {
         default boolean trackball(int dx, int dy) { return false; }
         /** giroscópio lido pelo próprio app (JSON com as configurações do script) */
         default void gyroCfg(String json) { }
+        /** calibração do giroscópio pelo sensor do app */
+        default boolean gyroCalib(boolean on) { return false; }
+        default void gyroCalibReset() { }
+        default String gyroCalibRead() { return null; }
     }
 
     static final String ASSET = "boosteroid-controle.user.js";
@@ -184,6 +188,9 @@ final class WebPad {
 
         @JavascriptInterface public void vibrate(int ms) { out.vibrate(ms); }
         @JavascriptInterface public void gyroCfg(String json) { out.gyroCfg(json); }
+        @JavascriptInterface public boolean gyroCalib(boolean on) { return out.gyroCalib(on); }
+        @JavascriptInterface public void gyroCalibReset() { out.gyroCalibReset(); }
+        @JavascriptInterface public String gyroCalibRead() { return out.gyroCalibRead(); }
         @JavascriptInterface public void keyboard() { ui.post(out::keyboardUi); }
         @JavascriptInterface public void mouse() { ui.post(out::mouseUi); }
         @JavascriptInterface public void minimize() { ui.post(out::minimize); }

@@ -8,6 +8,7 @@ import android.hardware.SensorManager;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Log;
+import android.view.Choreographer;
 import android.view.WindowManager;
 
 import org.json.JSONArray;
@@ -26,7 +27,12 @@ final class GyroMouse implements SensorEventListener {
     private final Sensor gyro;
     private final WindowManager wm;
     private final Handler h;
-    private boolean on, act, visible, registered;
+    private boolean on, act, visible, registered, calibOn;
+    private Choreographer ch;
+    private boolean framePending;
+    // calibração: ângulo girado em cada eixo (graus) e tempo desde o último "zerar"
+    private int cN;
+    private double cT, cA, cB, cG;
     private float k = 12, bx, by, bz;
     private int ix = 1, iy = 1;
     private String hz = "yaw";
@@ -46,6 +52,28 @@ final class GyroMouse implements SensorEventListener {
         HandlerThread t = new HandlerThread("giroscopio");
         t.start();
         h = new Handler(t.getLooper());
+        h.post(() -> ch = Choreographer.getInstance());
+    }
+
+    // Um movimento por quadro de tela (como o deslize): se chegam vários no mesmo quadro, o Android junta
+    // num evento só e o app do Boosteroid usa só o último (o resto se perdia: trancos e "limite de velocidade").
+    private final Choreographer.FrameCallback flush = new Choreographer.FrameCallback() {
+        @Override public void doFrame(long t) {
+            framePending = false;
+            int dx, dy;
+            synchronized (GyroMouse.this) { dx = Math.round(accX); dy = Math.round(accY); accX -= dx; accY -= dy; }
+            if (dx != 0 || dy != 0) { sentX += dx; sentY += dy; Trackball.move(dx, dy); }
+        }
+    };
+
+    /** Calibração pelo sensor do app (a página do controle quase não recebe o sensor quando está por cima do jogo). */
+    synchronized void calib(boolean on) { calibOn = on; calibReset(); update(); }
+
+    synchronized void calibReset() { cN = 0; cT = cA = cB = cG = 0; lastNs = 0; }
+
+    /** {"n":leituras,"t":segundos,"alpha":graus,"beta":graus,"gamma":graus} desde o último zerar */
+    synchronized String calibRead() {
+        return String.format(java.util.Locale.US, "{\"n\":%d,\"t\":%.4f,\"alpha\":%.4f,\"beta\":%.4f,\"gamma\":%.4f}", cN, cT, cA, cB, cG);
     }
 
     /** O script disse se o giroscópio do app deve funcionar e como (JSON). */
@@ -78,7 +106,7 @@ final class GyroMouse implements SensorEventListener {
     boolean available() { return gyro != null; }
 
     private void update() {
-        boolean want = on && act && visible && gyro != null;
+        boolean want = ((on && act && visible) || calibOn) && gyro != null;
         if (want == registered) return;
         if (want) {
             lastNs = 0; accX = accY = 0;
@@ -101,11 +129,21 @@ final class GyroMouse implements SensorEventListener {
         return ang;
     }
 
-    private static float soft(float t) { float a = Math.abs(t); return a < TREMOR ? 0 : Math.signum(t) * (a - TREMOR); }
 
     @Override
     public void onSensorChanged(SensorEvent e) {
         long ns = e.timestamp;
+        if (calibOn) {   // calibrando: só mede, não mexe a câmera
+            final float D = (float) (180 / Math.PI);
+            synchronized (this) {
+                if (lastNs != 0) {
+                    double dt = Math.min(.05, (ns - lastNs) / 1e9);
+                    cT += dt; cB += e.values[0] * D * dt; cG += e.values[1] * D * dt; cA += e.values[2] * D * dt;
+                }
+                lastNs = ns; cN++;
+            }
+            return;
+        }
         if (++count % 200 == 1) Log.i(TAG, String.format(java.util.Locale.US, "giroscópio: leitura %d x=%.3f y=%.3f z=%.3f", count, e.values[0], e.values[1], e.values[2]));
         if (lastNs == 0) { lastNs = ns; return; }
         float dt = Math.min(.05f, (ns - lastNs) / 1e9f); lastNs = ns;
@@ -123,22 +161,21 @@ final class GyroMouse implements SensorEventListener {
                 if (mAxis[2] != null) roll = val(mAxis[2], alpha, beta, gamma) * mSign[2] * ("alpha".equals(mAxis[2]) ? 1 : flip);
                 else roll = (!"alpha".equals(mAxis[0]) && !"alpha".equals(mAxis[1])) ? -alpha : 0;
             } else {
-                if (a == 90) { yaw = -beta; ry = gamma; }
-                else if (a == 270) { yaw = beta; ry = -gamma; }
-                else if (a == 180) { yaw = gamma; ry = beta; }
-                else { yaw = -gamma; ry = -beta; }
+                // sem calibração: como apontar a câmera do celular (topo para longe de você = olhar para cima)
+                if (a == 90) { yaw = -beta; ry = -gamma; }
+                else if (a == 270) { yaw = beta; ry = gamma; }
+                else if (a == 180) { yaw = gamma; ry = -beta; }
+                else { yaw = -gamma; ry = beta; }
                 roll = -alpha;
             }
-            float rx = "roll".equals(hz) ? 0 : soft(yaw);
-            if (!"yaw".equals(hz)) rx += soft(roll);
-            accX += rx * k * dt * ix;
-            accY += soft(ry) * k * dt * iy;
+            float rx = "roll".equals(hz) ? 0 : yaw;
+            if (!"yaw".equals(hz)) rx += roll;
+            // tremor da mão: tirado do giro como um todo (o mesmo para qualquer direção, sem grudar nos eixos)
+            float mag = (float) Math.hypot(rx, ry), f = mag <= TREMOR ? 0 : (mag - TREMOR) / mag;
+            accX += rx * f * k * dt * ix;
+            accY += ry * f * k * dt * iy;
+            if (!framePending && ch != null) { framePending = true; ch.postFrameCallback(flush); }
         }
-        int dx = Math.round(accX), dy = Math.round(accY);
-        if (dx == 0 && dy == 0) return;
-        accX -= dx; accY -= dy;
-        sentX += dx; sentY += dy;
-        Trackball.move(dx, dy);
     }
 
     private static float val(String axis, float alpha, float beta, float gamma) {
