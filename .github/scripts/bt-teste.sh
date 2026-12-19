@@ -110,4 +110,15 @@ timeout 60 adb logcat -d -t 20000 > prints/logcat.txt
 grep -A40 "FATAL EXCEPTION" prints/logcat.txt && echo "ERRO: o app travou" || echo "sem travamentos"
 grep -iE "hid|controlebt" prints/logcat.txt | tail -60 > prints/bluetooth.txt
 cat prints/bluetooth.txt
+# ===== tipo de aparelho do Bluetooth (classe): o Android aplica o valor da configuração ao religar? =====
+{
+  echo "== classe antes: $(adb shell settings get global bluetooth_class_of_device)"
+  adb shell dumpsys bluetooth_manager | grep -iE "class of device|ClassOfDevice|cod[^e]|bluetoothClass" | head -5
+  adb shell settings put global bluetooth_class_of_device 1288
+  adb shell cmd bluetooth_manager disable; sleep 4; adb shell cmd bluetooth_manager enable; sleep 8
+  echo "== classe depois (esperado 0x508 = controle): $(adb shell settings get global bluetooth_class_of_device)"
+  adb shell dumpsys bluetooth_manager | grep -iE "class of device|ClassOfDevice|cod[^e]|bluetoothClass" | head -5
+  adb shell dumpsys bluetooth_manager | grep -iE "^ *(name|address|state|class)" | head -10
+  adb shell settings delete global bluetooth_class_of_device
+} 2>&1 | tee prints/classe.txt
 true

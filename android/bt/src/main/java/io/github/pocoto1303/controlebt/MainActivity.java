@@ -84,7 +84,12 @@ public class MainActivity extends Activity implements PadView.Host {
         testHooks(getIntent());
         immersive();
         setStatus();
-        if (useBluetooth()) { if (hasPerms()) startBt(); else askPerms(); }
+        if (useBluetooth()) {
+            if (hasPerms()) startBt(); else askPerms();
+            // o Bluetooth religou (por exemplo depois de mudar o tipo de aparelho): prepara o controle de novo
+            registerReceiver(btState, new android.content.IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
+            try { rikka.shizuku.Shizuku.addRequestPermissionResultListener(shizukuPerm); } catch (Throwable ignored) { }
+        }
     }
 
     @Override
@@ -106,6 +111,10 @@ public class MainActivity extends Activity implements PadView.Host {
     protected void onDestroy() {
         super.onDestroy();
         if (finder != null) finder.stop();
+        if (useBluetooth()) {
+            try { unregisterReceiver(btState); } catch (Exception ignored) { }
+            try { rikka.shizuku.Shizuku.removeRequestPermissionResultListener(shizukuPerm); } catch (Throwable ignored) { }
+        }
         try {
             if (hid != null) {
                 hid.unregisterApp();
@@ -370,6 +379,8 @@ public class MainActivity extends Activity implements PadView.Host {
         if (host != null) { items.add("Desconectar de " + name(host)); acts.add(this::disconnect); }
         items.add("Conectar a uma TV ou aparelho"); acts.add(this::pickDevice);
         items.add("Procurar a TV pelo celular e parear"); acts.add(this::findTv);
+        if (GamepadIdentity.isOn(prefs)) { items.add("Voltar o Bluetooth do celular ao normal"); acts.add(() -> gamepadIdentity(false)); }
+        else { items.add("Aparecer para a TV como controle (TVs LG e outras · precisa do Shizuku)"); acts.add(() -> gamepadIdentity(true)); }
         items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
         items.add("Como conectar na TV"); acts.add(this::help);
         String title = host != null ? "Conectado a " + name(host)
@@ -593,6 +604,58 @@ public class MainActivity extends Activity implements PadView.Host {
             startActivityForResult(i, REQ_VISIBLE);
             toast("Agora procure dispositivos Bluetooth na TV e escolha este celular.");
         } catch (Exception e) { toast("Não deu para ficar visível."); }
+    }
+
+    // ---------- aparecer para a TV como controle (Shizuku) ----------
+
+    private boolean visibleAfterRestart;
+
+    private final android.content.BroadcastReceiver btState = new android.content.BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context c, Intent i) {
+            int st = i.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR);
+            if (st == BluetoothAdapter.STATE_OFF) { hid = null; host = null; registered = false; starting = false; setStatus(); }
+            if (st == BluetoothAdapter.STATE_ON && hid == null && !starting && hasPerms()) {
+                ui.postDelayed(() -> {
+                    startBt();
+                    if (visibleAfterRestart) { visibleAfterRestart = false; ui.postDelayed(MainActivity.this::visible, 2500); }
+                }, 800);
+            }
+        }
+    };
+
+    private final rikka.shizuku.Shizuku.OnRequestPermissionResultListener shizukuPerm = (code, result) -> {
+        if (code == 77 && result == PackageManager.PERMISSION_GRANTED) ui.post(() -> gamepadIdentity(true));
+    };
+
+    private void gamepadIdentity(boolean on) {
+        if (!GamepadIdentity.running()) {
+            dialog().setTitle("Precisa do Shizuku")
+                    .setMessage("Para o celular aparecer para a TV como controle, o Shizuku precisa estar ligado "
+                            + "(o mesmo usado no Controle Sobreposto). Abra o Shizuku, toque em Iniciar e volte aqui.")
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
+        if (!GamepadIdentity.granted()) {
+            try { rikka.shizuku.Shizuku.requestPermission(77); } catch (Throwable t) { toast("Não deu para pedir a permissão do Shizuku."); }
+            return;
+        }
+        toast(on ? "Mudando o celular para aparecer como controle… o Bluetooth vai reiniciar." : "Voltando o Bluetooth ao normal… ele vai reiniciar.");
+        visibleAfterRestart = on;
+        new Thread(() -> {
+            boolean ok = GamepadIdentity.set(prefs, on);
+            ui.post(() -> {
+                if (!ok) { visibleAfterRestart = false; toast("Não deu para mudar (o Shizuku recusou o comando)."); return; }
+                if (on) dialog().setTitle("Agora o celular aparece como controle")
+                        .setMessage("Em alguns segundos o celular fica visível sozinho.\n\nNa TV LG: Configurações › Todas as "
+                                + "configurações › Geral › Dispositivos externos › Conectar controle Bluetooth › Dispositivos "
+                                + "conectáveis, e escolha este celular.\n\nEnquanto isso estiver ligado, outros aparelhos (central do "
+                                + "carro, fones) podem não reconhecer o celular como telefone. Para desfazer: aba ⌃ › \"Voltar o "
+                                + "Bluetooth do celular ao normal\".\n\nSe a TV ainda não mostrar o celular, este Android não aceitou "
+                                + "a mudança.")
+                        .setPositiveButton("OK", null).show();
+                else toast("Pronto: o Bluetooth do celular voltou ao normal.");
+            });
+        }).start();
     }
 
     // ---------- procurar a TV pelo celular ----------
