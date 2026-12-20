@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.17.1';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.17.2';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.17.1
+// @version      2.17.2
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.17.1';
+const VER = '2.17.2';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -666,6 +666,9 @@ textarea.in{height:130px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .th-abyss .knob{border:none;background:radial-gradient(circle at 38% 30%,#ffffff,#e9eef6 40%,#a3afc0 85%);box-shadow:inset 0 0 0 calc(var(--bw) * 2) rgba(5,6,9,.35),0 0 16px rgba(200,228,255,.8),0 5px 12px rgba(0,0,0,.7)}
 .th-abyss .knob .t{color:#141a26;text-shadow:none;font-family:Georgia,'Times New Roman',serif}
 .th-abyss .dpad{border-radius:50%;box-shadow:0 0 0 calc(var(--bw) * 1.2) #050609,0 0 0 calc(var(--bw) * 2.6) rgba(236,240,248,.9),0 6px 14px rgba(0,0,0,.75)}
+.th-abyss .dpad::after{content:"";position:absolute;inset:-17%;pointer-events:none;background:linear-gradient(135deg,#ffffff,#aab4c4 50%,#ffffff);
+  clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 75%,#000 76%);mask:radial-gradient(circle closest-side,transparent 75%,#000 76%)}
 .th-abyss .dpad .bgc{fill:#07090e}
 .th-abyss .dpad circle.st{stroke:none}
 .th-abyss .dpad path.st{fill:#131925;stroke:rgba(236,240,248,.85);stroke-width:1.5px}
