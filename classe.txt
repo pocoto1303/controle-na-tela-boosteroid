@@ -1,0 +1,52 @@
+++ adb shell settings get global bluetooth_class_of_device
++ echo '== classe antes: null'
+== classe antes: null
++ adb shell dumpsys bluetooth_manager
++ head -5
++ grep -iE 'class of device|ClassOfDevice|cod[^e]|bluetoothClass'
+  BluetoothClass: null
++ adb shell settings put global bluetooth_class_of_device 9480
++ adb shell cmd bluetooth_manager disable
+BluetoothShellCommand: Execdisable
+disable: Success
++ sleep 4
++ adb shell cmd bluetooth_manager enable
+BluetoothShellCommand: Execenable
+enable: Success
++ sleep 8
+++ adb shell settings get global bluetooth_class_of_device
++ echo '== classe depois (esperado 2508 = controle pronto para parear): 9480'
+== classe depois (esperado 2508 = controle pronto para parear): 9480
++ adb shell cmd bluetooth_manager wait-for-state:STATE_ON
+BluetoothShellCommand: Execwait-for-state:STATE_ON
+wait-for-state:STATE_ON: Success
++ sleep 2
++ echo '== linhas que o app lê:'
+== linhas que o app lê:
++ grep -iE 'BluetoothClass|scan ?mode'
++ adb shell dumpsys bluetooth_manager
++ head -8
+  BluetoothClass: 2508
+  ScanMode: SCAN_MODE_CONNECTABLE
+  Scan Mode Changes:
+  Scan mode counter (Opp/LowPower/Balanced/LowLatency/AmbientDiscovery):3 / 0 / 1 / 2 / 0
+      └ Scan Config: [ ScanMode=OPPORTUNISTIC, callbackType=ALL_MATCHES ]
+      └ Scan Config: [ ScanMode=LOW_LATENCY, callbackType=ALL_MATCHES ]
+      └ Scan Config: [ ScanMode=LOW_LATENCY, callbackType=ALL_MATCHES ]
+      └ Scan Config: [ ScanMode=OPPORTUNISTIC, callbackType=ALL_MATCHES ]
++ grep -iE 'class of device|ClassOfDevice|cod[^e]|bluetoothClass'
++ head -5
++ adb shell dumpsys bluetooth_manager
+  BluetoothClass: 2508
++ adb shell dumpsys bluetooth_manager
++ grep -iE '^ *(name|address|state|class)'
++ head -10
+  state: ON
+  address: 01:00:00:BB:BB:BB
+  name: sdk_gphone64_x86_64
+  Name: sdk_gphone64_x86_64
+  Address: 01:00:00:BB:BB:BB
+  State: ON
+  Address            | Is silenced?
++ adb shell settings delete global bluetooth_class_of_device
+Deleted 1 rows

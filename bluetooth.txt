@@ -1,0 +1,51 @@
+12-20 00:21:42.987   484  1959 I ActivityManager: Force stopping io.github.pocoto1303.controlebt appid=10174 user=0: from pid 7757
+12-20 00:21:42.987   484  1959 I ActivityManager: Killing 7678:io.github.pocoto1303.controlebt/u0a174 (adj 0): stop io.github.pocoto1303.controlebt due to from pid 7757
+12-20 00:21:42.989   955  1182 W bt_btif : packages/modules/Bluetooth/system/main/bte_logmsg.cc:194 LogMsg: disabling hid device service now
+12-20 00:21:42.989   955  1182 W bt_btif : packages/modules/Bluetooth/system/main/bte_logmsg.cc:194 LogMsg: registering hid host now
+12-20 00:21:42.992   484  1959 W ActivityTaskManager: Force removing ActivityRecord{d5695d7 u0 io.github.pocoto1303.controlebt/.MainActivity} t18 f}}: app died, no saved state
+12-20 00:21:42.999   955  4524 W HidDeviceService: Binder died, need to unregister app :(
+12-20 00:21:43.000   484  1959 W WindowManager: Exception thrown during dispatchAppVisibility Window{4787fcd u0 io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity}
+12-20 00:21:43.000   955   955 E HidDeviceService: e=android.os.DeadObjectException
+12-20 00:21:43.001   484  1959 W InputManager-JNI: Input channel object '4787fcd io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity (client)' was disposed without first being removed with the input manager!
+12-20 00:21:43.002   955   955 W System.err: 	at android.bluetooth.IBluetoothHidDeviceCallback$Stub$Proxy.onAppStatusChanged(IBluetoothHidDeviceCallback.java:195)
+12-20 00:21:43.002   955   955 W System.err: 	at com.android.bluetooth.hid.HidDeviceService$HidDeviceServiceHandler.handleMessage(HidDeviceService.java:114)
+12-20 00:21:43.002   955   955 I HidDeviceService: IBinder.unlinkToDeath() ok
+12-20 00:21:43.004   484  1959 W InputManager-JNI: Input channel object 'Letterbox_left_ActivityRecord{d5695d7 u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-20 00:21:43.004   484  1959 W InputManager-JNI: Input channel object 'Letterbox_top_ActivityRecord{d5695d7 u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-20 00:21:43.004   484  1959 W InputManager-JNI: Input channel object 'Letterbox_right_ActivityRecord{d5695d7 u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-20 00:21:43.004   484  1959 W InputManager-JNI: Input channel object 'Letterbox_bottom_ActivityRecord{d5695d7 u0 io.github.pocoto1303.controlebt/.MainActivity} t18} (client)' was disposed without first being removed with the input manager!
+12-20 00:21:43.102   984   984 D CarrierSvcBindHelper: onHandleForceStop: [io.github.pocoto1303.controlebt]
+12-20 00:21:43.107  1476  1476 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-20 00:21:43.180   484   753 V ActivityManager: Got obituary of 7678:io.github.pocoto1303.controlebt
+12-20 00:21:43.232  1010  1010 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-20 00:21:43.382   484   502 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.pocoto1303.controlebt/.MainActivity (has extras)} from uid 2000
+12-20 00:21:43.650  1476  1476 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-20 00:21:43.673   484   519 I ActivityManager: Start proc 7769:io.github.pocoto1303.controlebt/u0a174 for next-top-activity {io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity}
+12-20 00:21:43.730  7769  7769 I 1303.controlebt: Late-enabling -Xcheck:jni
+12-20 00:21:43.774  7769  7769 I 1303.controlebt: Using CollectorTypeCC GC.
+12-20 00:21:43.774  7769  7769 W 1303.controlebt: Unexpected CPU variant for x86: x86_64.
+12-20 00:21:43.774  7769  7769 W 1303.controlebt: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-20 00:21:43.953   484   502 D CoreBackPreview: Window{56af978 u0 Splash Screen io.github.pocoto1303.controlebt}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@4be98b6, mPriority=0}
+12-20 00:21:44.025  7769  7769 W ziparchive: Unable to open '/data/app/~~30KAQ5mF5Pm8JsL3bqbXPg==/io.github.pocoto1303.controlebt-l8-CDimMMahg8rgKAw61Ww==/base.dm': No such file or directory
+12-20 00:21:44.025  7769  7769 W ziparchive: Unable to open '/data/app/~~30KAQ5mF5Pm8JsL3bqbXPg==/io.github.pocoto1303.controlebt-l8-CDimMMahg8rgKAw61Ww==/base.dm': No such file or directory
+12-20 00:21:44.048  7769  7769 D nativeloader: Configuring classloader-namespace for other apk /data/app/~~30KAQ5mF5Pm8JsL3bqbXPg==/io.github.pocoto1303.controlebt-l8-CDimMMahg8rgKAw61Ww==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~30KAQ5mF5Pm8JsL3bqbXPg==/io.github.pocoto1303.controlebt-l8-CDimMMahg8rgKAw61Ww==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.pocoto1303.controlebt
+12-20 00:21:44.068  7769  7769 V GraphicsEnvironment: ANGLE Developer option for 'io.github.pocoto1303.controlebt' set to: 'default'
+12-20 00:21:44.068  7769  7769 V GraphicsEnvironment: ANGLE GameManagerService for io.github.pocoto1303.controlebt: false
+12-20 00:21:44.081  7769  7769 W 1303.controlebt: Accessing hidden method Landroid/os/ServiceManager;->getService(Ljava/lang/String;)Landroid/os/IBinder; (unsupported, reflection, allowed)
+12-20 00:21:44.441  1476  1476 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-20 00:21:44.474  1010  1010 D b/254119092: recreateTaskbar: isTaskbarEnabled=false [dp != null (i.e. mUserUnlocked)]=true FLAG_HIDE_NAVBAR_WINDOW=false dp.isTaskbarPresent=false
+12-20 00:21:44.571  7769  7769 D BluetoothHidDevice: Binding service...
+12-20 00:21:44.680  7769  7783 D BluetoothHidDevice: Proxy object connected
+12-20 00:21:44.744   484   863 D CoreBackPreview: Window{5b02a23 u0 io.github.pocoto1303.controlebt/io.github.pocoto1303.controlebt.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e9aa69e, mPriority=0}
+12-20 00:21:44.831   955  1182 I BTIF_HD : packages/modules/Bluetooth/system/btif/src/btif_hd.cc:187 btif_hd_upstreams_evt: Registering HID device app
+12-20 00:21:44.831   955   955 D HidDeviceService: App registered, set device to: null
+12-20 00:21:44.832   955   955 I HidDeviceService: IBinder.linkToDeath() ok
+12-20 00:21:47.163   484  2501 W NotificationService: Toast already killed. pkg=io.github.pocoto1303.controlebt token=android.os.BinderProxy@f58a786
+12-20 00:21:48.214   484   507 W ziparchive: Unable to open '/data/app/~~30KAQ5mF5Pm8JsL3bqbXPg==/io.github.pocoto1303.controlebt-l8-CDimMMahg8rgKAw61Ww==/base.dm': No such file or directory
+12-20 00:21:48.215   484   507 I ActivityTaskManager: Displayed io.github.pocoto1303.controlebt/.MainActivity: +4s829ms
+12-20 00:21:48.349   484  2501 D CoreBackPreview: Window{56af978 u0 Splash Screen io.github.pocoto1303.controlebt EXITING}: Setting back callback null
+12-20 00:21:48.351   484  1953 W InputManager-JNI: Input channel object '56af978 Splash Screen io.github.pocoto1303.controlebt (client)' was disposed without first being removed with the input manager!
+12-20 00:21:48.504  1476  1476 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.pocoto1303.controlebt fieldId=-1 fieldName=null extras=null}, false)
+12-20 00:21:48.504  1476  1476 I GoogleInputMethodService: GoogleInputMethodService.shouldHideHeaderOnInitialState():4008 ShouldHideHeaderOnInitialState = false
+12-20 00:21:49.803  1642  2276 W A       : onTaskDone() callback not found; batchId=1
+12-20 00:21:49.888  1642  2276 I A       : Batch succeeded; batchId=2 taskId=-1000007
