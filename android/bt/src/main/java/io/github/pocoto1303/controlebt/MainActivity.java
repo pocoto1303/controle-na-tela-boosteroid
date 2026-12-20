@@ -17,6 +17,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
@@ -261,14 +262,22 @@ public class MainActivity extends Activity implements PadView.Host {
 
         @Override
         public void onConnectionStateChanged(BluetoothDevice device, int state) {
+            clog((state == BluetoothProfile.STATE_CONNECTED ? "conectado como controle a " : state == BluetoothProfile.STATE_CONNECTING ? "conectando como controle a "
+                    : state == BluetoothProfile.STATE_DISCONNECTING ? "desconectando de " : "desconectado de ") + name(device));
             if (state == BluetoothProfile.STATE_CONNECTED) {
                 host = device;
+                connectAsked = 0;
                 prefs.edit().putString(P_LAST, device.getAddress()).apply();
                 last = null;
                 send(true);
-                toast("Conectado a " + name(device));
-            } else if (state == BluetoothProfile.STATE_DISCONNECTED && device.equals(host)) {
-                host = null;
+                toast("Conectado como controle a " + name(device));
+            } else if (state == BluetoothProfile.STATE_DISCONNECTED) {
+                if (device.equals(host)) host = null;
+                // pediu para conectar e a TV derrubou sem aceitar: ela não aceita o celular como controle (ou não por esse caminho)
+                else if (connectAsked > 0 && SystemClock.uptimeMillis() - connectAsked < 15000) {
+                    connectAsked = 0;
+                    toast(name(device) + " não aceitou o celular como controle.");
+                }
             }
             setStatus();
         }
@@ -385,6 +394,7 @@ public class MainActivity extends Activity implements PadView.Host {
         }
         else { items.add("Aparecer para a TV como controle (TVs LG e outras · precisa do Shizuku)"); acts.add(() -> gamepadIdentity(true)); }
         items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
+        items.add("O que aconteceu na conexão"); acts.add(this::showConnLog);
         items.add("Como conectar na TV"); acts.add(this::help);
         String title = host != null ? "Conectado a " + name(host)
                 : error != null ? error : registered ? "Não conectado" : "Preparando o Bluetooth…";
@@ -589,7 +599,10 @@ public class MainActivity extends Activity implements PadView.Host {
                     BluetoothDevice dev = list.get(i);
                     if (host != null && !host.equals(dev)) hid.disconnect(host);
                     toast("Conectando a " + name(dev) + "…");
-                    if (!hid.connect(dev)) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
+                    connectAsked = SystemClock.uptimeMillis();
+                    boolean ok2 = hid.connect(dev);
+                    clog("pedido para conectar como controle a " + name(dev) + (ok2 ? "" : " (o celular recusou o pedido)"));
+                    if (!ok2) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
                 })
                 .setNeutralButton("Parear novo", (d, w) -> findTv())
                 .setNegativeButton("Fechar", null).show();
@@ -607,6 +620,34 @@ public class MainActivity extends Activity implements PadView.Host {
             startActivityForResult(i, REQ_VISIBLE);
             toast("Agora procure dispositivos Bluetooth na TV e escolha este celular.");
         } catch (Exception e) { toast("Não deu para ficar visível."); }
+    }
+
+    // ---------- registro da conexão (para saber o que a TV fez) ----------
+
+    private long connectAsked;
+    private final java.util.ArrayDeque<String> connLog = new java.util.ArrayDeque<>();
+
+    private void clog(String s) {
+        String t = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date());
+        synchronized (connLog) { connLog.addLast(t + "  " + s); while (connLog.size() > 25) connLog.removeFirst(); }
+        Log.i("CtrlBluetooth", s);
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void showConnLog() {
+        StringBuilder sb = new StringBuilder();
+        synchronized (connLog) { for (String l : connLog) sb.append(l).append('\n'); }
+        if (sb.length() == 0) sb.append("Nada ainda. Tente conectar e volte aqui.\n");
+        sb.append("\nControle registrado no Bluetooth do celular: ").append(registered ? "sim" : "não");
+        sb.append("\nConectado como controle agora: ").append(host != null ? name(host) : "não");
+        try {
+            if (hid != null) for (BluetoothDevice d : hid.getConnectedDevices()) sb.append("\nO sistema vê como controle ligado a: ").append(name(d));
+        } catch (Exception ignored) { }
+        sb.append("\n\n\"Pareado\" não é o mesmo que \"conectado como controle\": a TV pode parear (até tocar o som do celular) e "
+                + "mesmo assim recusar o controle. Se aparecer \"desconectado\" logo depois de \"conectando\", a TV recusou.");
+        dialog().setTitle("O que aconteceu na conexão").setMessage(sb.toString())
+                .setPositiveButton("Conectar de novo", (d, w) -> pickDevice())
+                .setNegativeButton("Fechar", null).show();
     }
 
     // ---------- aparecer para a TV como controle (Shizuku) ----------
@@ -715,7 +756,10 @@ public class MainActivity extends Activity implements PadView.Host {
         // logo depois de parear, a TV às vezes ainda não está pronta: tenta de novo se não conectar
         ui.postDelayed(() -> {
             if (hid == null) return;
-            if (!hid.connect(dev)) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
+            connectAsked = SystemClock.uptimeMillis();
+            boolean ok = hid.connect(dev);
+            clog("pedido para conectar como controle a " + name(dev) + (ok ? "" : " (o celular recusou o pedido)"));
+            if (!ok) toast("Não deu para conectar. A TV está ligada e com o Bluetooth ativo?");
             ui.postDelayed(() -> { if (hid != null && (host == null || !host.equals(dev))) hid.connect(dev); }, 4000);
         }, 800);
     }
