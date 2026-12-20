@@ -2,7 +2,7 @@
 // próprio site) se ela for mais nova que a que veio na extensão; e procura atualização em segundo
 // plano, no máximo uma vez por hora. Assim não precisa reinstalar o .zip a cada versão.
 (function () {
-  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.17.0';
+  var URL = 'https://raw.githubusercontent.com/pocoto1303/controle-na-tela-boosteroid/main/dist/boosteroid-controle.user.js', KEY = 'bpad.remote', BUNDLED = '2.17.1';
   function ver(t) { var m = /@version\s+([\d.]+)/.exec(t || ''); return m ? m[1] : '0'; }
   function cmp(a, b) { a = a.split('.'); b = b.split('.'); for (var i = 0; i < 3; i++) { var d = (+a[i] || 0) - (+b[i] || 0); if (d) return d; } return 0; }
   function ok(t) { return !!t && t.indexOf('__bpad') > -1 && t.indexOf('bpad.v1') > -1; }
@@ -15,7 +15,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.17.0
+// @version      2.17.1
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -30,7 +30,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.17.0';
+const VER = '2.17.1';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -648,23 +648,29 @@ textarea.in{height:130px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .layer.th-min .btn.on svg,.layer.th-min .gear.on svg{filter:invert(1);opacity:1}
 .th-min .dpad .st{stroke:rgba(255,255,255,.38);stroke-width:1px}
 .th-min .dpad .ar{fill:rgba(255,255,255,.65)}
-/* Abismo: tinta escura, branco osso e brilho azul de "alma" (tema original) */
-.th-abyss .c{--sl2:#a9dcff}
-.th-abyss .btn,.th-abyss .gear,.th-abyss .stick{border:calc(var(--bw) * 1.6) solid rgba(226,230,240,.9);background:radial-gradient(circle at 50% 38%,#1c2232,#0a0c13 72%);box-shadow:inset 0 0 0 calc(var(--bw) * 3) #0a0c13,inset 0 0 0 calc(var(--bw) * 4) rgba(226,230,240,.28),0 0 10px rgba(0,0,0,.7)}
-.th-abyss .stick{background:radial-gradient(circle,rgba(16,20,31,.55),rgba(8,10,16,.8) 78%)}
-.th-abyss .t{font-family:Georgia,'Times New Roman',serif;font-weight:400;letter-spacing:.05em;color:#eef1f7;text-shadow:0 0 6px rgba(169,220,255,.55)}
-.th-abyss .k0 .t,.th-abyss .k1 .t,.th-abyss .k2 .t,.th-abyss .k3 .t{font-size:1.2em;color:#f4f7ff;text-shadow:0 0 4px #a9dcff,0 0 12px rgba(120,190,255,.8)}
-.th-abyss .btn svg,.th-abyss .gear svg{filter:drop-shadow(0 0 4px rgba(169,220,255,.8))}
-.layer.th-abyss .btn.on,.layer.th-abyss .gear.on{background:radial-gradient(circle at 50% 45%,#ffffff,#bfe6ff 30%,#3d7fbf 62%,#0a0c13 82%);border-color:#ffffff;box-shadow:0 0 18px #a9dcff,0 0 36px rgba(120,190,255,.45);transform:scale(.95)}
-.layer.th-abyss .btn.on .t,.layer.th-abyss .gear.on .t{color:#06101c;text-shadow:none}
-.layer.th-abyss .stick.on{box-shadow:inset 0 0 0 calc(var(--bw) * 3) #0a0c13,0 0 16px rgba(169,220,255,.6)}
-.th-abyss .knob{border:none;background:radial-gradient(circle at 40% 32%,#ffffff,#dfe5ee 45%,#9aa6b8 85%);box-shadow:0 0 12px rgba(169,220,255,.7),0 4px 10px rgba(0,0,0,.6)}
-.th-abyss .knob .t{color:#1a2030;text-shadow:none;font-family:Georgia,'Times New Roman',serif}
-.th-abyss .dpad .bgc{fill:#0a0c13}
-.th-abyss .dpad .st{stroke:rgba(226,230,240,.9)}
-.th-abyss .dpad path.st{fill:#141a27}
-.th-abyss .dpad .ar{fill:#eef1f7;filter:drop-shadow(0 0 2px #a9dcff)}
-.th-abyss .dpad .h.on{fill:#a9dcff;opacity:.55}
+/* Abismo: tinta, branco osso e brilho de "alma" (tema original) */
+.th-abyss .btn,.th-abyss .gear{border:none;background:radial-gradient(circle at 50% 112%,rgba(214,232,255,.42),rgba(214,232,255,0) 52%),radial-gradient(circle at 50% 40%,#151a24,#050609 74%);box-shadow:0 0 0 calc(var(--bw) * 1.2) #050609,0 0 0 calc(var(--bw) * 2.6) rgba(236,240,248,.92),0 0 0 calc(var(--bw) * 4.2) #050609,0 0 0 calc(var(--bw) * 5) rgba(236,240,248,.35),0 6px 14px rgba(0,0,0,.75)}
+.th-abyss .btn::after,.th-abyss .gear::after{content:"";position:absolute;inset:-27% 38%;background:linear-gradient(#ffffff,#aab4c4 50%,#ffffff);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);pointer-events:none;
+  -webkit-mask:radial-gradient(ellipse 208% 32.2% at 50% 50%,transparent 99%,#000 100%);mask:radial-gradient(ellipse 208% 32.2% at 50% 50%,transparent 99%,#000 100%)}
+.th-abyss .t{font-family:Georgia,'Times New Roman',serif;font-weight:400;text-transform:uppercase;letter-spacing:.08em;color:#f3f5fa;text-shadow:0 0 2px #000,0 0 8px rgba(214,232,255,.55)}
+.th-abyss .k0 .t,.th-abyss .k1 .t,.th-abyss .k2 .t,.th-abyss .k3 .t{font-size:1.35em;letter-spacing:0;text-shadow:0 0 3px #fff,0 0 12px rgba(190,222,255,.9)}
+.th-abyss .btn svg,.th-abyss .gear svg{filter:drop-shadow(0 0 4px rgba(214,232,255,.85))}
+.layer.th-abyss .btn.on,.layer.th-abyss .gear.on{background:radial-gradient(circle at 50% 50%,#ffffff 0,#e6f2ff 28%,#7fb2e0 58%,#0b1220 80%);box-shadow:0 0 0 calc(var(--bw) * 1.2) #050609,0 0 0 calc(var(--bw) * 2.6) #ffffff,0 0 22px rgba(214,236,255,.95),0 0 48px rgba(150,200,255,.55);transform:scale(.94)}
+.layer.th-abyss .btn.on::after,.layer.th-abyss .gear.on::after{background:#fff;opacity:1}
+.layer.th-abyss .btn.on .t,.layer.th-abyss .gear.on .t{color:#07101c;text-shadow:none}
+.layer.th-abyss .btn.on svg{filter:brightness(0)}
+.th-abyss .stick{border:none;background:radial-gradient(circle,rgba(14,18,26,.55),rgba(5,6,9,.78) 85%);box-shadow:0 0 0 calc(var(--bw) * 2) rgba(236,240,248,.85),0 0 0 calc(var(--bw) * 3.6) #050609,0 0 0 calc(var(--bw) * 4.4) rgba(236,240,248,.3)}
+.th-abyss .stick::after{content:"";position:absolute;inset:5%;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(rgba(236,240,248,.7) 0 1.5deg,transparent 1.5deg 15deg);
+  -webkit-mask:radial-gradient(circle closest-side,transparent 86%,#000 87%,#000 99%,transparent 100%);mask:radial-gradient(circle closest-side,transparent 86%,#000 87%,#000 99%,transparent 100%)}
+.layer.th-abyss .stick.on{box-shadow:0 0 0 calc(var(--bw) * 2) #fff,0 0 0 calc(var(--bw) * 3.6) #050609,0 0 24px rgba(190,222,255,.6)}
+.th-abyss .knob{border:none;background:radial-gradient(circle at 38% 30%,#ffffff,#e9eef6 40%,#a3afc0 85%);box-shadow:inset 0 0 0 calc(var(--bw) * 2) rgba(5,6,9,.35),0 0 16px rgba(200,228,255,.8),0 5px 12px rgba(0,0,0,.7)}
+.th-abyss .knob .t{color:#141a26;text-shadow:none;font-family:Georgia,'Times New Roman',serif}
+.th-abyss .dpad{border-radius:50%;box-shadow:0 0 0 calc(var(--bw) * 1.2) #050609,0 0 0 calc(var(--bw) * 2.6) rgba(236,240,248,.9),0 6px 14px rgba(0,0,0,.75)}
+.th-abyss .dpad .bgc{fill:#07090e}
+.th-abyss .dpad circle.st{stroke:none}
+.th-abyss .dpad path.st{fill:#131925;stroke:rgba(236,240,248,.85);stroke-width:1.5px}
+.th-abyss .dpad .ar{fill:#f3f5fa;filter:drop-shadow(0 0 3px rgba(214,232,255,.9))}
+.th-abyss .dpad .h.on{fill:#e6f2ff;opacity:.6}
 .wheel{inset:0;touch-action:none}
 .wheel .fan{position:absolute;border-radius:50%;background:radial-gradient(circle closest-side,rgba(16,16,20,.95) 62%,rgba(16,16,20,.6) 82%,rgba(16,16,20,0));pointer-events:none}
 .wheel .wi{position:absolute;width:76px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;font-size:12px;color:#d0d2e6}
