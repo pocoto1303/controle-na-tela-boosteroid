@@ -231,9 +231,14 @@ public class MainActivity extends Activity implements PadView.Host {
 
     @SuppressWarnings("MissingPermission")
     private void register() {
+        // "só controle": se apresenta como um controle de jogo comum (sem teclado e mouse juntos), para TVs como as LG,
+        // que recebem o aparelho combinado mas não o reconhecem como controle
+        boolean po = padOnly();
         BluetoothHidDeviceAppSdpSettings sdp = new BluetoothHidDeviceAppSdpSettings(
                 "Controle na Tela", "Controle de jogo", "Controle na Tela",
-                (byte) (BluetoothHidDevice.SUBCLASS1_COMBO | BluetoothHidDevice.SUBCLASS2_GAMEPAD), Hid.DESCRIPTOR);
+                po ? BluetoothHidDevice.SUBCLASS2_GAMEPAD : (byte) (BluetoothHidDevice.SUBCLASS1_COMBO | BluetoothHidDevice.SUBCLASS2_GAMEPAD),
+                po ? Hid.PAD_DESCRIPTOR : Hid.DESCRIPTOR);
+        clog("controle preparado: " + (po ? "só controle" : "controle + teclado e mouse"));
         // pede ao Bluetooth do celular o menor atraso possível no envio dos toques
         BluetoothHidDeviceAppQosSettings qos = new BluetoothHidDeviceAppQosSettings(
                 BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT, 800, 9, 0, 11250,
@@ -285,8 +290,8 @@ public class MainActivity extends Activity implements PadView.Host {
         @Override
         public void onGetReport(BluetoothDevice device, byte type, byte id, int size) {
             if (type != BluetoothHidDevice.REPORT_TYPE_INPUT) hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
-            else if (id == Hid.KEYBOARD_ID) hid.replyReport(device, type, id, Hid.keyboard(0, new int[0]));
-            else if (id == Hid.MOUSE_ID) hid.replyReport(device, type, id, Hid.mouse(0, 0, 0, 0));
+            else if (id == Hid.KEYBOARD_ID && !padOnly()) hid.replyReport(device, type, id, Hid.keyboard(0, new int[0]));
+            else if (id == Hid.MOUSE_ID && !padOnly()) hid.replyReport(device, type, id, Hid.mouse(0, 0, 0, 0));
             else hid.replyReport(device, type, (byte) Hid.REPORT_ID, current());
         }
 
@@ -336,6 +341,7 @@ public class MainActivity extends Activity implements PadView.Host {
         lastKeys = r;
         tlog("teclado " + hex(r));
         if (hid == null || host == null) return;
+        if (padOnly()) { kbmWarn(); return; }
         try { hid.sendReport(host, Hid.KEYBOARD_ID, r); } catch (Exception ignored) { }
     }
 
@@ -344,6 +350,7 @@ public class MainActivity extends Activity implements PadView.Host {
     public void onMouse(int buttons, int dx, int dy, int wheel) {
         tlog("mouse " + buttons + " " + dx + " " + dy + " " + wheel);
         if (hid == null || host == null) return;
+        if (padOnly()) { kbmWarn(); return; }
         // movimentos grandes vão em pedaços de no máximo 127
         do {
             int sx = Math.max(-127, Math.min(127, dx)), sy = Math.max(-127, Math.min(127, dy));
@@ -394,6 +401,8 @@ public class MainActivity extends Activity implements PadView.Host {
         }
         else { items.add("Aparecer para a TV como controle (TVs LG e outras · precisa do Shizuku)"); acts.add(() -> gamepadIdentity(true)); }
         items.add("Ficar visível para a TV encontrar"); acts.add(this::visible);
+        if (padOnly()) { items.add("Modo: só controle ✓ (tocar para voltar a ter teclado e mouse)"); acts.add(() -> setPadOnly(false)); }
+        else { items.add("Modo \"só controle\" (para TVs LG e outras que não reconhecem)"); acts.add(() -> setPadOnly(true)); }
         items.add("O que aconteceu na conexão"); acts.add(this::showConnLog);
         items.add("Como conectar na TV"); acts.add(this::help);
         String title = host != null ? "Conectado a " + name(host)
@@ -620,6 +629,37 @@ public class MainActivity extends Activity implements PadView.Host {
             startActivityForResult(i, REQ_VISIBLE);
             toast("Agora procure dispositivos Bluetooth na TV e escolha este celular.");
         } catch (Exception e) { toast("Não deu para ficar visível."); }
+    }
+
+    // ---------- modo "só controle" ----------
+
+    private static final String P_PADONLY = "soControle";
+    private long kbmWarnAt;
+
+    boolean padOnly() { return prefs != null && prefs.getBoolean(P_PADONLY, false); }
+
+    private void kbmWarn() {
+        long now = SystemClock.uptimeMillis();
+        if (now - kbmWarnAt > 8000) { kbmWarnAt = now; toast("Teclado e mouse estão desligados no modo \"só controle\" (aba ⌃)."); }
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void setPadOnly(boolean on) {
+        prefs.edit().putBoolean(P_PADONLY, on).apply();
+        clog("modo trocado para: " + (on ? "só controle" : "controle + teclado e mouse"));
+        // prepara o controle de novo com a nova forma
+        try { if (hid != null) { if (host != null) hid.disconnect(host); hid.unregisterApp(); } } catch (Exception ignored) { }
+        registered = false; host = null; setStatus();
+        ui.postDelayed(() -> { if (hid != null) register(); }, 1200);
+        dialog().setTitle(on ? "Modo \"só controle\" ligado" : "Modo completo ligado")
+                .setMessage((on ? "Agora o celular se apresenta como um controle de jogo comum, sem teclado e mouse juntos.\n\n"
+                                : "Agora o celular volta a ser controle + teclado e mouse.\n\n")
+                        + "A TV guarda a forma do controle quando pareia, então é preciso parear de novo:\n"
+                        + "1. No celular: Configurações › Bluetooth › a TV › Esquecer (ou Desparear).\n"
+                        + "2. Na TV: remova o celular da lista de aparelhos Bluetooth, se ele estiver lá.\n"
+                        + "3. Aqui: aba ⌃ › \"Procurar a TV pelo celular e parear\" (ou pela tela de controles da TV).")
+                .setPositiveButton("Abrir o Bluetooth do celular", (d, w) -> openBtSettings())
+                .setNegativeButton("Depois", null).show();
     }
 
     // ---------- registro da conexão (para saber o que a TV fez) ----------
