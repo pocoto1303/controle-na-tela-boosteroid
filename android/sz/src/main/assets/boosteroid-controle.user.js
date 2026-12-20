@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Boosteroid – controle na tela personalizável
 // @namespace    bpad
-// @version      2.17.2
+// @version      2.18.0
 // @description  Controle virtual na tela para o Boosteroid no navegador: mova, redimensione, duplique, mude a opacidade, o atraso, turbo e toque em camadas.
 // @match        https://cloud.boosteroid.com/*
 // @match        https://*.boosteroid.com/*
@@ -16,7 +16,7 @@
 (() => {
 'use strict';
 const W = window, D = document;
-const VER = '2.17.2';
+const VER = '2.18.0';
 const MANUAL = !!W.__BPAD_MANUAL;
 // rodando dentro de um app (Controle Sobreposto): o app recebe os comandos e cuida de minimizar, teclado e mouse
 const HOST = W.__BPAD_HOST || null;
@@ -152,7 +152,7 @@ const BGC = { preto: ['Preto', [0, 0, 0]], cinza: ['Cinza', [70, 72, 80]], branc
 const bgRGB = k => BGC[k] ? BGC[k][1] : (/^#[0-9a-f]{6}$/i.test(k) ? [1, 3, 5].map(i => parseInt(k.slice(i, i + 2), 16)) : [0, 0, 0]);
 // temas dos botões: [valor, nome, classe na camada]
 const THEMES = [['classic', 'Controle na Tela', ''], ['boost', 'Boosteroid', 'tb'], ['neon', 'Neon', 'th-neon'], ['arcade', 'Arcade', 'th-arcade'],
-  ['gold', 'Ouro', 'th-gold'], ['glass', 'Vidro', 'th-glass'], ['min', 'Minimalista', 'th-min'], ['abyss', 'Abismo', 'th-abyss']];
+  ['gold', 'Ouro', 'th-gold'], ['glass', 'Vidro', 'th-glass'], ['min', 'Minimalista', 'th-min'], ['abyss', 'Abismo', 'th-abyss'], ['guarana', 'Guaraná', 'th-guar']];
 const KDEF = { smode: 'fixed', dz: .1, sens: 1, anti: 0, knob: .38 };
 const SDEF = { enabled: true, visible: true, opacity: 1, scale: 1, haptics: true, rumble: true, screen: 'contain', tester: false,
   press: 'fill', vibms: 30, vibrel: false, slide: true, slop: .2,
@@ -660,6 +660,24 @@ textarea.in{height:130px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
 .th-abyss .dpad path.st{fill:#131925;stroke:rgba(236,240,248,.85);stroke-width:1.5px}
 .th-abyss .dpad .ar{fill:#f3f5fa;filter:drop-shadow(0 0 3px rgba(214,232,255,.9))}
 .th-abyss .dpad .h.on{fill:#e6f2ff;opacity:.6}
+/* Guaraná: verde de lata, anel amarelo e filete vermelho, bolhas, tampinha vermelha */
+.th-guar .btn,.th-guar .gear{border:none;background:radial-gradient(ellipse 70% 38% at 50% 20%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),radial-gradient(circle at 28% 66%,rgba(255,255,255,.75) 0 2.2%,transparent 3%),radial-gradient(circle at 70% 74%,rgba(255,255,255,.6) 0 3%,transparent 3.8%),radial-gradient(circle at 60% 58%,rgba(255,255,255,.5) 0 1.6%,transparent 2.3%),radial-gradient(circle at 38% 82%,rgba(255,255,255,.55) 0 1.8%,transparent 2.6%),radial-gradient(circle at 78% 42%,rgba(255,255,255,.45) 0 1.4%,transparent 2.1%),radial-gradient(circle at 50% 35%,#24b34f,#0b7a36 55%,#04491f);box-shadow:0 0 0 calc(var(--bw) * 2.4) #ffd21f,0 0 0 calc(var(--bw) * 3.6) #d81f26,0 4px 10px rgba(0,0,0,.5)}
+.th-guar .t{font-family:'Arial Black','Arial Rounded MT Bold',system-ui,sans-serif;font-weight:900;color:#fff;text-shadow:0 2px 0 #04491f,0 0 4px rgba(0,0,0,.4)}
+.th-guar .k0 .t,.th-guar .k1 .t,.th-guar .k2 .t,.th-guar .k3 .t{font-size:1.25em;color:#ffd21f;text-shadow:0 2px 0 #7a1013,0 0 3px rgba(0,0,0,.5)}
+.th-guar .btn svg,.th-guar .gear svg{filter:drop-shadow(0 2px 0 #04491f)}
+.layer.th-guar .btn.on,.layer.th-guar .gear.on{background:radial-gradient(ellipse 70% 38% at 50% 20%,rgba(255,255,255,.7),rgba(255,255,255,0) 70%),radial-gradient(circle at 28% 66%,rgba(255,255,255,.75) 0 2.2%,transparent 3%),radial-gradient(circle at 70% 74%,rgba(255,255,255,.6) 0 3%,transparent 3.8%),radial-gradient(circle at 60% 58%,rgba(255,255,255,.5) 0 1.6%,transparent 2.3%),radial-gradient(circle at 38% 82%,rgba(255,255,255,.55) 0 1.8%,transparent 2.6%),radial-gradient(circle at 78% 42%,rgba(255,255,255,.45) 0 1.4%,transparent 2.1%),radial-gradient(circle at 50% 40%,#fff6b0,#ffd21f 45%,#f39a00);box-shadow:0 0 0 calc(var(--bw) * 2.4) #d81f26,0 0 0 calc(var(--bw) * 3.6) #ffd21f,0 0 16px rgba(255,210,31,.8);transform:scale(.93)}
+.layer.th-guar .btn.on .t,.layer.th-guar .gear.on .t{color:#d81f26;text-shadow:0 1px 0 #fff}
+.layer.th-guar .btn.on svg{filter:invert(16%) sepia(90%) saturate(5000%) hue-rotate(350deg)}
+.th-guar .stick{border:none;background:radial-gradient(circle at 28% 66%,rgba(255,255,255,.75) 0 2.2%,transparent 3%),radial-gradient(circle at 70% 74%,rgba(255,255,255,.6) 0 3%,transparent 3.8%),radial-gradient(circle at 60% 58%,rgba(255,255,255,.5) 0 1.6%,transparent 2.3%),radial-gradient(circle at 38% 82%,rgba(255,255,255,.55) 0 1.8%,transparent 2.6%),radial-gradient(circle at 78% 42%,rgba(255,255,255,.45) 0 1.4%,transparent 2.1%),radial-gradient(circle,rgba(36,179,79,.45),rgba(4,73,31,.75) 85%);box-shadow:0 0 0 calc(var(--bw) * 2.4) #ffd21f,0 0 0 calc(var(--bw) * 3.6) #d81f26,0 4px 10px rgba(0,0,0,.45)}
+.layer.th-guar .stick.on{box-shadow:0 0 0 calc(var(--bw) * 2.4) #fff6b0,0 0 0 calc(var(--bw) * 3.6) #d81f26,0 0 18px rgba(255,210,31,.7)}
+.th-guar .knob{border:none;background:radial-gradient(circle at 40% 32%,#ff7a7f,#e3262b 42%,#9e1015 80%) padding-box,repeating-conic-gradient(#b8141a 0 7.5deg,#ff5a5f 7.5deg 15deg) border-box;border:calc(var(--bw) * 3) solid transparent;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 0 0 calc(var(--bw) * 1.5) rgba(255,255,255,.35)}
+.th-guar .knob .t{color:#fff;text-shadow:0 1px 0 #7a1013;font-family:'Arial Black',system-ui,sans-serif;font-weight:900}
+.th-guar .dpad{border-radius:50%;box-shadow:0 0 0 calc(var(--bw) * 2.4) #ffd21f,0 0 0 calc(var(--bw) * 3.6) #d81f26,0 4px 10px rgba(0,0,0,.5)}
+.th-guar .dpad .bgc{fill:#0b7a36}
+.th-guar .dpad circle.st{stroke:none}
+.th-guar .dpad path.st{fill:#075a27;stroke:#ffd21f;stroke-width:2px}
+.th-guar .dpad .ar{fill:#fff}
+.th-guar .dpad .h.on{fill:#ffd21f;opacity:.75}
 .wheel{inset:0;touch-action:none}
 .wheel .fan{position:absolute;border-radius:50%;background:radial-gradient(circle closest-side,rgba(16,16,20,.95) 62%,rgba(16,16,20,.6) 82%,rgba(16,16,20,0));pointer-events:none}
 .wheel .wi{position:absolute;width:76px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:14px;font-size:12px;color:#d0d2e6}
